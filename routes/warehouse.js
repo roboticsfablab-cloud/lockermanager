@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const cloudinary = require('cloudinary').v2;
 const { Readable } = require('stream');
+const { rejectQtyChange } = require('../lib/qty');
 const router = express.Router();
 
 const ALLOWED_EXT = /\.(jpg|jpeg|png|webp)$/i;
@@ -172,8 +173,8 @@ module.exports = function (db) {
 
     router.put('/items/:id', async (req, res) => {
         const { name, qty, description, min_stock, image, area_id, condition } = req.body;
+        if (qty !== undefined && await rejectQtyChange(db, req, res, 'warehouse_item', { qty: Math.max(0, parseInt(qty)) })) return;
         if (name !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET name = ? WHERE id = ?', args: [name.trim(), req.params.id] });
-        if (qty !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET qty = ? WHERE id = ?', args: [Math.max(0, parseInt(qty)), req.params.id] });
         if (description !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET description = ? WHERE id = ?', args: [description, req.params.id] });
         if (min_stock !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET min_stock = ? WHERE id = ?', args: [Math.max(0, parseInt(min_stock)), req.params.id] });
         if (image !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET image = ? WHERE id = ?', args: [image, req.params.id] });
@@ -451,6 +452,14 @@ module.exports = function (db) {
     router.patch('/items/:id/custody', async (req, res) => {
         try {
             const { qty, start_date, end_date, condition, condition_notes, notes } = req.body;
+            // Lowering the held quantity needs a reason — that goes through /api/qty.
+            if (qty !== undefined) {
+                const lower = await db.execute({
+                    sql: "SELECT id FROM covenant_history WHERE item_id=? AND entity_type='warehouse_item' AND status='active' AND qty IS NOT NULL AND qty > ?",
+                    args: [req.params.id, parseInt(qty) || 0]
+                });
+                if (lower.rows.length) return res.status(400).json({ error: 'A reason and the person using it are required to reduce the quantity', code: 'REASON_REQUIRED' });
+            }
             const sets = [];
             const args = [];
             if (qty !== undefined) { sets.push('qty = ?'); args.push(qty === '' || qty === null ? null : (Math.max(1, parseInt(qty)) || null)); }

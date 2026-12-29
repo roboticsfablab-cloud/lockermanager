@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const cloudinary = require('cloudinary').v2;
 const { Readable } = require('stream');
+const { rejectQtyChange } = require('../lib/qty');
 const router = express.Router();
 
 cloudinary.config({
@@ -78,8 +79,8 @@ module.exports = function (db) {
         if (itemResult.rows.length === 0) return res.status(404).json({ error: 'Item not found' });
 
         const { name, qty, image, description, min_stock } = req.body;
+        if (qty !== undefined && await rejectQtyChange(db, req, res, 'locker_item', { qty: Math.max(0, parseInt(qty)) })) return;
         if (name !== undefined) await db.execute({ sql: 'UPDATE items SET name = ? WHERE id = ?', args: [name.trim(), req.params.id] });
-        if (qty !== undefined) await db.execute({ sql: 'UPDATE items SET qty = ? WHERE id = ?', args: [Math.max(0, parseInt(qty)), req.params.id] });
         if (image !== undefined) await db.execute({ sql: 'UPDATE items SET image = ? WHERE id = ?', args: [image, req.params.id] });
         if (description !== undefined) await db.execute({ sql: 'UPDATE items SET description = ? WHERE id = ?', args: [description, req.params.id] });
         if (min_stock !== undefined) await db.execute({ sql: 'UPDATE items SET min_stock = ? WHERE id = ?', args: [Math.max(0, parseInt(min_stock)), req.params.id] });
@@ -114,7 +115,7 @@ module.exports = function (db) {
         const item = itemResult.rows[0];
         const delta = parseInt(req.body.delta) || 0;
         const newQty = Math.max(0, Number(item.qty) + delta);
-        await db.execute({ sql: 'UPDATE items SET qty = ? WHERE id = ?', args: [newQty, req.params.id] });
+        if (await rejectQtyChange(db, req, res, 'locker_item', { qty: newQty })) return;
 
         const updated = await db.execute({ sql: 'SELECT * FROM items WHERE id = ?', args: [req.params.id] });
         res.json(updated.rows[0]);
@@ -247,6 +248,14 @@ module.exports = function (db) {
     router.patch('/:id/custody', async (req, res) => {
         try {
             const { qty, start_date, end_date, condition, condition_notes, notes } = req.body;
+            // Lowering the held quantity needs a reason — that goes through /api/qty.
+            if (qty !== undefined) {
+                const lower = await db.execute({
+                    sql: "SELECT id FROM covenant_history WHERE item_id=? AND entity_type='locker_item' AND status='active' AND qty IS NOT NULL AND qty > ?",
+                    args: [req.params.id, parseInt(qty) || 0]
+                });
+                if (lower.rows.length) return res.status(400).json({ error: 'A reason and the person using it are required to reduce the quantity', code: 'REASON_REQUIRED' });
+            }
             const sets = [];
             const args = [];
             if (qty !== undefined) { sets.push('qty = ?'); args.push(qty === '' || qty === null ? null : (Math.max(1, parseInt(qty)) || null)); }

@@ -7,7 +7,7 @@ const client = createClient({
 
 let initialized = false;
 
-const SCHEMA_VERSION = 8;
+const SCHEMA_VERSION = 9;
 
 async function ensureTables() {
     if (initialized) return;
@@ -164,6 +164,24 @@ async function ensureTables() {
             created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE SET NULL,
             FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE SET NULL
+        )`,
+        // Schema v9: every manual quantity change. No foreign keys on purpose —
+        // the record must outlive the item, employee, and user it mentions.
+        `CREATE TABLE IF NOT EXISTS qty_log (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            entity_type TEXT NOT NULL,
+            item_id INTEGER NOT NULL,
+            item_name TEXT DEFAULT '',
+            department_id INTEGER DEFAULT NULL,
+            employee_id INTEGER DEFAULT NULL,
+            delta INTEGER NOT NULL,
+            qty_before INTEGER NOT NULL,
+            qty_after INTEGER NOT NULL,
+            reason TEXT DEFAULT '',
+            used_by TEXT DEFAULT '',
+            user_id INTEGER DEFAULT NULL,
+            username TEXT DEFAULT '',
+            created_at DATETIME DEFAULT CURRENT_TIMESTAMP
         )`
     ], 'write');
 
@@ -311,6 +329,7 @@ async function ensureTables() {
         `CREATE INDEX IF NOT EXISTS idx_resp_hist_employee            ON responsibility_history(employee_id)`,
         `CREATE INDEX IF NOT EXISTS idx_users_username                ON users(username)`,
         `CREATE INDEX IF NOT EXISTS idx_users_employee_id             ON users(employee_id)`,
+        `CREATE INDEX IF NOT EXISTS idx_qty_log_item                  ON qty_log(entity_type, item_id)`,
     ], 'write');
 
     await client.execute({ sql: `INSERT OR IGNORE INTO schema_version (version) VALUES (?)`, args: [SCHEMA_VERSION] });

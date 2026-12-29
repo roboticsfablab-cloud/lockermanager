@@ -178,6 +178,15 @@ const i18n = {
         thisDepartment:'This Department',
         completed:'Completed',
         record:'Record',
+        qtyAdd:'Add', qtyRemove:'Reduce', qtyAdjustTitle:'Change Quantity',
+        qtyAmountAdd:'Number to add', qtyAmountRemove:'Number to reduce',
+        qtyReason:'Reason for use', qtyReasonPh:'What is it needed for?',
+        qtyUsedBy:'Used by', qtyUsedByPh:'Who used it or will use it?',
+        qtyNote:'Note (optional)', qtyCurrent:'Current', qtyAfter:'After',
+        qtyLogTitle:'Quantity history', qtyLogEmpty:'No quantity changes yet.', qtyRecordedBy:'Recorded by',
+        qtyNeedAmount:'Enter a number of 1 or more', qtyTooMany:'You cannot reduce more than the available quantity',
+        qtyNeedReason:'Write the reason for use', qtyNeedUser:'Write who used it or will use it',
+        qtySaved:'Quantity updated',
     },
     ar: {
         appTitle:'FABY Keeper', home:'الرئيسية', lockers:'الخزائن', warehouse:'المستودع',
@@ -357,6 +366,15 @@ const i18n = {
         thisDepartment:'هذا القسم',
         completed:'منتهي',
         record:'السجل',
+        qtyAdd:'إضافة', qtyRemove:'إنقاص', qtyAdjustTitle:'تعديل الكمية',
+        qtyAmountAdd:'العدد المضاف', qtyAmountRemove:'العدد المنقوص',
+        qtyReason:'سبب الاستخدام', qtyReasonPh:'لماذا تحتاجها؟',
+        qtyUsedBy:'لمن / من استخدمها', qtyUsedByPh:'من استخدمها أو سيستخدمها؟',
+        qtyNote:'ملاحظة (اختياري)', qtyCurrent:'الحالي', qtyAfter:'بعد التعديل',
+        qtyLogTitle:'سجل الكمية', qtyLogEmpty:'لا توجد حركات على الكمية بعد.', qtyRecordedBy:'سجّلها',
+        qtyNeedAmount:'أدخل عددًا من 1 فأكثر', qtyTooMany:'لا يمكن إنقاص أكثر من الكمية المتوفرة',
+        qtyNeedReason:'اكتب سبب الاستخدام', qtyNeedUser:'اكتب من استخدمها أو سيستخدمها',
+        qtySaved:'تم تحديث الكمية',
     }
 };
 
@@ -1110,6 +1128,15 @@ function renderItems() {
 
 // ============ Item CRUD ============
 async function updateItem(id, data) {
+    if (data.qty !== undefined) {
+        var rec = ((currentLockerData && currentLockerData.items) || []).find(function(x){ return x.id === id; });
+        if (isNaN(data.qty) || data.qty < 0) { renderItems(); return; }
+        if (rec && data.qty < Number(rec.qty)) {
+            await confirmLowerQty('locker_item', rec, data.qty);
+            renderItems();
+            return;
+        }
+    }
     // Optimistic local patch — input DOM already reflects the value
     if (currentLockerData && Array.isArray(currentLockerData.items)) {
         var it = currentLockerData.items.find(function(x){ return x.id === id; });
@@ -1160,6 +1187,11 @@ async function removeItem(id) {
 }
 
 async function changeQty(id, delta) {
+    if (delta < 0) {
+        var rec = ((currentLockerData && currentLockerData.items) || []).find(function(x){ return x.id === id; });
+        if (rec && Number(rec.qty) > 0) return updateItem(id, { qty: Math.max(0, Number(rec.qty) + delta) });
+        return;
+    }
     // Optimistic qty bump
     var target = null;
     if (currentLockerData && currentLockerData.items) {
@@ -1998,6 +2030,27 @@ async function addAreaItem() {
 }
 
 async function updateZoneItem(id, data) {
+    if (data.qty !== undefined) {
+        var rec = _findWarehouseItem(id);
+        var redraw = function() {
+            var area = currentAreaId && ((currentZoneData && currentZoneData.areas) || []).find(function(a) { return a.id === currentAreaId; });
+            if (area) openAreaItems(area.id, area.name);
+        };
+        if (isNaN(data.qty) || data.qty < 0) { redraw(); return; }
+        if (rec && data.qty < Number(rec.qty)) {
+            var before = Number(rec.qty);
+            await confirmLowerQty('warehouse_item', rec, data.qty);
+            // The same item is held in both the zone list and its area list.
+            if (Number(rec.qty) !== before) {
+                [currentZoneData.items].concat((currentZoneData.areas || []).map(function(a){ return a.items; })).forEach(function(list) {
+                    var it = (list || []).find(function(x){ return x.id === id; });
+                    if (it) it.qty = rec.qty;
+                });
+            }
+            redraw();
+            return;
+        }
+    }
     // Optimistic: patch local state, skip the heavy refetch + re-render.
     // Items can live at zone level (currentZoneData.items) OR under an area
     // (currentZoneData.areas[].items) — patch wherever we find it so subsequent
@@ -3118,6 +3171,7 @@ async function renderEquipmentTab() {
                     '</div>' +
                 '</div>' +
             '</div>' +
+            qtyButtonsHtml('adjustDeptQty', 'equipment', item.id) +
             (period ? '<div class="equip-card-period"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(period) + '</div>' : '') +
             '<div class="equip-card-actions">' +
                 '<button class="equip-action equip-action-transfer" onclick="event.stopPropagation();openCovenantModal({id:' + item.id + ',name:\'' + safeName + '\',entity_type:\'equipment\'})" title="' + t('transferAction') + '">' +
@@ -3148,7 +3202,7 @@ async function renderEquipmentTab() {
                     '</div>' +
                     '<div class="equip-detail-field">' +
                         '<label><i class="fas fa-sort-numeric-up"></i> ' + t('count') + '</label>' +
-                        '<input type="number" min="1" value="' + Number(item.qty || 1) + '" onchange="updateEquipmentInline(' + item.id + ',{qty:parseInt(this.value)})">' +
+                        '<input type="number" min="0" value="' + Number(item.qty || 0) + '" onchange="updateEquipmentInline(' + item.id + ',{qty:parseInt(this.value)})">' +
                     '</div>' +
                     '<div class="equip-detail-field">' +
                         '<label><i class="fas fa-calendar-alt"></i> ' + t('receiptDate') + '</label>' +
@@ -3291,6 +3345,7 @@ async function renderItemsTab() {
                     (item.purpose ? '<span class="dept-item-v2-tag"><i class="fas fa-bullseye"></i> ' + escapeHtml(item.purpose) + '</span>' : '') +
                     '<span class="dept-item-v2-tag status-tag ' + statusCls + '">' + escapeHtml(statusLabel) + '</span>' +
                 '</div>' +
+                qtyButtonsHtml('adjustDeptQty', 'item', item.id) +
             '</div>' +
             '<div class="dept-item-v2-actions">' +
                 '<button class="btn-icon btn-transfer-custody" onclick="event.stopPropagation();openCovenantModal({id:' + item.id + ',name:\'' + safeName + '\'})" title="' + t('transferAction') + '"><i class="fas fa-arrow-right-arrow-left"></i></button>' +
@@ -3332,6 +3387,15 @@ async function addEquipment() {
 }
 
 async function updateEquipmentInline(id, data) {
+    if (data.qty !== undefined) {
+        var rec = ((currentDeptData && currentDeptData.equipment) || []).find(function(x){ return x.id === id; });
+        if (isNaN(data.qty) || data.qty < 0) { await renderEquipmentTab(); return; }
+        if (rec && data.qty < Number(rec.qty)) {
+            await confirmLowerQty('equipment', rec, data.qty);
+            await renderEquipmentTab();
+            return;
+        }
+    }
     if (currentDeptData && Array.isArray(currentDeptData.equipment)) {
         var it = currentDeptData.equipment.find(function(x){ return x.id === id; });
         if (it) Object.assign(it, data);
@@ -3425,7 +3489,7 @@ async function openEditDeptItem(kind, id) {
     document.getElementById('editDeptItemKind').value = kind;
     document.getElementById('editDeptItemName').value = rec.name || '';
     document.getElementById('editDeptItemDesc').value = rec.description || '';
-    document.getElementById('editDeptItemQty').value = rec.qty || 1;
+    document.getElementById('editDeptItemQty').value = Number(rec.qty) || 0;
     document.getElementById('editDeptItemReceiptDate').value = rec.receipt_date || '';
     document.getElementById('editDeptItemEndDate').value = rec.end_date || '';
     document.getElementById('editDeptItemCondition').value = normalizeCondition(rec.condition);
@@ -3439,15 +3503,21 @@ async function saveEditDeptItem() {
     var id = document.getElementById('editDeptItemId').value;
     var kind = document.getElementById('editDeptItemKind').value;
     if (!id) return;
+    var rec = ((currentDeptData && (kind === 'equipment' ? currentDeptData.equipment : currentDeptData.items)) || []).find(function(x) { return Number(x.id) === Number(id); });
+    var newQty = parseInt(document.getElementById('editDeptItemQty').value);
+    if (isNaN(newQty) || newQty < 0) { showToast(t('qty'), 'error'); return; }
     var payload = {
         name: document.getElementById('editDeptItemName').value.trim(),
         description: document.getElementById('editDeptItemDesc').value.trim(),
-        qty: Math.max(1, parseInt(document.getElementById('editDeptItemQty').value) || 1),
         receipt_date: document.getElementById('editDeptItemReceiptDate').value || '',
         end_date: document.getElementById('editDeptItemEndDate').value || '',
         condition: document.getElementById('editDeptItemCondition').value
     };
     if (!payload.name) { showToast(t('itemName'), 'error'); return; }
+    if (rec && newQty < Number(rec.qty)) {
+        if (!await confirmLowerQty(kind, rec, newQty)) return;
+        document.getElementById('editDeptItemQty').value = rec.qty;
+    } else if (!rec || newQty !== Number(rec.qty)) payload.qty = newQty;
     try {
         if (kind === 'equipment') await API.updateDeptEquipment(id, payload);
         else                       await API.updateDeptItem(id, payload);
@@ -4158,6 +4228,7 @@ async function renderEmpItems() {
                         '<button class="custody-v2-tool-btn custody-v2-tool-del" onclick="deleteEmpItem(' + item.id + ',\'' + (item.entity_type || 'item') + '\')"><i class="fas fa-trash-alt"></i></button>' +
                     '</div>' +
                 '</div>' +
+                qtyButtonsHtml('adjustEmpQty', item.entity_type || 'item', item.id) +
                 (durationText ?
                 '<div class="custody-v2-duration">' +
                     '<div class="custody-v2-dur-icon ' + durCls + '"><i class="fas fa-hourglass-half"></i></div>' +
@@ -4241,7 +4312,7 @@ function openEmpItemEditModal(id, entityType) {
     _empItemEdit.id = id;
     _empItemEdit.entityType = type;
     document.getElementById('empItemEditName').textContent = ' — ' + (item.name || '');
-    document.getElementById('empItemEditQty').value = item.qty || 1;
+    document.getElementById('empItemEditQty').value = Number(item.qty) || 0;
     document.getElementById('empItemEditDate').value = item.receipt_date || '';
     document.getElementById('empItemEditEndDate').value = item.end_date || '';
     document.getElementById('empItemEditCondition').value = item.condition || 'new';
@@ -4251,13 +4322,17 @@ function openEmpItemEditModal(id, entityType) {
 async function saveEmpItemEdit() {
     if (!_empItemEdit.id) return;
     var qty = parseInt(document.getElementById('empItemEditQty').value);
-    if (isNaN(qty) || qty < 1) { showToast(t('qty'), 'error'); return; }
+    if (isNaN(qty) || qty < 0) { showToast(t('qty'), 'error'); return; }
+    var rec = ((currentEmpData && currentEmpData.items) || []).find(function(x) { return x.id === _empItemEdit.id && (x.entity_type || 'item') === _empItemEdit.entityType; });
     var data = {
-        qty: qty,
         receipt_date: document.getElementById('empItemEditDate').value || '',
         end_date: document.getElementById('empItemEditEndDate').value || '',
         condition: document.getElementById('empItemEditCondition').value
     };
+    if (rec && qty < Number(rec.qty)) {
+        if (!await confirmLowerQty(_empItemEdit.entityType, rec, qty)) return;
+        document.getElementById('empItemEditQty').value = rec.qty;
+    } else if (!rec || qty !== Number(rec.qty)) data.qty = qty;
     try {
         if (_empItemEdit.entityType === 'equipment') await API.updateDeptEquipment(_empItemEdit.id, data);
         else await API.updateDeptItem(_empItemEdit.id, data);
@@ -4433,6 +4508,181 @@ async function uploadEmployeePhoto(id, file) {
 async function renderEmpHistory() {
     // Employee history is rendered as part of renderEmpDetail
     // This can be extended if needed
+}
+
+// ============ Quantity change dialog ============
+// Every decrease in the system goes through here so it always carries a reason
+// and the person using it; departments and employees also add through it.
+// Resolves with { qty } once saved, or null when the user backs out.
+var _qtyDlg = { resolve: null, entity: null, id: null, mode: 'remove', current: 0, min: 0, saving: false };
+
+function askQtyChange(opts) {
+    if (_qtyDlg.resolve) closeQtyModal(null);
+    _qtyDlg.entity = opts.entity;
+    _qtyDlg.id = opts.id;
+    _qtyDlg.current = Number(opts.current) || 0;
+    _qtyDlg.min = opts.entity === 'custody' ? 1 : 0;
+    _qtyDlg.saving = false;
+    document.getElementById('qtyModalItem').textContent = opts.name || '';
+    document.getElementById('qtyAmount').value = Math.max(1, Number(opts.amount) || 1);
+    document.getElementById('qtyReason').value = '';
+    document.getElementById('qtyUsedBy').value = '';
+    document.getElementById('qtyModalError').textContent = '';
+    document.getElementById('qtySaveBtn').disabled = false;
+    document.getElementById('qtyLogList').innerHTML = '<div class="qty-log-empty">' + t('loading') + '</div>';
+    setQtyMode(opts.mode === 'add' ? 'add' : 'remove');
+    document.getElementById('qtyModal').classList.add('active');
+    _loadQtyDialogData(opts.entity, opts.id);
+    setTimeout(function() { document.getElementById(_qtyDlg.mode === 'add' ? 'qtyAmount' : 'qtyReason').focus(); }, 60);
+    return new Promise(function(resolve) { _qtyDlg.resolve = resolve; });
+}
+
+async function _loadQtyDialogData(entity, id) {
+    var same = function() { return _qtyDlg.resolve && _qtyDlg.entity === entity && _qtyDlg.id === id; };
+    API.getEmployees().then(function(emps) {
+        var list = document.getElementById('qtyPeople');
+        list.innerHTML = '';
+        emps.forEach(function(e) { var o = document.createElement('option'); o.value = e.name; list.appendChild(o); });
+    }).catch(function() { /* suggestions only */ });
+    var box = document.getElementById('qtyLogList');
+    try {
+        var data = await API.getQtyLog(entity, id);
+        if (!same()) return;
+        _qtyDlg.current = Number(data.qty) || 0;
+        updateQtyPreview();
+        box.innerHTML = data.log.length ? data.log.map(_qtyLogRowHtml).join('') : '<div class="qty-log-empty">' + t('qtyLogEmpty') + '</div>';
+    } catch (e) { if (same()) box.innerHTML = '<div class="qty-log-empty">' + t('failedLoad') + '</div>'; }
+}
+
+function _qtyLogRowHtml(r) {
+    var delta = Number(r.delta);
+    var when = new Date(String(r.created_at).replace(' ', 'T') + 'Z').toLocaleString(currentLang === 'ar' ? 'ar' : 'en', { dateStyle: 'medium', timeStyle: 'short' });
+    return '<div class="qty-log-row">' +
+        '<span class="qty-log-delta ' + (delta < 0 ? 'is-down' : 'is-up') + '" dir="ltr">' + (delta > 0 ? '+' : '') + delta + '</span>' +
+        '<div class="qty-log-text">' +
+            (r.reason ? '<div>' + escapeHtml(r.reason) + '</div>' : '') +
+            (r.used_by ? '<div><i class="fas fa-user"></i> ' + escapeHtml(r.used_by) + '</div>' : '') +
+            '<div class="qty-log-meta">' + escapeHtml(when) + ' · ' + t('qty') + ': ' + Number(r.qty_after) + (r.username ? ' · ' + t('qtyRecordedBy') + ' ' + escapeHtml(r.username) : '') + '</div>' +
+        '</div></div>';
+}
+
+function setQtyMode(mode) {
+    _qtyDlg.mode = mode;
+    var removing = mode === 'remove';
+    document.querySelectorAll('#qtyModal .transfer-mode-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.mode === mode); });
+    document.getElementById('qtyAmountLabel').textContent = t(removing ? 'qtyAmountRemove' : 'qtyAmountAdd');
+    document.getElementById('qtyReasonLabel').textContent = t(removing ? 'qtyReason' : 'qtyNote');
+    document.getElementById('qtyReason').placeholder = removing ? t('qtyReasonPh') : '';
+    document.getElementById('qtyUsedByField').style.display = removing ? '' : 'none';
+    document.getElementById('qtyModalError').textContent = '';
+    updateQtyPreview();
+}
+
+function stepQtyAmount(step) {
+    var el = document.getElementById('qtyAmount');
+    el.value = Math.max(1, (parseInt(el.value) || 0) + step);
+    updateQtyPreview();
+}
+
+function updateQtyPreview() {
+    var n = parseInt(document.getElementById('qtyAmount').value) || 0;
+    var after = _qtyDlg.current + (_qtyDlg.mode === 'remove' ? -n : n);
+    document.getElementById('qtyCurrentVal').textContent = _qtyDlg.current;
+    var el = document.getElementById('qtyAfterVal');
+    el.textContent = after < _qtyDlg.min ? '—' : after;
+    el.classList.toggle('is-bad', after < _qtyDlg.min);
+}
+
+async function confirmQtyChange() {
+    if (_qtyDlg.saving || !_qtyDlg.resolve) return;
+    var removing = _qtyDlg.mode === 'remove';
+    var amount = Number(document.getElementById('qtyAmount').value);
+    var reason = document.getElementById('qtyReason').value.trim();
+    var usedBy = document.getElementById('qtyUsedBy').value.trim();
+    var fail = function(msg, focusId) {
+        document.getElementById('qtyModalError').textContent = msg;
+        if (focusId) document.getElementById(focusId).focus();
+    };
+    if (!Number.isInteger(amount) || amount < 1) return fail(t('qtyNeedAmount'), 'qtyAmount');
+    if (removing && _qtyDlg.current - amount < _qtyDlg.min) return fail(t('qtyTooMany'), 'qtyAmount');
+    if (removing && !reason) return fail(t('qtyNeedReason'), 'qtyReason');
+    if (removing && !usedBy) return fail(t('qtyNeedUser'), 'qtyUsedBy');
+
+    _qtyDlg.saving = true;
+    document.getElementById('qtySaveBtn').disabled = true;
+    var done = _qtyDlg.resolve;
+    try {
+        var res = await API.adjustQty(_qtyDlg.entity, _qtyDlg.id, { delta: removing ? -amount : amount, reason: reason, used_by: removing ? usedBy : '' });
+        showToast(t('qtySaved'));
+        closeQtyModal(res);
+    } catch (e) {
+        if (_qtyDlg.resolve !== done) return;
+        _qtyDlg.saving = false;
+        document.getElementById('qtySaveBtn').disabled = false;
+        fail(e.message);
+        _loadQtyDialogData(_qtyDlg.entity, _qtyDlg.id);
+    }
+}
+
+// While a save is in flight the dialog stays open: closing it then would tell
+// the caller nothing changed even though the server may have applied it.
+function closeQtyModal(result) {
+    if (_qtyDlg.saving && !result) return;
+    var resolve = _qtyDlg.resolve;
+    _qtyDlg.resolve = null;
+    _qtyDlg.saving = false;
+    document.getElementById('qtyModal').classList.remove('active');
+    if (resolve) resolve(result || null);
+}
+
+document.getElementById('qtyModal').addEventListener('click', function(e) {
+    if (e.target !== this) return;
+    e.stopImmediatePropagation();
+    closeQtyModal(null);
+});
+// Escape closes only this dialog, not the one it was opened from.
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape' || !_qtyDlg.resolve) return;
+    e.stopImmediatePropagation();
+    closeQtyModal(null);
+}, true);
+
+// For edit forms with a quantity field: when the typed value is lower, collect
+// the reason first. Resolves false if the user backed out.
+async function confirmLowerQty(entity, rec, newQty) {
+    var cur = Number(rec.qty) || 0;
+    if (newQty >= cur) return true;
+    var res = await askQtyChange({ entity: entity, id: rec.id, name: rec.name, current: cur, mode: 'remove', amount: cur - newQty });
+    if (!res) return false;
+    rec.qty = res.qty;
+    return true;
+}
+
+// +/- buttons on department and employee cards
+async function adjustDeptQty(kind, id, mode) {
+    var list = (currentDeptData && (kind === 'equipment' ? currentDeptData.equipment : currentDeptData.items)) || [];
+    var rec = list.find(function(x) { return x.id === id; });
+    if (!rec) return;
+    var res = await askQtyChange({ entity: kind, id: id, name: rec.name, current: rec.qty, mode: mode });
+    if (!res) return;
+    rec.qty = res.qty;
+    if (kind === 'equipment') await renderEquipmentTab(); else await renderItemsTab();
+}
+
+async function adjustEmpQty(kind, id, mode) {
+    var rec = ((currentEmpData && currentEmpData.items) || []).find(function(x) { return x.id === id && (x.entity_type || 'item') === kind; });
+    if (!rec) return;
+    var res = await askQtyChange({ entity: kind, id: id, name: rec.name, current: rec.qty, mode: mode });
+    if (!res) return;
+    rec.qty = res.qty;
+    await renderEmpItems();
+}
+
+function qtyButtonsHtml(fn, kind, id) {
+    var btn = function(mode, icon, label) {
+        return '<button type="button" class="qty-adj-btn qty-adj-' + mode + '" onclick="event.stopPropagation();' + fn + '(\'' + kind + '\',' + id + ',\'' + mode + '\')"><i class="fas ' + icon + '"></i> ' + t(label) + '</button>';
+    };
+    return '<div class="qty-adj-row">' + btn('add', 'fa-plus', 'qtyAdd') + btn('remove', 'fa-minus', 'qtyRemove') + '</div>';
 }
 
 // ============ Modal Overlay Clicks ============
@@ -4721,6 +4971,7 @@ async function openItemCustodyModal(itemId, itemName, entityType) {
         timeline.innerHTML = '';
         var active = null;
         if (history && history.length) { for (var i = 0; i < history.length; i++) { if (history[i].status === 'active') { active = history[i]; break; } } }
+        _itemCustody.active = active;
         if (active && curPanel) {
             curPanel.style.display = 'block';
             var escAttr = function(s) { return escapeHtml(s).replace(/"/g, '&quot;'); };
@@ -4902,14 +5153,22 @@ async function saveItemCustodyEdit() {
     var condNotesEl = document.getElementById('itemCustodyActiveCondNotes');
     var condNotes = condNotesEl ? condNotesEl.value.trim() : '';
     if (condition === 'not_good' && !condNotes) { showToast(t('conditionNotes'), 'error'); return; }
+    var heldRaw = document.getElementById('itemCustodyActiveQty').value;
+    var held = _itemCustody.active;
     var data = {
-        qty: document.getElementById('itemCustodyActiveQty').value,
         start_date: document.getElementById('itemCustodyActiveStart').value || '',
         end_date: document.getElementById('itemCustodyActiveEndDate').value || '',
         condition: condition,
         condition_notes: condNotes,
         notes: document.getElementById('itemCustodyActiveNotes').value.trim()
     };
+    if (held && held.qty != null) {
+        var newHeld = parseInt(heldRaw);
+        if (isNaN(newHeld) || newHeld < 1) { showToast(t('qtyNeedAmount'), 'error'); return; }
+        if (newHeld < Number(held.qty)) {
+            if (!await confirmLowerQty('custody', { id: held.id, qty: held.qty, name: _itemCustody.name }, newHeld)) return;
+        } else if (newHeld !== Number(held.qty)) data.qty = newHeld;
+    } else if (heldRaw !== '') data.qty = heldRaw;
     try {
         if (_itemCustody.type === 'warehouse_item') await API.updateWarehouseItemCustody(_itemCustody.id, data);
         else await API.updateLockerItemCustody(_itemCustody.id, data);

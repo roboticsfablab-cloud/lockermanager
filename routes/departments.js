@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const cloudinary = require('cloudinary').v2;
 const { Readable } = require('stream');
+const { rejectQtyChange } = require('../lib/qty');
 const router = express.Router();
 
 const upload = multer({
@@ -210,9 +211,9 @@ module.exports = function (db) {
 
     router.put('/items/:id', async (req, res) => {
         const { name, description, qty, employee_id, receipt_date, end_date, purpose, condition } = req.body;
+        if (qty !== undefined && await rejectQtyChange(db, req, res, 'item', { qty: Math.max(0, parseInt(qty)) })) return;
         if (name !== undefined) await db.execute({ sql: 'UPDATE department_items SET name = ? WHERE id = ?', args: [name.trim(), req.params.id] });
         if (description !== undefined) await db.execute({ sql: 'UPDATE department_items SET description = ? WHERE id = ?', args: [description, req.params.id] });
-        if (qty !== undefined) await db.execute({ sql: 'UPDATE department_items SET qty = ? WHERE id = ?', args: [Math.max(1, parseInt(qty)), req.params.id] });
         if (employee_id !== undefined) await db.execute({ sql: 'UPDATE department_items SET employee_id = ? WHERE id = ?', args: [employee_id, req.params.id] });
         if (receipt_date !== undefined) await db.execute({ sql: 'UPDATE department_items SET receipt_date = ? WHERE id = ?', args: [receipt_date, req.params.id] });
         if (end_date !== undefined) await db.execute({ sql: 'UPDATE department_items SET end_date = ? WHERE id = ?', args: [end_date, req.params.id] });
@@ -460,9 +461,9 @@ module.exports = function (db) {
 
     router.put('/equipment/:id', async (req, res) => {
         const { name, description, qty, employee_id, receipt_date, end_date, purpose, condition } = req.body;
+        if (qty !== undefined && await rejectQtyChange(db, req, res, 'equipment', { qty: Math.max(0, parseInt(qty)) })) return;
         if (name !== undefined) await db.execute({ sql: 'UPDATE department_equipment SET name = ? WHERE id = ?', args: [name.trim(), req.params.id] });
         if (description !== undefined) await db.execute({ sql: 'UPDATE department_equipment SET description = ? WHERE id = ?', args: [description, req.params.id] });
-        if (qty !== undefined) await db.execute({ sql: 'UPDATE department_equipment SET qty = ? WHERE id = ?', args: [Math.max(1, parseInt(qty)), req.params.id] });
         if (employee_id !== undefined) await db.execute({ sql: 'UPDATE department_equipment SET employee_id = ? WHERE id = ?', args: [employee_id, req.params.id] });
         if (receipt_date !== undefined) await db.execute({ sql: 'UPDATE department_equipment SET receipt_date = ? WHERE id = ?', args: [receipt_date, req.params.id] });
         if (end_date !== undefined) await db.execute({ sql: 'UPDATE department_equipment SET end_date = ? WHERE id = ?', args: [end_date, req.params.id] });
@@ -703,7 +704,7 @@ module.exports = function (db) {
         const result = await db.execute({
             sql: `INSERT INTO ${targetTable} (department_id, name, description, qty, image, condition, receipt_date, purpose)
                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            args: [target_department_id, it.name, it.description || '', it.qty || 1, it.image || '', it.condition || 'new', it.receipt_date || '', it.purpose || '']
+            args: [target_department_id, it.name, it.description || '', Number(it.qty) || 0, it.image || '', it.condition || 'new', it.receipt_date || '', it.purpose || '']
         });
 
         // Log into covenant_history so the source dept's Record tab shows it.
@@ -740,7 +741,7 @@ module.exports = function (db) {
         const result = await db.execute({
             sql: `INSERT INTO ${targetTable} (department_id, name, description, qty, image, condition, receipt_date, purpose)
                   VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
-            args: [target_department_id, eq.name, eq.description || '', eq.qty || 1, eq.image || '', eq.condition || 'new', eq.receipt_date || '', eq.purpose || '']
+            args: [target_department_id, eq.name, eq.description || '', Number(eq.qty) || 0, eq.image || '', eq.condition || 'new', eq.receipt_date || '', eq.purpose || '']
         });
 
         await db.execute({

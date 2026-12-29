@@ -55,6 +55,10 @@ const API = {
     deleteItem(id)         { return this.request('DELETE', '/items/' + id); },
     uploadImage(id, file)  { return this.upload('/items/' + id + '/image', file); },
 
+    // Quantity changes (entity: locker_item | warehouse_item | item | equipment | custody)
+    getQtyLog(entity, id)       { return this.request('GET', '/qty/' + entity + '/' + id); },
+    adjustQty(entity, id, data) { return this.request('POST', '/qty/' + entity + '/' + id, data); },
+
     // Alerts
     getAlerts()            { return this.request('GET', '/alerts'); },
     getAlertSummary()      { return this.request('GET', '/alerts/summary'); },

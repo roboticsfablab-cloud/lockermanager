@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FABY Keeper</title>
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237b2ff7'/%3E%3Cstop offset='100%25' stop-color='%2300d2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Crect x='28' y='18' width='44' height='52' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='50' cy='42' r='8' fill='none' stroke='white' stroke-width='4'/%3E%3Crect x='47' y='48' width='6' height='12' rx='2' fill='white'/%3E%3Crect x='22' y='72' width='56' height='12' rx='4' fill='rgba(255,255,255,0.35)'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/css/style.css?v=17">
+    <link rel="stylesheet" href="/css/style.css?v=18">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -1333,7 +1333,7 @@
             </div>
             <div class="form-group">
                 <label data-i18n="quantity">Quantity</label>
-                <input type="number" min="1" id="editDeptItemQty">
+                <input type="number" min="0" id="editDeptItemQty">
             </div>
             <div class="form-group">
                 <label data-i18n="receiptDate">Receipt Date</label>
@@ -1786,7 +1786,7 @@
             <div class="transfer-form-grid">
                 <div class="form-field">
                     <label data-i18n="qty">Qty</label>
-                    <input type="number" id="empItemEditQty" min="1" step="1">
+                    <input type="number" id="empItemEditQty" min="0" step="1">
                 </div>
                 <div class="form-field">
                     <label data-i18n="receiptDate">Receipt Date</label>
@@ -2055,9 +2055,56 @@
     </div>
 </div>
 
+<!-- Quantity change: reason + user are mandatory when reducing -->
+<div class="modal-overlay" id="qtyModal">
+    <div class="modal-content modal-sm" role="dialog" aria-modal="true" aria-labelledby="qtyModalTitle">
+        <div class="modal-header">
+            <h2 id="qtyModalTitle"><span data-i18n="qtyAdjustTitle">Change Quantity</span></h2>
+            <button class="modal-close" onclick="closeQtyModal(null)" data-i18n-aria="cancel" aria-label="Cancel"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="qty-item-name" id="qtyModalItem"></div>
+            <div class="transfer-mode-toggle">
+                <button type="button" class="transfer-mode-btn" data-mode="add" onclick="setQtyMode('add')"><i class="fas fa-plus"></i> <span data-i18n="qtyAdd">Add</span></button>
+                <button type="button" class="transfer-mode-btn" data-mode="remove" onclick="setQtyMode('remove')"><i class="fas fa-minus"></i> <span data-i18n="qtyRemove">Reduce</span></button>
+            </div>
+            <div class="form-group">
+                <label id="qtyAmountLabel" for="qtyAmount"></label>
+                <div class="qty-stepper">
+                    <button type="button" onclick="stepQtyAmount(-1)" aria-label="-1">−</button>
+                    <input type="number" id="qtyAmount" min="1" step="1" inputmode="numeric" oninput="updateQtyPreview()">
+                    <button type="button" onclick="stepQtyAmount(1)" aria-label="+1">+</button>
+                </div>
+                <div class="qty-preview">
+                    <span><span data-i18n="qtyCurrent">Current</span>: <b id="qtyCurrentVal"></b></span>
+                    <span><span data-i18n="qtyAfter">After</span>: <b id="qtyAfterVal"></b></span>
+                </div>
+            </div>
+            <div class="form-group">
+                <label id="qtyReasonLabel" for="qtyReason"></label>
+                <textarea id="qtyReason" rows="3" maxlength="500"></textarea>
+            </div>
+            <div class="form-group" id="qtyUsedByField">
+                <label for="qtyUsedBy" data-i18n="qtyUsedBy">Used by</label>
+                <input type="text" id="qtyUsedBy" list="qtyPeople" maxlength="500" autocomplete="off" data-i18n-placeholder="qtyUsedByPh">
+                <datalist id="qtyPeople"></datalist>
+            </div>
+            <div class="qty-error" id="qtyModalError" role="alert"></div>
+            <div class="qty-log">
+                <h3 data-i18n="qtyLogTitle">Quantity history</h3>
+                <div id="qtyLogList"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closeQtyModal(null)" data-i18n="cancel">Cancel</button>
+            <button class="btn-add" id="qtySaveBtn" onclick="confirmQtyChange()"><i class="fas fa-check"></i> <span data-i18n="save">Save</span></button>
+        </div>
+    </div>
+</div>
+
 <!-- Scripts -->
-<script src="/js/api.js?v=34"></script>
-<script src="/js/app.js?v=34"></script>
+<script src="/js/api.js?v=35"></script>
+<script src="/js/app.js?v=35"></script>
 
 </body>
 </html>

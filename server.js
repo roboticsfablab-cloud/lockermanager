@@ -38,6 +38,7 @@ app.use('/api/alerts',     requireAuth, readOnlyForNonManager, require('./routes
 app.use('/api/warehouse',  requireAuth, readOnlyForNonManager, require('./routes/warehouse')(client));
 app.use('/api/employees',  requireAuth, makeEmployeesGuard(client),  require('./routes/employees')(client));
 app.use('/api/departments', requireAuth, makeDepartmentsGuard(client), require('./routes/departments')(client));
+app.use('/api/qty', requireAuth, require('./routes/qty')(client)); // does its own per-item permission check
 
 // Global search — DB-side ILIKE across every searchable surface, including the
 // three warehouse levels (zone → area → item) so a single query reaches each
