@@ -1,0 +1,78 @@
+/* Every printed page (public/js/print.js). Colours are those of the two logos.
+   Cairo, SIL Open Font License 1.1 (openfontlicense.org), is the closest open font to
+   the lettering of the foundation's logo. */
+@font-face { font-family: "Cairo"; font-weight: 200 1000; src: url("/fonts/cairo-ar.woff2") format("woff2"); unicode-range: U+0600-06FF, U+0750-077F, U+0870-0891, U+0897-08E1, U+08E3-08FF, U+200C-200E, U+2010-2011, U+204F, U+2E41, U+FB50-FDFF, U+FE70-FE74, U+FE76-FEFC; }
+@font-face { font-family: "Cairo"; font-weight: 200 1000; src: url("/fonts/cairo-la.woff2") format("woff2"); unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --navy: #0b4a68; --blue: #2c5480; --red: #d9202a; --green: #1f8f5a; --orange: #b56f12; --plum: #a01b74;
+  --ink: #1d2b36; --soft: #5a6b78; --line: #d5dee6; --wash: #f3f7fa;
+}
+* { box-sizing: border-box; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { margin: 0; font: 500 10pt/1.55 "Cairo", Tahoma, Arial, sans-serif; color: var(--ink); background: #fff; }
+.fas { width: 1.2em; height: 1.2em; vertical-align: -0.24em; }
+
+/* Heading */
+.p-logos { display: flex; align-items: center; justify-content: space-between; gap: 10mm; }
+.p-logos img { display: block; width: auto; }
+.p-logos .is-lab { height: 17mm; }
+.p-logos .is-foundation { height: 21mm; }
+.p-strip { display: grid; grid-template-columns: 1fr 1fr 1fr; height: 1.3mm; margin: 4mm 0 5mm; border-radius: 1mm; overflow: hidden; }
+.p-strip i:nth-child(1) { background: #ed1c24; } .p-strip i:nth-child(2) { background: #2fb574; } .p-strip i:nth-child(3) { background: #2c5480; }
+.p-title { display: flex; align-items: center; gap: 4mm; margin-bottom: 5mm; }
+.p-title > .p-mark { flex: none; display: grid; place-items: center; width: 13mm; height: 13mm; border-radius: 3mm; background: var(--navy); color: #fff; font-size: 17pt; }
+.p-title h1 { margin: 0; font-size: 17pt; font-weight: 800; line-height: 1.35; color: var(--navy); }
+.p-title .sub { font-size: 10.5pt; font-weight: 600; color: var(--orange); }
+.p-title .p-meta { margin-inline-start: auto; flex: none; font-size: 8.5pt; color: var(--soft); text-align: start; line-height: 1.8; }
+.p-meta .fas { color: var(--blue); margin-inline-end: 1mm; }
+
+/* Figures */
+.print-summary { display: flex; gap: 3mm; margin-bottom: 5mm; break-inside: avoid; }
+.print-summary > div { flex: 1; padding: 2.5mm 3.5mm; border: 1px solid var(--line); border-inline-start: 1.2mm solid var(--tone, var(--blue)); border-radius: 2mm; background: #fff; }
+.print-summary span { display: flex; align-items: center; gap: 1.5mm; font-size: 9pt; font-weight: 700; color: var(--tone, var(--blue)); }
+.print-summary b { display: block; font-size: 17pt; font-weight: 800; line-height: 1.4; color: var(--ink); }
+.print-summary small { font-size: 8pt; color: var(--soft); }
+.t-red { --tone: var(--red); } .t-green { --tone: var(--green); } .t-blue { --tone: var(--blue); } .t-orange { --tone: var(--orange); } .t-plum { --tone: var(--plum); }
+
+/* Tables */
+h2 { display: flex; align-items: center; gap: 2mm; margin: 6mm 0 2.5mm; font-size: 12.5pt; font-weight: 800; color: var(--navy); break-after: avoid; }
+h2 .fas { color: var(--red); }
+h2 em { font-style: normal; font-size: 8.5pt; font-weight: 700; padding: 0 2.5mm; border-radius: 5mm; background: var(--wash); color: var(--blue); border: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; margin-bottom: 4mm; }
+thead { display: table-header-group; }
+tr { break-inside: avoid; }
+th { padding: 2mm 2.2mm; background: var(--blue); color: #fff; font-size: 8.8pt; font-weight: 700; text-align: start; vertical-align: middle; }
+th .fas { opacity: 0.85; margin-inline-end: 1mm; }
+th:first-child { border-start-start-radius: 2mm; } th:last-child { border-start-end-radius: 2mm; }
+td { padding: 1.8mm 2.2mm; border-bottom: 1px solid var(--line); font-size: 9.3pt; text-align: start; vertical-align: top; overflow-wrap: anywhere; }
+tbody tr:nth-child(even) td { background: var(--wash); }
+tbody tr:last-child td { border-bottom: 1.5px solid var(--blue); }
+.num { text-align: center; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.num { font-weight: 700; }
+td.idx { color: var(--soft); font-size: 8.5pt; font-weight: 500; }
+td.main { font-weight: 700; color: var(--navy); }
+td .pill { display: inline-block; margin: 0.3mm 0; margin-inline-end: 1mm; padding: 0 2.2mm; border-radius: 4mm; border: 1px solid var(--tone, var(--soft)); color: var(--tone, var(--soft)); background: #fff; font-size: 8.3pt; font-weight: 700; white-space: nowrap; }
+td .p-tags { display: block; font-size: 8pt; font-weight: 600; color: var(--soft); }
+.print-count { font-size: 8.8pt; color: var(--soft); break-inside: avoid; }
+
+/* Custody receipt */
+.sheet-emp-block { display: flex; flex-wrap: wrap; gap: 1.5mm 9mm; margin-bottom: 5mm; padding: 3mm 4mm; border: 1px solid var(--line); border-inline-start: 1.2mm solid var(--orange); border-radius: 2mm; background: var(--wash); }
+.sheet-emp-item b { color: var(--navy); } .sheet-emp-item .fas { color: var(--orange); margin-inline-end: 1mm; }
+.sheet-declaration { margin: 5mm 0; padding: 4mm 5mm; border: 1px solid var(--line); border-radius: 2mm; font-size: 10.5pt; line-height: 1.9; break-inside: avoid; }
+.sheet-signatures { display: flex; gap: 12mm; margin-top: 12mm; break-inside: avoid; }
+.sheet-sig-block { flex: 1; }
+.sheet-sig-name { min-height: 16mm; font-weight: 700; color: var(--navy); }
+.sheet-sig-line { display: flex; justify-content: space-between; padding-top: 1.5mm; border-top: 1.5px solid var(--navy); font-size: 9.5pt; color: var(--soft); }
+
+/* On screen: a sheet of paper under a small bar */
+@media screen {
+  body { background: #dfe6ec; padding: 64px 12px 40px; }
+  .p-sheet { max-width: 210mm; margin: 0 auto; padding: 12mm 11mm; background: #fff; border-radius: 4px; box-shadow: 0 6px 30px rgba(11, 74, 104, 0.22); }
+  .is-landscape .p-sheet { max-width: 297mm; }
+  .no-print { position: fixed; inset: 0 0 auto; z-index: 5; display: flex; justify-content: center; gap: 8px; padding: 10px; background: var(--navy); }
+  .no-print :is(button, select) { height: 38px; padding: 0 16px; border: 1px solid rgba(255, 255, 255, 0.45); border-radius: 9px; background: transparent; color: #fff; font: inherit; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: 7px; }
+  .no-print .primary { background: #fff; color: var(--navy); }
+  .no-print option { color: #1d2b36; }
+  .no-print :focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+}
+@media print { .no-print { display: none; } }

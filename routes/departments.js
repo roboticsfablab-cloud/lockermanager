@@ -6,6 +6,7 @@ const { insertRow, patchRow, trimmed } = require('../lib/rows');
 const { moveCustody, transferRecord, refused, today } = require('../lib/moves');
 const { outsideOwnDepartment } = require('../middleware/permissions');
 const { rejectQtyChange, createItem, deleteItem, deleteWithContents } = require('../lib/qty');
+const { pieceColumns, editedPieces } = require('../lib/pieces');
 const router = express.Router();
 
 const upload = multer({
@@ -19,10 +20,6 @@ const upload = multer({
 });
 
 module.exports = function (db) {
-
-    // Shared with routes/warehouse.js — keep the two lists in sync.
-    const VALID_CONDITIONS = new Set(['new', 'used', 'damaged', 'maintenance', 'repairable']);
-    const normalizeCondition = (v) => VALID_CONDITIONS.has(v) ? v : 'new';
 
     // List departments (employees only see their own)
     router.get('/', async (req, res) => {
@@ -191,22 +188,23 @@ module.exports = function (db) {
     });
 
     router.post('/:id/items', async (req, res) => {
-        const { name, description, qty, employee_id, receipt_date, end_date, purpose, condition } = req.body;
+        const { name, description, employee_id, receipt_date, end_date, purpose, condition, conditions } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Item name required' });
+        const qty = Math.max(1, parseInt(req.body.qty) || 1);
         if (employee_id && await outsideOwnDepartment(db, req, res, { employee_id })) return;
         res.status(201).json(await createItem(db, req.user, 'item', {
-            department_id: req.params.id, employee_id: employee_id || null, name: name.trim(), description: description || '', qty: Math.max(1, parseInt(qty) || 1),
-            receipt_date: receipt_date || '', end_date: end_date || '', purpose: purpose || '', condition: normalizeCondition(condition)
+            department_id: req.params.id, employee_id: employee_id || null, name: name.trim(), description: description || '', qty,
+            receipt_date: receipt_date || '', end_date: end_date || '', purpose: purpose || '', ...pieceColumns({ qty, condition, conditions })
         }));
     });
 
     router.put('/items/:id', async (req, res) => {
-        const { name, description, qty, employee_id, receipt_date, end_date, purpose, condition } = req.body;
+        const { name, description, qty, employee_id, receipt_date, end_date, purpose } = req.body;
         if (employee_id && await outsideOwnDepartment(db, req, res, { employee_id })) return;
-        if (qty !== undefined && await rejectQtyChange(db, req, res, 'item', { qty: Math.max(0, parseInt(qty)) })) return;
+        if (qty !== undefined && await rejectQtyChange(db, req, res, 'item', { qty: Math.max(0, parseInt(qty)), correct: true })) return;
         res.json(await patchRow(db, 'department_items', req.params.id, {
             name: trimmed(name), description, employee_id, receipt_date, end_date, purpose,
-            condition: condition === undefined ? undefined : normalizeCondition(condition)
+            ...await editedPieces(db, 'department_items', req.params.id, req.body)
         }));
     });
 
@@ -321,22 +319,23 @@ module.exports = function (db) {
     });
 
     router.post('/:id/equipment', async (req, res) => {
-        const { name, description, qty, employee_id, receipt_date, end_date, purpose, condition } = req.body;
+        const { name, description, employee_id, receipt_date, end_date, purpose, condition, conditions } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Equipment name required' });
+        const qty = Math.max(1, parseInt(req.body.qty) || 1);
         if (employee_id && await outsideOwnDepartment(db, req, res, { employee_id })) return;
         res.status(201).json(await createItem(db, req.user, 'equipment', {
-            department_id: req.params.id, employee_id: employee_id || null, name: name.trim(), description: description || '', qty: Math.max(1, parseInt(qty) || 1),
-            receipt_date: receipt_date || '', end_date: end_date || '', purpose: purpose || '', condition: normalizeCondition(condition)
+            department_id: req.params.id, employee_id: employee_id || null, name: name.trim(), description: description || '', qty,
+            receipt_date: receipt_date || '', end_date: end_date || '', purpose: purpose || '', ...pieceColumns({ qty, condition, conditions })
         }));
     });
 
     router.put('/equipment/:id', async (req, res) => {
-        const { name, description, qty, employee_id, receipt_date, end_date, purpose, condition } = req.body;
+        const { name, description, qty, employee_id, receipt_date, end_date, purpose } = req.body;
         if (employee_id && await outsideOwnDepartment(db, req, res, { employee_id })) return;
-        if (qty !== undefined && await rejectQtyChange(db, req, res, 'equipment', { qty: Math.max(0, parseInt(qty)) })) return;
+        if (qty !== undefined && await rejectQtyChange(db, req, res, 'equipment', { qty: Math.max(0, parseInt(qty)), correct: true })) return;
         res.json(await patchRow(db, 'department_equipment', req.params.id, {
             name: trimmed(name), description, employee_id, receipt_date, end_date, purpose,
-            condition: condition === undefined ? undefined : normalizeCondition(condition)
+            ...await editedPieces(db, 'department_equipment', req.params.id, req.body)
         }));
     });
 

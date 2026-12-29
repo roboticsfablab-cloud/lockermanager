@@ -1,4 +1,8 @@
-// ============ Consumption report (Manager only) ============
+// ============ Consumption (Manager only) ============
+// Two views of the same period and filters:
+//   log - everything that entered or left stock, with the reason and the person
+//   use - what is really gone: taken out and neither brought back nor replaced,
+//         and what is still out and will be brought back, with a button for it
 // The server sends everything that entered or left stock in the period; filters
 // and grouping happen here, so they respond at once. Loaded before app.js, whose
 // helpers (t, escapeHtml, printTable...) are only used when the page is opened.
@@ -8,7 +12,7 @@ const REPORT_FIRST_YEAR = 2026; // the stock log began in 2026
 const REPORT_ROWS_STEP = 100;
 
 var _report = {
-    period: 'month', date: '', from: '', to: '',
+    view: 'log', period: 'month', date: '', from: '', to: '',
     place: '', kind: '', search: '', group: 'item', show: 'out',
     rowLimit: REPORT_ROWS_STEP, allGroups: false, data: null, request: 0
 };
@@ -64,6 +68,12 @@ function setReportPeriod(period) {
     _reportPeriodChanged();
 }
 
+function setReportView(view) {
+    _report.view = view;
+    _drawReportPeriod();
+    if (_report.data) drawReport();
+}
+
 function stepReportPeriod(n) {
     _report.date = _report.period === 'day' ? _dayAdd(_report.date, n) : _monthAdd(_report.date, _report.period === 'year' ? n * 12 : n);
     _reportPeriodChanged();
@@ -91,6 +101,7 @@ function _reportPeriodChanged() {
 }
 
 function _drawReportPeriod() {
+    document.querySelectorAll('#reportViews button').forEach(function(b) { b.setAttribute('aria-pressed', String(b.dataset.view === _report.view)); });
     document.querySelectorAll('#reportPeriods button').forEach(function(b) { b.setAttribute('aria-pressed', String(b.dataset.period === _report.period)); });
     var p = _report.period, today = _reportToday(), html = '';
     var date = function(id, value, change) {
@@ -163,7 +174,7 @@ function _signed(n) { return '\u2066' + (n > 0 ? '+' : n < 0 ? '−' : '') + _nu
 
 function _fillReportPlaces() {
     var labels = {};
-    _report.data.log.concat(_report.data.stock).forEach(function(r) { if (r.place_type) labels[_placeKey(r)] = _placeLabel(r); }); // present names win
+    _report.data.loans.concat(_report.data.log, _report.data.stock).forEach(function(r) { if (r.place_type) labels[_placeKey(r)] = _placeLabel(r); }); // present names win
     _report.placeLabels = labels;
     var sel = document.getElementById('reportPlace');
     var html = '<option value="">' + t('rpAllPlaces') + '</option>';
@@ -191,28 +202,82 @@ function setReportFilter(key, value) {
     if (key === 'group' || key === 'show') document.querySelector('#reportBody .report-seg button[onclick*="\'' + value + '\'"]').focus();
 }
 
+function _reportMatches(r, q) {
+    return !q || [r.name, r.reason, r.used_by, r.username, r.holder_name].some(function(v) { return String(v || '').toLowerCase().indexOf(q) !== -1; });
+}
+function _inFilter(r) { return _inPlace(r) && (!_report.kind || _reportKind(r) === _report.kind); }
+
 function _reportView() {
     var q = _report.search.trim().toLowerCase();
-    var rows = _report.data.log.filter(function(r) {
-        return _inPlace(r) && (!_report.kind || _reportKind(r) === _report.kind) &&
-            (!q || [r.name, r.reason, r.used_by, r.username, r.holder_name].some(function(v) { return String(v || '').toLowerCase().indexOf(q) !== -1; }));
-    });
-    var v = { outs: [], ins: [], consumed: 0, entered: 0, deleted: 0, custodyOnly: 0 };
+    var rows = _report.data.log.filter(function(r) { return _inFilter(r) && _reportMatches(r, q); });
+    var v = { outs: [], ins: [], fixes: [], consumed: 0, entered: 0, deleted: 0, custodyOnly: 0, out: 0, back: 0 };
     rows.forEach(function(r) {
         r.amount = Math.abs(Number(r.delta));
-        // Lowering a temporary-custody record takes nothing out of stock: the row
-        // is listed, but the totals leave it out. Raising one brings nothing in.
-        r.counts = r.entity_type !== 'custody';
+        r.back = Number(r.returned) || 0;
+        r.out = Number(r.returnable) ? r.amount - r.back : 0; // still to be brought back
+        r.used = r.amount - r.back - r.out;
+        // Not in the totals: a temporary-custody record (stock is untouched), a
+        // number that was only corrected, and what came back after being used.
+        r.counts = r.entity_type !== 'custody' && r.action !== 'correct' && r.action !== 'return';
+        if (r.action === 'correct') { v.fixes.push(r); return; }
         if (Number(r.delta) > 0) {
-            if (r.counts) { v.ins.push(r); v.entered += r.amount; }
+            v.ins.push(r);
+            if (r.counts) v.entered += r.amount;
             return;
         }
         v.outs.push(r);
-        if (r.counts) v.consumed += r.amount; else v.custodyOnly++;
+        if (r.counts) { v.consumed += r.used; v.out += r.out; v.back += r.back; } else v.custodyOnly++;
         if (r.action === 'delete') v.deleted++;
     });
-    v.counted = v.outs.concat(v.ins).filter(function(r) { return r.counts; });
+    v.counted = v.outs.concat(v.ins).filter(function(r) { return r.counts && (r.used || Number(r.delta) > 0); });
     return v;
+}
+
+// What is really gone, by item and place. Read from the oldest row on: stock that
+// is entered again makes up for what was missing there before it, never after.
+function _reportUse() {
+    var q = _report.search.trim().toLowerCase(), map = {};
+    _report.data.log.slice().reverse().forEach(function(r) {
+        var delta = Number(r.delta);
+        if (!_inFilter(r) || r.entity_type === 'custody' || r.action === 'return' || (r.action === 'correct' && delta < 0)) return;
+        var key = _reportItemKey(r) + '|' + _placeKey(r);
+        var g = map[key] || (map[key] = { key: key, name: r.name, equipment: r.entity_type === 'equipment', place: _report.placeLabels[_placeKey(r)] || '—', consumed: 0, replaced: 0, missing: 0, stock: 0, people: {}, found: false });
+        if (delta > 0) {
+            var cover = Math.min(g.missing, delta);
+            g.missing -= cover;
+            g.replaced += cover;
+            return;
+        }
+        var used = -delta - (Number(r.returnable) ? -delta : Number(r.returned) || 0);
+        if (!used) return;
+        g.consumed += used;
+        g.missing += used;
+        if (r.used_by) g.people[r.used_by] = true;
+        g.found = g.found || _reportMatches(r, q);
+    });
+    _report.data.stock.forEach(function(s) {
+        var g = map[_reportItemKey(s) + '|' + _placeKey(s)];
+        if (g) g.stock += Number(s.qty) || 0;
+    });
+    var u = { rows: [], loans: [], missing: 0, replaced: 0, out: 0 };
+    Object.keys(map).forEach(function(k) {
+        var g = map[k];
+        if (!g.found) return;
+        u.replaced += g.replaced;
+        if (!g.missing) return;
+        u.missing += g.missing;
+        u.rows.push(g);
+    });
+    u.rows.sort(function(a, b) { return b.missing - a.missing || String(a.name).localeCompare(String(b.name), currentLang); });
+    _report.data.loans.forEach(function(r) {
+        if (!_inFilter(r) || !_reportMatches(r, q)) return;
+        r.amount = Math.abs(Number(r.delta));
+        r.back = Number(r.returned) || 0;
+        r.out = r.amount - r.back;
+        u.out += r.out;
+        u.loans.push(r);
+    });
+    return u;
 }
 
 // One line per item, place, person or time slot: { label, entered, consumed, stock, count }
@@ -226,7 +291,7 @@ function _reportGroups(v) {
         var g = by === 'item' ? line(_reportItemKey(r), r.name + (r.entity_type === 'equipment' ? ' (' + t('rpKind_equipment') + ')' : ''))
             : by === 'place' ? line(_placeKey(r), _report.placeLabels[_placeKey(r)] || '—')
             : line(String(r.used_by || '').trim().toLowerCase(), r.used_by || '—');
-        g[out ? 'consumed' : 'entered'] += r.amount;
+        g[out ? 'consumed' : 'entered'] += out ? r.used : r.amount;
         g.count++;
     });
     if (by !== 'person') _report.data.stock.forEach(function(s) {
@@ -257,7 +322,7 @@ function _reportBuckets(v) {
     list.forEach(function(b) { b.entered = b.consumed = b.count = 0; b.future = b.key.slice(0, 10) > today.slice(0, Math.min(len, 10)); index[b.key] = b; });
     v.counted.forEach(function(x) {
         var b = index[_reportLocal(x.created_at).slice(0, len)];
-        if (b) { b[Number(x.delta) > 0 ? 'entered' : 'consumed'] += x.amount; b.count++; }
+        if (b) { b[Number(x.delta) > 0 ? 'entered' : 'consumed'] += Number(x.delta) > 0 ? x.amount : x.used; b.count++; }
     });
     return list;
 }
@@ -275,25 +340,77 @@ function _reportColumns() {
 }
 
 function _reportDetailColumns() {
-    var out = _report.show === 'out';
+    var out = _report.show === 'out', fix = _report.show === 'fix';
     return [
         { label: t('rpDate'), value: function(r) { return _reportWhen(r.created_at); } },
         { label: t('rpItem'), value: function(r) { return r.name || '—'; }, main: true, tags: function(r) {
-            return [t('rpKind_' + _reportKind(r))].concat(r.action === 'delete' ? t('rpDeleted') : r.action === 'create' ? t('rpNew') : [], r.counts ? [] : t('rpNoStockChange'));
+            return [t('rpKind_' + _reportKind(r))].concat(r.action === 'delete' ? t('rpDeleted') : r.action === 'create' ? t('rpNew') : r.action === 'return' ? t('rpReturnTag') : r.action === 'correct' ? t('rpFixTag') : [],
+                r.entity_type === 'custody' ? t('rpNoStockChange') : [], r.out ? t('rpOutTag').replace('{n}', _num(r.out)) : [], r.back ? t('rpBackTag').replace('{n}', _num(r.back)) : []);
         } },
         { label: t('rpPlace'), value: function(r) { return _placeLabel(r, true) + (r.holder_name ? ' (' + r.holder_name + ')' : ''); } },
-        { label: t('rpQty'), value: function(r) { return _num(r.amount); }, num: true },
-        { label: t(out ? 'rpReason' : 'rpNote'), value: function(r) { return r.reason || '—'; } }
-    ].concat(out ? [{ label: t('rpPerson'), value: function(r) { return r.used_by || '—'; } }] : [],
+        { label: t('rpQty'), value: function(r) { return fix ? _signed(Number(r.delta)) : _num(r.amount); }, num: true }
+    ].concat(fix ? [] : [{ label: t(out ? 'rpReason' : 'rpNote'), value: function(r) { return r.reason || '—'; } }], out ? [{ label: t('rpPerson'), value: function(r) { return r.used_by || '—'; } }] : [],
         [{ label: t('qtyRecordedBy'), value: function(r) { return r.username || '—'; } }]);
+}
+
+function _reportUseColumns() {
+    return [
+        { label: t('rpItem'), value: function(g) { return g.name + (g.equipment ? ' (' + t('rpKind_equipment') + ')' : ''); }, main: true },
+        { label: t('rpPlace'), value: function(g) { return g.place; } },
+        { label: t('rpConsumed'), value: function(g) { return _num(g.consumed); }, num: true },
+        { label: t('rpReplaced'), value: function(g) { return _num(g.replaced); }, num: true },
+        { label: t('rpMissing'), value: function(g) { return _num(g.missing); }, num: true, strong: true },
+        { label: t('rpStockNow'), value: function(g) { return _num(g.stock); }, num: true },
+        { label: t('rpPersons'), value: function(g) { return Object.keys(g.people).join(currentLang === 'ar' ? '، ' : ', ') || '—'; } }
+    ];
+}
+
+function _reportLoanColumns() {
+    return [
+        { label: t('rpDate'), value: function(r) { return _reportWhen(r.created_at); } },
+        { label: t('rpItem'), value: function(r) { return r.name || '—'; }, main: true, tags: function(r) { return [t('rpKind_' + _reportKind(r))].concat(r.back ? t('rpBackTag').replace('{n}', _num(r.back)) : []); } },
+        { label: t('rpPlace'), value: function(r) { return _placeLabel(r, true) + (r.holder_name ? ' (' + r.holder_name + ')' : ''); } },
+        { label: t('rpOut'), value: function(r) { return _num(r.out); }, num: true, strong: true },
+        { label: t('rpReason'), value: function(r) { return r.reason || '—'; } },
+        { label: t('rpPerson'), value: function(r) { return r.used_by || '—'; } }
+    ];
+}
+
+function _loanButtons(r) {
+    return '<span class="loan-actions"><button type="button" class="loan-return" onclick="returnReportLoan(' + r.id + ')"><i class="fas fa-undo"></i> ' + t('rpReturn') + '</button>' +
+        '<button type="button" class="loan-keep" onclick="keepReportLoan(' + r.id + ')">' + t('rpKeep') + '</button></span>';
+}
+
+// One piece goes straight back; with more, the dialog asks how many.
+async function returnReportLoan(id) {
+    var r = _report.data.loans.find(function(x) { return x.id === id; });
+    if (!r) return;
+    var send = async function(data) {
+        var res = await API.returnLoan(id, data);
+        showToast(t('rpReturned').replace('{n}', _num(res.returned)).replace('{name}', r.name));
+        return res;
+    };
+    if (r.out > 1) { if (!await askReturn({ name: r.name, out: r.out, submit: send })) return; }
+    else {
+        document.querySelectorAll('.loan-actions button').forEach(function(b) { b.disabled = true; });
+        try { await send({ qty: 1 }); } catch (e) { showToast(t(e.message.indexOf('no longer exists') !== -1 ? 'rpPlaceGone' : 'rpReturnFailed'), 'error'); }
+    }
+    await loadReport();
+}
+
+async function keepReportLoan(id) {
+    var r = _report.data.loans.find(function(x) { return x.id === id; });
+    if (!r || !confirm(t('rpKeepAsk').replace('{n}', _num(r.out)).replace('{name}', r.name))) return;
+    try { await API.keepLoan(id); showToast(t('rpKept')); } catch (e) { showToast(t('rpReturnFailed'), 'error'); }
+    await loadReport();
 }
 
 function _reportTable(columns, rows) {
     return '<div class="report-table-wrap"><table class="report-table"><thead><tr>' +
-        columns.map(function(c) { return '<th scope="col"' + (c.num ? ' class="num"' : '') + '>' + c.label + '</th>'; }).join('') + '</tr></thead><tbody>' +
+        columns.map(function(c) { return '<th scope="col" class="' + (c.num ? 'num' : '') + '">' + c.label + '</th>'; }).join('') + '</tr></thead><tbody>' +
         rows.map(function(r) {
             return '<tr>' + columns.map(function(c) {
-                return '<td data-label="' + c.label + '" class="' + (c.num ? 'num' : '') + (c.main ? ' main' : '') + '"><span>' + escapeHtml(String(c.value(r))) + '</span>' +
+                return '<td data-label="' + c.label + '" class="' + (c.num ? 'num' : '') + (c.main ? ' main' : '') + (c.strong ? ' strong' : '') + '">' + (c.html ? c.html(r) : '<span>' + escapeHtml(String(c.value(r))) + '</span>') +
                     (c.tags ? '<span class="report-tags">' + c.tags(r).map(function(x) { return '<em>' + x + '</em>'; }).join('') + '</span>' : '') + '</td>';
             }).join('') + '</tr>';
         }).join('') + '</tbody></table></div>';
@@ -307,41 +424,75 @@ function _reportToggle(key, options) {
 
 function _reportTiles(v) {
     return [
-        { label: t('rpConsumed'), value: _num(v.consumed), sub: t('rpUnits'), key: 'out' },
-        { label: t('rpEntered'), value: _num(v.entered), sub: t('rpUnits'), key: 'in' },
-        { label: t('rpNet'), value: _signed(v.entered - v.consumed), sub: t('rpNetHint') },
-        { label: t('rpOperations'), value: _num(v.outs.length), sub: t('rpDeletions') + ': ' + _num(v.deleted) }
+        { label: t('rpConsumed'), value: _num(v.consumed), sub: t('rpOperations') + ': ' + _num(v.outs.length) + ' · ' + t('rpDeletions') + ': ' + _num(v.deleted), key: 'out', icon: 'minus', tone: 'red' },
+        { label: t('rpEntered'), value: _num(v.entered), sub: t('rpUnits'), key: 'in', icon: 'plus-circle', tone: 'green' },
+        { label: t('rpNet'), value: _signed(v.entered - v.consumed), sub: t('rpNetHint'), icon: 'exchange-alt', tone: 'blue' },
+        { label: t('rpToReturn'), value: _num(v.out), sub: t('rpBackCount') + ': ' + _num(v.back), icon: 'undo', tone: 'orange' }
     ];
 }
 
+function _useTiles(u) {
+    return [
+        { label: t('rpMissing'), value: _num(u.missing), sub: t('rpUnits'), key: 'out', icon: 'exclamation-triangle', tone: 'red' },
+        { label: t('rpMissingItems'), value: _num(u.rows.length), sub: t('rpMissingItemsHint'), icon: 'tag', tone: 'blue' },
+        { label: t('rpToReturn'), value: _num(u.out), sub: t('rpLoanCount') + ': ' + _num(u.loans.length), icon: 'undo', tone: 'orange' },
+        { label: t('rpReplaced'), value: _num(u.replaced), sub: t('rpReplacedHint'), key: 'in', icon: 'plus-circle', tone: 'green' }
+    ];
+}
+
+function _tilesHtml(tiles) {
+    return '<div class="report-tiles">' + tiles.map(function(k) {
+        return '<div class="report-tile"><span class="report-tile-label">' + (k.key ? '<i class="report-key is-' + k.key + '"></i>' : '') + k.label + '</span><b>' + k.value + '</b><small>' + k.sub + '</small></div>';
+    }).join('') + '</div>';
+}
+
+function _moreButton(count, onclick) { return '<button type="button" class="report-more" onclick="' + onclick + '">' + t('rpShowMore') + ' (' + _num(count) + ')</button>'; }
+function _notesHtml(notes) { return '<div class="report-notes">' + notes.map(function(n) { return '<p>' + escapeHtml(n) + '</p>'; }).join('') + '</div>'; }
+
 function drawReport() {
-    var v = _reportView(), d = _report.data, body = document.getElementById('reportBody');
     document.getElementById('reportTitle').textContent = _reportPeriodLabel();
+    if (_report.view === 'use') _drawUse(); else _drawLog();
+}
+
+function _drawUse() {
+    var u = _reportUse(), shown = u.rows.slice(0, _report.rowLimit);
+    var notes = (_report.data.truncated ? [t('rpTruncated')] : []).concat(t('rpUseNote'), t('rpLoanNote') + ' ' + t('rpLoanAll'));
+    document.getElementById('reportBody').innerHTML = _tilesHtml(_useTiles(u)) +
+        '<section class="report-card" id="reportLoans"><header><h3><i class="fas fa-undo"></i> ' + t('rpToReturn') + '</h3></header>' +
+            (u.loans.length ? _reportTable(_reportLoanColumns().concat({ label: t('rpReturn'), html: _loanButtons }), u.loans) : '<div class="report-empty"><p>' + t('rpNoLoans') + '</p></div>') + '</section>' +
+        '<section class="report-card" id="reportMissing"><header><h3><i class="fas fa-clipboard-check"></i> ' + t('rpMissingTitle') + '</h3></header>' +
+            (u.rows.length ? _reportTable(_reportUseColumns(), shown) + (u.rows.length > shown.length ? _moreButton(u.rows.length - shown.length, '_report.rowLimit+=REPORT_ROWS_STEP;drawReport()') : '')
+                : '<div class="report-empty"><p>' + t('rpNothingMissing') + '</p></div>') + '</section>' + _notesHtml(notes);
+}
+
+function _drawLog() {
+    var v = _reportView(), d = _report.data, body = document.getElementById('reportBody');
     var notes = [];
     if (d.truncated) notes.push(t('rpTruncated'));
     // Before this moment only quantity changes were recorded, not new items.
     if (d.recorded_since && _reportRange().from <= _reportLocal(d.recorded_since).slice(0, 10)) notes.push(t('rpSince').replace('{date}', _reportWhen(d.recorded_since)));
     notes.push(t('rpMovesNote'));
     if (v.custodyOnly) notes.push(t('rpCustodyNote'));
+    if (v.out || v.back) notes.push(t('rpLoanNote'));
+    if (v.fixes.length) notes.push(t('rpFixNote'));
 
     var groups = _reportGroups(v), shownGroups = _report.allGroups ? groups : groups.slice(0, 15);
-    var list = _report.show === 'out' ? v.outs : v.ins, shown = list.slice(0, _report.rowLimit);
-    var more = function(count, onclick) { return '<button type="button" class="report-more" onclick="' + onclick + '">' + t('rpShowMore') + ' (' + _num(count) + ')</button>'; };
+    var list = _reportList(v), shown = list.slice(0, _report.rowLimit), more = _moreButton;
 
     body.innerHTML =
-        '<div class="report-tiles">' + _reportTiles(v).map(function(k) {
-            return '<div class="report-tile"><span class="report-tile-label">' + (k.key ? '<i class="report-key is-' + k.key + '"></i>' : '') + k.label + '</span><b>' + k.value + '</b><small>' + k.sub + '</small></div>';
-        }).join('') + '</div>' +
+        _tilesHtml(_reportTiles(v)) +
         '<section class="report-card"><header><h3>' + t('rpCompare') + '</h3>' +
             _reportToggle('group', [['item', 'rpByItem'], ['place', 'rpByPlace'], ['person', 'rpByPerson'], ['time', 'rpByTime']]) + '</header>' +
             (groups.length ? _reportChart(v) + _reportTable(_reportColumns(), shownGroups) + (groups.length > shownGroups.length ? more(groups.length - shownGroups.length, "_report.allGroups=true;drawReport()") : '')
                 : '<div class="report-empty"><p>' + t('rpNothing') + '</p></div>') + '</section>' +
         '<section class="report-card"><header><h3>' + t('rpDetails') + '</h3>' +
-            _reportToggle('show', [['out', 'rpShowOut'], ['in', 'rpShowIn']]) + '</header>' +
+            _reportToggle('show', [['out', 'rpShowOut'], ['in', 'rpShowIn'], ['fix', 'rpFix']]) + '</header>' +
             (list.length ? _reportTable(_reportDetailColumns(), shown) + (list.length > shown.length ? more(list.length - shown.length, '_report.rowLimit+=REPORT_ROWS_STEP;drawReport()') : '')
-                : '<div class="report-empty"><p>' + t(_report.show === 'out' ? 'rpNothingOut' : 'rpNothingIn') + '</p></div>') + '</section>' +
-        '<div class="report-notes">' + notes.map(function(n) { return '<p>' + escapeHtml(n) + '</p>'; }).join('') + '</div>';
+                : '<div class="report-empty"><p>' + t({ out: 'rpNothingOut', in: 'rpNothingIn', fix: 'rpNothingFixed' }[_report.show]) + '</p></div>') + '</section>' +
+        _notesHtml(notes);
 }
+
+function _reportList(v) { return { out: v.outs, in: v.ins, fix: v.fixes }[_report.show]; }
 
 // Entered next to consumed, one pair of bars per hour, day or month.
 function _reportChart(v) {
@@ -366,24 +517,32 @@ function _reportChart(v) {
         }).join('') + '</div></div>';
 }
 
-function printReport() {
+// Either view can be printed from either one, for the period and filters on screen.
+function printReport(view) {
     if (!_report.data) return;
-    var v = _reportView(), filters = [];
+    var filters = [_reportPeriodLabel()];
     if (_report.place) filters.push(_report.placeLabel);
     if (_report.kind) filters.push(t('rpKind_' + _report.kind));
     if (_report.search.trim()) filters.push('"' + _report.search.trim() + '"');
-    var detail = _reportDetailColumns().map(function(c) {
-        return c.tags ? { label: c.label, value: function(r) { return c.value(r) + ' [' + c.tags(r).join(currentLang === 'ar' ? '، ' : ', ') + ']'; } } : c;
-    });
-    printTable({
-        title: t('consumption'),
-        subtitle: [_reportPeriodLabel()].concat(filters).join(' · '),
-        orientation: 'landscape',
-        summary: _reportTiles(v),
+    var paper = { subtitle: filters.join(' · '), orientation: 'landscape' };
+    if (view === 'use') {
+        var u = _reportUse();
+        return printTable(Object.assign(paper, {
+            title: t('rpUse'), icon: 'clipboard-check', summary: _useTiles(u),
+            sections: [
+                { title: t('rpMissingTitle'), icon: 'exclamation-triangle', columns: _reportUseColumns(), rows: u.rows },
+                { title: t('rpToReturn'), icon: 'undo', columns: _reportLoanColumns(), rows: u.loans }
+            ],
+            note: t('rpUseNote') + ' ' + t('rpLoanNote') + ' ' + t('rpLoanAll')
+        }));
+    }
+    var v = _reportView();
+    printTable(Object.assign(paper, {
+        title: t('rpLog'), icon: 'chart-bar', summary: _reportTiles(v),
         sections: [
-            { title: t('rpCompare'), columns: _reportColumns(), rows: _reportGroups(v) },
-            { title: t(_report.show === 'out' ? 'rpShowOut' : 'rpShowIn'), columns: detail, rows: _report.show === 'out' ? v.outs : v.ins }
+            { title: t('rpCompare'), icon: 'exchange-alt', columns: _reportColumns(), rows: _reportGroups(v) },
+            { title: t({ out: 'rpShowOut', in: 'rpShowIn', fix: 'rpFix' }[_report.show]), icon: 'list', columns: _reportDetailColumns(), rows: _reportList(v) }
         ],
-        note: t('rpMovesNote') + (v.custodyOnly ? ' ' + t('rpCustodyNote') : '')
-    });
+        note: t('rpMovesNote') + (v.custodyOnly ? ' ' + t('rpCustodyNote') : '') + (v.out || v.back ? ' ' + t('rpLoanNote') : '')
+    }));
 }

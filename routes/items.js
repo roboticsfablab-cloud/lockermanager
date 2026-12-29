@@ -5,6 +5,7 @@ const { uploadToCloudinary } = require('../lib/upload');
 const { patchRow, trimmed } = require('../lib/rows');
 const { storageToDepartment, returnStorageCustody, refused } = require('../lib/moves');
 const { rejectQtyChange, createItem, deleteItem } = require('../lib/qty');
+const { pieceColumns, editedPieces } = require('../lib/pieces');
 const router = express.Router();
 
 const upload = multer({
@@ -38,11 +39,12 @@ module.exports = function (db) {
         const locker = await db.execute({ sql: 'SELECT id FROM lockers WHERE id = ?', args: [req.params.lockerId] });
         if (locker.rows.length === 0) return res.status(404).json({ error: 'Locker not found' });
 
-        const { name, qty, image, description, min_stock } = req.body;
+        const { name, qty: rawQty, image, description, min_stock, condition, conditions } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Item name required' });
 
+        const qty = Math.max(0, parseInt(rawQty) || 0);
         res.status(201).json(await createItem(db, req.user, 'locker_item', {
-            locker_id: req.params.lockerId, name: name.trim(), qty: Math.max(0, parseInt(qty) || 0), image: image || '',
+            locker_id: req.params.lockerId, name: name.trim(), qty, ...pieceColumns({ qty, condition, conditions }), image: image || '',
             description: description || '', min_stock: parseInt(min_stock) || 5
         }));
     });
@@ -58,10 +60,11 @@ module.exports = function (db) {
 
     router.put('/:id', async (req, res) => {
         const { name, qty, image, description, min_stock } = req.body;
-        if (qty !== undefined && await rejectQtyChange(db, req, res, 'locker_item', { qty: Math.max(0, parseInt(qty)) })) return;
+        if (qty !== undefined && await rejectQtyChange(db, req, res, 'locker_item', { qty: Math.max(0, parseInt(qty)), correct: true })) return;
         const item = await patchRow(db, 'items', req.params.id, {
             name: trimmed(name), image, description,
-            min_stock: min_stock === undefined ? undefined : Math.max(0, parseInt(min_stock) || 0)
+            min_stock: min_stock === undefined ? undefined : Math.max(0, parseInt(min_stock) || 0),
+            ...await editedPieces(db, 'items', req.params.id, req.body)
         });
         if (!item) return res.status(404).json({ error: 'Item not found' });
         res.json(item);

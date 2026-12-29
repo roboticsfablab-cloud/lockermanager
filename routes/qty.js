@@ -34,7 +34,7 @@ module.exports = function (db) {
             const target = await resolve(req, res, false);
             if (!target) return;
             const log = await db.execute({
-                sql: `SELECT id, action, delta, qty_before, qty_after, reason, used_by, username, created_at
+                sql: `SELECT id, action, delta, qty_before, qty_after, reason, used_by, username, created_at, returnable, returned
                       FROM qty_log WHERE entity_type = ? AND item_id = ? ORDER BY id DESC LIMIT 50`,
                 args: [req.params.entity, req.params.id]
             });
@@ -42,13 +42,14 @@ module.exports = function (db) {
         } catch (e) { next(e); }
     });
 
-    // { delta, reason, used_by } — delta is negative to reduce
+    // { delta, reason, used_by, returnable } — delta is negative to reduce;
+    // returnable: what is taken out will be brought back
     router.post('/:entity/:id', async (req, res, next) => {
         try {
             if (!await resolve(req, res, true)) return;
-            const { delta, reason, used_by } = req.body || {};
+            const { delta, reason, used_by, returnable } = req.body || {};
             if (!Number.isInteger(delta) || delta === 0) return res.status(400).json({ error: 'Quantity must be a whole number', code: 'QTY_INVALID' });
-            const r = await changeQty(db, req.user, req.params.entity, req.params.id, { delta, reason, used_by });
+            const r = await changeQty(db, req.user, req.params.entity, req.params.id, { delta, reason, used_by, returnable });
             if (r.error) return res.status(r.status).json({ error: r.error, code: r.code });
             res.json(r);
         } catch (e) { next(e); }

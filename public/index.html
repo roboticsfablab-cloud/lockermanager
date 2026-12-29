@@ -10,7 +10,7 @@
     <link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/icons.css?v=3">
-    <link rel="stylesheet" href="/css/style.css?v=21">
+    <link rel="stylesheet" href="/css/style.css?v=22">
     <script>/*ME*/</script>
     <script>
         // Before anything is drawn: theme and direction, so the page does not flash,
@@ -218,7 +218,7 @@
             </a>
             <a class="sidebar-link manager-only" data-page="consumption" onclick="navigateTo('consumption')">
                 <i class="fas fa-chart-bar"></i>
-                <span data-i18n="consumption">Consumption Report</span>
+                <span data-i18n="consumption">Consumption</span>
             </a>
         </nav>
 
@@ -555,6 +555,7 @@
                                 <option value="damaged" data-i18n="conditionDamaged">Damaged</option>
                             </select>
                         </div>
+                        <button type="button" class="pieces-btn" id="newEquipPieces" data-qty="newEquipQty" data-cond="newEquipCondition" data-name="newEquipName" onclick="openFormPieces(this)" hidden></button>
                         <label class="equip-add-file-btn">
                             <i class="fas fa-camera"></i>
                             <span data-i18n="chooseImage">Choose image</span>
@@ -625,6 +626,7 @@
                         <option value="maintenance" data-i18n="conditionMaintenance">Needs Maintenance</option>
                         <option value="damaged" data-i18n="conditionDamaged">Damaged</option>
                     </select>
+                    <button type="button" class="pieces-btn" id="newDeptItemPieces" data-qty="newDeptItemQty" data-cond="newDeptItemCondition" data-name="newDeptItemName" onclick="openFormPieces(this)" hidden></button>
                     <input type="file" id="newDeptItemFile" accept="image/*">
                     <button class="btn-add" onclick="addDeptItem()">
                         <i class="fas fa-plus"></i>
@@ -729,6 +731,17 @@
                             <i class="fas fa-bullseye"></i>
                             <input type="text" id="newEmpItemPurpose" data-i18n-placeholder="purpose" placeholder="Purpose">
                         </div>
+                        <div class="emp-add-field">
+                            <i class="fas fa-clipboard-check"></i>
+                            <select id="newEmpItemCondition" data-i18n-aria="condition" aria-label="Condition">
+                                <option value="new" data-i18n="conditionNew">New</option>
+                                <option value="used" data-i18n="conditionUsed">Used</option>
+                                <option value="repairable" data-i18n="conditionRepairable">Repairable</option>
+                                <option value="maintenance" data-i18n="conditionMaintenance">Needs Maintenance</option>
+                                <option value="damaged" data-i18n="conditionDamaged">Damaged</option>
+                            </select>
+                        </div>
+                        <button type="button" class="pieces-btn" id="newEmpItemPieces" data-qty="newEmpItemQty" data-cond="newEmpItemCondition" data-name="newEmpItemName" onclick="openFormPieces(this)" hidden></button>
                         <label class="emp-add-file-btn">
                             <i class="fas fa-camera"></i>
                             <span data-i18n="chooseImage">Choose image</span>
@@ -751,7 +764,7 @@
                     <div class="users-toolbar-actions">
                         <button class="btn-print" onclick="navigateTo('consumption')">
                             <i class="fas fa-chart-bar"></i>
-                            <span data-i18n="consumption">Consumption Report</span>
+                            <span data-i18n="consumption">Consumption</span>
                         </button>
                         <button class="users-add-btn" onclick="openUserModal()">
                             <i class="fas fa-plus"></i>
@@ -781,9 +794,16 @@
         <div class="page" id="page-consumption">
             <div class="report-page">
                 <div class="report-head">
-                    <h2 id="reportTitle" aria-live="polite"></h2>
-                    <button type="button" class="btn-add" onclick="printReport()"><i class="fas fa-print"></i> <span data-i18n="print">Print</span></button>
+                    <div class="report-seg report-views" id="reportViews" role="group" data-i18n-aria="rpView" aria-label="View">
+                        <button type="button" data-view="log" onclick="setReportView('log')"><i class="fas fa-scroll"></i> <span data-i18n="rpLog">Consumption Log</span></button>
+                        <button type="button" data-view="use" onclick="setReportView('use')"><i class="fas fa-clipboard-check"></i> <span data-i18n="rpUse">Consumption Report</span></button>
+                    </div>
+                    <div class="report-prints">
+                        <button type="button" class="btn-print" onclick="printReport('log')"><i class="fas fa-print"></i> <span data-i18n="rpPrintLog">Print log</span></button>
+                        <button type="button" class="btn-print" onclick="printReport('use')"><i class="fas fa-print"></i> <span data-i18n="rpPrintUse">Print report</span></button>
+                    </div>
                 </div>
+                <h2 id="reportTitle" aria-live="polite"></h2>
                 <div class="report-filters">
                     <div class="report-seg" id="reportPeriods" role="group" data-i18n-aria="rpPeriod" aria-label="Period">
                         <button type="button" data-period="day" onclick="setReportPeriod('day')" data-i18n="rpDay">Day</button>
@@ -849,6 +869,14 @@
                 <div class="lk-add-field lk-add-sm"><i class="fas fa-sort-numeric-up"></i><input type="number" id="newItemQty" placeholder="1" min="0" value="1"></div>
                 <div class="lk-add-field lk-add-sm"><i class="fas fa-shield-alt"></i><input type="number" id="newItemMin" placeholder="0" min="0" value="0"></div>
                 <div class="lk-add-field"><i class="fas fa-align-left"></i><input type="text" id="newItemDesc" data-i18n-placeholder="description" placeholder="Description"></div>
+                <div class="lk-add-field"><i class="fas fa-clipboard-check"></i><select id="newItemCondition" data-i18n-aria="condition" aria-label="Condition">
+                    <option value="new" data-i18n="conditionNew">New</option>
+                    <option value="used" data-i18n="conditionUsed">Used</option>
+                    <option value="repairable" data-i18n="conditionRepairable">Repairable</option>
+                    <option value="maintenance" data-i18n="conditionMaintenance">Needs Maintenance</option>
+                    <option value="damaged" data-i18n="conditionDamaged">Damaged</option>
+                </select></div>
+                <button type="button" class="pieces-btn" id="newItemPieces" data-qty="newItemQty" data-cond="newItemCondition" data-name="newItemName" onclick="openFormPieces(this)" hidden></button>
                 <label class="lk-add-file"><i class="fas fa-camera"></i><input type="file" id="newItemFile" accept="image/*" style="display:none"></label>
             </div>
             <button class="btn-add-strong" onclick="addItem()">
@@ -1395,6 +1423,7 @@
                     <option value="maintenance" data-i18n="conditionMaintenance">Needs Maintenance</option>
                     <option value="damaged" data-i18n="conditionDamaged">Damaged</option>
                 </select>
+                    <button type="button" class="pieces-btn" id="editDeptItemPieces" data-qty="editDeptItemQty" data-cond="editDeptItemCondition" data-name="editDeptItemName" onclick="openFormPieces(this)" hidden></button>
             </div>
             <div class="form-group">
                 <label data-i18n="imageOptional">Image (optional)</label>
@@ -1549,7 +1578,9 @@
                     <option value="used" data-i18n="conditionUsed">Used</option>
                     <option value="damaged" data-i18n="conditionDamaged">Damaged</option>
                     <option value="maintenance" data-i18n="conditionMaintenance">Needs Maintenance</option>
+                    <option value="repairable" data-i18n="conditionRepairable">Repairable</option>
                 </select>
+                <button type="button" class="pieces-btn" id="newAreaItemPieces" data-qty="newAreaItemQty" data-cond="newAreaItemCondition" data-name="newAreaItemName" onclick="openFormPieces(this)" hidden></button>
                 <label class="area-image-upload" title="Upload image" data-i18n-title="uploadImage">
                     <i class="fas fa-camera"></i>
                     <input type="file" id="newAreaItemFile" accept="image/*">
@@ -1848,6 +1879,7 @@
                         <option value="maintenance" data-i18n="conditionMaintenance">Needs Maintenance</option>
                         <option value="damaged" data-i18n="conditionDamaged">Damaged</option>
                     </select>
+                    <button type="button" class="pieces-btn" id="empItemEditPieces" data-qty="empItemEditQty" data-cond="empItemEditCondition" data-name="empItemEditName" onclick="openFormPieces(this)" hidden></button>
                 </div>
             </div>
             <button class="btn-add transfer-submit-btn" onclick="saveEmpItemEdit()">
@@ -2120,11 +2152,11 @@
                     <button type="button" onclick="stepQtyAmount(1)" aria-label="+1">+</button>
                 </div>
                 <div class="qty-preview">
-                    <span><span data-i18n="qtyCurrent">Current</span>: <b id="qtyCurrentVal"></b></span>
-                    <span><span data-i18n="qtyAfter">After</span>: <b id="qtyAfterVal"></b></span>
+                    <span><span id="qtyCurrentLabel"></span>: <b id="qtyCurrentVal"></b></span>
+                    <span><span id="qtyAfterLabel"></span>: <b id="qtyAfterVal"></b></span>
                 </div>
             </div>
-            <div class="form-group">
+            <div class="form-group" id="qtyReasonField">
                 <label id="qtyReasonLabel" for="qtyReason"></label>
                 <textarea id="qtyReason" rows="3" maxlength="500"></textarea>
             </div>
@@ -2133,6 +2165,11 @@
                 <input type="text" id="qtyUsedBy" list="qtyPeople" maxlength="500" autocomplete="off">
                 <datalist id="qtyPeople"></datalist>
             </div>
+            <button type="button" class="qty-returnable" id="qtyReturnable" aria-pressed="false" onclick="toggleQtyReturnable()">
+                <i class="fas fa-undo"></i>
+                <span><b data-i18n="qtyReturnable">Will be returned</b><small data-i18n="qtyReturnableHint"></small></span>
+                <i class="fas fa-check qty-returnable-tick"></i>
+            </button>
             <div class="qty-error" id="qtyModalError" role="alert"></div>
             <div class="qty-log">
                 <h3 data-i18n="qtyLogTitle">Quantity history</h3>
@@ -2146,11 +2183,40 @@
     </div>
 </div>
 
+<!-- Condition of each piece -->
+<div class="modal-overlay" id="piecesModal">
+    <div class="modal-content modal-md" role="dialog" aria-modal="true" aria-labelledby="piecesTitle">
+        <div class="modal-header">
+            <h2 id="piecesTitle"><i class="fas fa-clipboard-check"></i> <span data-i18n="pcTitle">Condition of the pieces</span></h2>
+            <button class="modal-close" onclick="closePieces()" data-i18n-aria="cancel" aria-label="Cancel"><i class="fas fa-times"></i></button>
+        </div>
+        <div class="modal-body">
+            <div class="qty-item-name" id="piecesName"></div>
+            <div class="form-group">
+                <label for="piecesGeneral" data-i18n="pcGeneral">General condition</label>
+                <select id="piecesGeneral" onchange="setPiecesGeneral(this.value)"></select>
+            </div>
+            <div class="report-seg" id="piecesModes" role="group">
+                <button type="button" data-mode="each" onclick="setPiecesMode('each')" data-i18n="pcEach">Each piece</button>
+                <button type="button" data-mode="some" onclick="setPiecesMode('some')" data-i18n="pcSome">Some pieces only</button>
+            </div>
+            <div id="piecesBody"></div>
+            <div class="pieces-total" id="piecesTotal" aria-live="polite"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn-cancel" onclick="closePieces()" data-i18n="cancel">Cancel</button>
+            <button class="btn-add" id="piecesSaveBtn" onclick="savePieces()"><i class="fas fa-check"></i> <span data-i18n="save">Save</span></button>
+        </div>
+    </div>
+</div>
+
 <!-- Scripts -->
 <script src="/js/fx.js?v=2"></script>
-<script src="/js/api.js?v=37"></script>
-<script src="/js/report.js?v=1"></script>
-<script src="/js/app.js?v=38"></script>
+<script src="/js/api.js?v=38"></script>
+<script src="/js/print.js?v=1"></script>
+<script src="/js/pieces.js?v=1"></script>
+<script src="/js/report.js?v=2"></script>
+<script src="/js/app.js?v=39"></script>
 
 </body>
 </html>

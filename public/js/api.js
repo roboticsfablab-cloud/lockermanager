@@ -112,6 +112,8 @@ const API = {
     // Quantity changes (entity: locker_item | warehouse_item | item | equipment | custody)
     getQtyLog(entity, id)       { return this.request('GET', '/qty/' + entity + '/' + id); },
     getConsumption(from, to)    { return this.request('GET', '/reports/consumption?from=' + from + '&to=' + to); },
+    returnLoan(id, data)        { return this.request('POST', '/reports/loans/' + id + '/return', data); },
+    keepLoan(id)                { return this.request('POST', '/reports/loans/' + id + '/keep'); },
     adjustQty(entity, id, data) { return this.request('POST', '/qty/' + entity + '/' + id, data); },
 
     // Alerts

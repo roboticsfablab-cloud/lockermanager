@@ -185,7 +185,7 @@ const i18n = {
         qtyNeedAmount:'Enter a number of 1 or more', qtyTooMany:'You cannot reduce more than the available quantity',
         qtyNeedReason:'Write the reason for use', qtyNeedUser:'Write who used it or will use it',
         qtySaved:'Quantity updated',
-        consumption:'Consumption Report',
+        consumption:'Consumption',
         rpDay:'Day', rpMonth:'Month', rpYear:'Year', rpCustom:'Custom period', rpFrom:'From', rpTo:'To', rpPrev:'Previous', rpNext:'Next', rpPeriod:'Period',
         rpAllPlaces:'All places', rpAll:'all', rpAllKinds:'All kinds', rpFilterPlace:'Place', rpFilterKind:'Kind', rpSearch:'Search item, reason or person',
         rpKind_item:'Item', rpKind_custody:'Custody', rpKind_equipment:'Equipment',
@@ -202,7 +202,19 @@ const i18n = {
         delTitle:'Delete', delReason:'Reason for deleting', delReasonPh:'Why is it being deleted?', delPerson:'Person responsible', delPersonPh:'Who used it, or asked to delete it?',
         delNeedReason:'Write the reason for deleting', delNeedPerson:'Write the person responsible',
         delQtyNote:'The whole quantity will be removed: {n}', delContentsNote:'The {n} items inside it will be deleted with it.',
-        qtyFirst:'New item',
+        qtyFirst:'New item', qtyFixed:'Number corrected', qtyBack:'Brought back',
+        qtyReturnable:'Will be returned', qtyReturnableHint:'It stays in the consumption report until you press Return',
+        retTitle:'Return', retAmount:'Number returned', retOut:'Taken out', retLeft:'Still out',
+        rpLog:'Consumption Log', rpUse:'Consumption Report', rpView:'View', rpPrintLog:'Print log', rpPrintUse:'Print report',
+        rpToReturn:'To be returned', rpBackCount:'Returned', rpReturnTag:'Returned after use', rpFixTag:'Correction', rpOutTag:'To be returned: {n}', rpBackTag:'Returned: {n}',
+        rpFix:'Corrections', rpNothingFixed:'No numbers were corrected in this period.', rpFixNote:'A number changed from an edit form is a correction. It is not counted as entered or consumed.',
+        rpReplaced:'Replaced', rpReplacedHint:'Entered again after it was consumed', rpMissing:'Missing', rpMissingItems:'Items missing', rpMissingItemsHint:'By item and place', rpMissingTitle:'Consumed, not returned or replaced',
+        rpPersons:'Used by', rpOut:'Still out', rpLoanCount:'Times taken out', rpReturn:'Return', rpKeep:'Will not return', rpNoLoans:'Nothing is waiting to be returned.', rpNothingMissing:'Nothing is missing in this period.',
+        rpUseNote:'Missing = consumed, minus what was returned, minus what was entered in the same place afterwards.', rpLoanNote:'What is marked "Will be returned" is not counted as consumed while it is out.', rpLoanAll:'The "To be returned" list shows everything still out, even if it was taken before this period.',
+        rpReturned:'Returned {n}: {name}', rpReturnFailed:'It could not be saved. The list was refreshed.', rpPlaceGone:'The place it was taken from no longer exists.', rpKept:'Counted as consumed', rpKeepAsk:'{name}: count the {n} still out as consumed?',
+        pcButton:'Condition of each piece', pcSet:'Set condition', pcTitle:'Condition of the pieces', pcGeneral:'General condition', pcEach:'Each piece', pcSome:'Some pieces only', pcPiece:'Piece', pcTotal:'Total:',
+        prCondition:'Condition', prZone:'Zone report', prEquipment:'Equipment report', prItems:'Items report',
+        prPage:'Page', prOf:'of', prBy:'Printed by', prClose:'Close', prPortrait:'Portrait', prLandscape:'Landscape', prOrientation:'Orientation', prCount:'Rows',
     },
     ar: {
         appTitle:'FABY Keeper', home:'الرئيسية', lockers:'الخزائن', warehouse:'المستودع',
@@ -389,7 +401,7 @@ const i18n = {
         qtyNeedAmount:'أدخل عددًا من 1 فأكثر', qtyTooMany:'لا يمكن إنقاص أكثر من الكمية المتوفرة',
         qtyNeedReason:'اكتب سبب الاستخدام', qtyNeedUser:'اكتب من استخدمها أو سيستخدمها',
         qtySaved:'تم تحديث الكمية',
-        consumption:'تقرير الاستهلاك',
+        consumption:'الاستهلاك',
         rpDay:'يوم', rpMonth:'شهر', rpYear:'سنة', rpCustom:'فترة محددة', rpFrom:'من', rpTo:'إلى', rpPrev:'السابق', rpNext:'التالي', rpPeriod:'الفترة',
         rpAllPlaces:'كل الأماكن', rpAll:'الكل', rpAllKinds:'كل الأنواع', rpFilterPlace:'المكان', rpFilterKind:'النوع', rpSearch:'ابحث عن عنصر أو سبب أو شخص',
         rpKind_item:'عنصر', rpKind_custody:'عهدة', rpKind_equipment:'معدة',
@@ -406,7 +418,19 @@ const i18n = {
         delTitle:'حذف', delReason:'سبب الحذف', delReasonPh:'لماذا سيُحذف؟', delPerson:'الشخص', delPersonPh:'من استخدمه أو طلب حذفه؟',
         delNeedReason:'اكتب سبب الحذف', delNeedPerson:'اكتب اسم الشخص',
         delQtyNote:'ستُحذف الكمية كاملة: {n}', delContentsNote:'ستُحذف معه العناصر الموجودة بداخله، وعددها {n}.',
-        qtyFirst:'عنصر جديد',
+        qtyFirst:'عنصر جديد', qtyFixed:'تصحيح العدد', qtyBack:'أُعيد بعد الاستخدام',
+        qtyReturnable:'سيتم إعادته', qtyReturnableHint:'يبقى في تقرير الاستهلاك حتى تضغط زر الإرجاع',
+        retTitle:'إرجاع', retAmount:'العدد المُعاد', retOut:'خرج', retLeft:'يبقى خارجًا',
+        rpLog:'سجل الاستهلاك', rpUse:'تقرير الاستهلاك', rpView:'العرض', rpPrintLog:'طباعة السجل', rpPrintUse:'طباعة التقرير',
+        rpToReturn:'بانتظار الإرجاع', rpBackCount:'أُعيد', rpReturnTag:'إرجاع بعد الاستخدام', rpFixTag:'تصحيح', rpOutTag:'سيتم إعادته: {n}', rpBackTag:'أُعيد: {n}',
+        rpFix:'تصحيح العدد', rpNothingFixed:'لم يُصحَّح أي عدد في هذه الفترة.', rpFixNote:'تغيير العدد من التعديل يُسجَّل تصحيحًا، ولا يُحسب مدخلًا ولا مستهلكًا.',
+        rpReplaced:'عُوِّض', rpReplacedHint:'أُدخل بدله بعد استهلاكه', rpMissing:'الناقص', rpMissingItems:'العناصر الناقصة', rpMissingItemsHint:'حسب العنصر والمكان', rpMissingTitle:'المستهلك الذي لم يُعَد ولم يُعوَّض',
+        rpPersons:'من استخدمه', rpOut:'خارج الآن', rpLoanCount:'عمليات الصرف', rpReturn:'إرجاع', rpKeep:'لن يُعاد', rpNoLoans:'لا يوجد شيء بانتظار الإرجاع.', rpNothingMissing:'لا يوجد نقص في هذه الفترة.',
+        rpUseNote:'الناقص = المستهلك، ناقص ما أُعيد، ناقص ما أُدخل بعده في المكان نفسه.', rpLoanNote:'ما عُلّم بـ«سيتم إعادته» لا يُحسب مستهلكًا ما دام خارجًا.', rpLoanAll:'وتعرض قائمة «بانتظار الإرجاع» كل ما لم يُعَد، حتى لو خرج قبل هذه الفترة.',
+        rpReturned:'تم إرجاع {n}: {name}', rpReturnFailed:'تعذّر الحفظ، وتم تحديث القائمة.', rpPlaceGone:'المكان الذي خرج منه لم يعد موجودًا.', rpKept:'حُسب ضمن المستهلك', rpKeepAsk:'{name}: هل يُحسب العدد المتبقي في الخارج ({n}) مستهلكًا؟',
+        pcButton:'حالة كل قطعة', pcSet:'حدّد الحالة', pcTitle:'حالة القطع', pcGeneral:'الحالة العامة', pcEach:'كل قطعة على حدة', pcSome:'قطع محددة والباقي بالحالة العامة', pcPiece:'قطعة', pcTotal:'المجموع:',
+        prCondition:'حالة القطع', prZone:'تقرير المنطقة', prEquipment:'تقرير المعدات', prItems:'تقرير العناصر',
+        prPage:'صفحة', prOf:'من', prBy:'طبعها', prClose:'إغلاق', prPortrait:'طولي', prLandscape:'عرضي', prOrientation:'اتجاه الورقة', prCount:'عدد الصفوف',
     }
 };
 
@@ -548,11 +572,11 @@ function getConditionMeta(c) {
     if (key === 'repairable')   return { key: 'repairable',  cls: 'cond-repairable',  label: t('conditionRepairable'),  icon: '<i class="fas fa-tools"></i>' };
     return                             { key: 'new',         cls: 'cond-new',         label: t('conditionNew'),         icon: '<i class="fas fa-star"></i>' };
 }
-function conditionBadgeHtml(c) {
-    var m = getConditionMeta(c);
-    return '<span class="condition-badge ' + m.cls + '" role="status" aria-label="' + escapeHtml(t('condition')) + ': ' + escapeHtml(m.label) + '">' +
+function conditionBadgeHtml(c, count) {
+    var m = getConditionMeta(c), label = m.label + (count ? ' ' + count : '');
+    return '<span class="condition-badge ' + m.cls + '" role="status" aria-label="' + escapeHtml(t('condition')) + ': ' + escapeHtml(label) + '">' +
         '<span class="condition-badge-icon" aria-hidden="true">' + m.icon + '</span>' +
-        '<span class="condition-badge-label">' + escapeHtml(m.label) + '</span>' +
+        '<span class="condition-badge-label">' + escapeHtml(label) + '</span>' +
         '</span>';
 }
 // Active filter for the area-items modal. 'all' shows everything.
@@ -590,6 +614,7 @@ function applyLanguage() {
     document.querySelectorAll('[data-i18n-placeholder]').forEach(function(el) { el.placeholder = t(el.dataset.i18nPlaceholder); });
     document.querySelectorAll('[data-i18n-title]').forEach(function(el) { el.title = t(el.dataset.i18nTitle); });
     document.querySelectorAll('[data-i18n-aria]').forEach(function(el) { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+    refreshPiecesButtons();
 }
 
 function toggleLanguage() {
@@ -1189,6 +1214,7 @@ function renderItems() {
                     '</div>' +
                     '<input type="text" class="lk-item-desc" style="text-align:' + dir + '" value="' + escapeHtml(item.description || '') + '" placeholder="' + t('descriptionPlaceholder') + '" onchange="updateItem(' + item.id + ',{description:this.value})">' +
                     (item.custody_id ? '<div class="lk-custody-info"><i class="fas fa-hand-holding"></i> ' + escapeHtml(item.custody_emp_name || item.custody_dept_name || '') + (item.custody_start ? ' · ' + item.custody_start : '') + (item.custody_end ? ' → ' + item.custody_end : '') + '</div>' : '') +
+                    lockerConditionHtml(item) +
                     '<div class="lk-item-meters">' +
                         '<div class="lk-item-meter">' +
                             '<span class="lk-meter-label"><i class="fas fa-cubes"></i> ' + t('stock') + '</span>' +
@@ -1237,6 +1263,7 @@ function renderItems() {
                 '</div>' +
                 '<input type="text" class="item-v2-name" value="' + escapeHtml(item.name) + '" onchange="updateItem(' + item.id + ',{name:this.value})">' +
                 (item.description ? '<div class="item-v2-desc">' + escapeHtml(item.description) + '</div>' : '') +
+                lockerConditionHtml(item) +
                 '<div class="item-v2-qty-ring">' +
                     '<button class="item-v2-qty-btn" onclick="changeQty(' + item.id + ',-1)"><i class="fas fa-minus"></i></button>' +
                     '<div class="item-v2-qty-display ' + status.qcls + '">' + q + '</div>' +
@@ -1263,20 +1290,14 @@ function renderItems() {
 // ============ Item CRUD ============
 async function updateItem(id, data) {
     if (data.qty !== undefined) {
-        var rec = ((currentLockerData && currentLockerData.items) || []).find(function(x){ return x.id === id; });
         if (isNaN(data.qty) || data.qty < 0) { renderItems(); return; }
-        if (rec && data.qty < Number(rec.qty)) {
-            await confirmLowerQty('locker_item', rec, data.qty);
-            renderItems();
-            return;
-        }
     }
     // Optimistic local patch — input DOM already reflects the value
     if (currentLockerData && Array.isArray(currentLockerData.items)) {
         var it = currentLockerData.items.find(function(x){ return x.id === id; });
         if (it) Object.assign(it, data);
     }
-    try { await API.updateItem(id, data); }
+    try { await API.updateItem(id, data); if (data.qty !== undefined) renderItems(); }
     catch (e) { showToast(e.message, 'error'); currentLockerData = await API.getLocker(currentLockerId); renderItems(); }
 }
 
@@ -1288,7 +1309,8 @@ async function addItem() {
             name: name,
             qty: Math.max(0, parseInt(document.getElementById('newItemQty').value) || 0),
             min_stock: parseInt(document.getElementById('newItemMin').value) || 5,
-            description: document.getElementById('newItemDesc').value.trim()
+            description: document.getElementById('newItemDesc').value.trim(),
+            ...formPieces('newItemPieces')
         });
         var fileInput = document.getElementById('newItemFile');
         if (fileInput.files[0]) {
@@ -1305,6 +1327,8 @@ async function addItem() {
         document.getElementById('newItemQty').value = '1';
         document.getElementById('newItemMin').value = '5';
         document.getElementById('newItemDesc').value = '';
+        document.getElementById('newItemCondition').value = 'new';
+        setFormPieces('newItemPieces');
         fileInput.value = '';
     } catch (e) { showToast(e.message, 'error'); }
 }
@@ -1320,7 +1344,9 @@ async function removeItem(id) {
 async function changeQty(id, delta) {
     if (delta < 0) {
         var rec = ((currentLockerData && currentLockerData.items) || []).find(function(x){ return x.id === id; });
-        if (rec && Number(rec.qty) > 0) return updateItem(id, { qty: Math.max(0, Number(rec.qty) + delta) });
+        if (!rec || Number(rec.qty) < 1) return;
+        var res = await askQtyChange({ entity: 'locker_item', id: id, name: rec.name, current: rec.qty, amount: -delta });
+        if (res) { Object.assign(rec, res); renderItems(); }
         return;
     }
     // Optimistic qty bump
@@ -1872,7 +1898,7 @@ function openAreaItems(areaId, areaName) {
 
     var visibleItems = currentConditionFilter === 'all'
         ? areaItems
-        : areaItems.filter(function(it) { return normalizeCondition(it.condition) === currentConditionFilter; });
+        : areaItems.filter(function(it) { return hasPieceIn(it, currentConditionFilter); });
 
     document.getElementById('areaModalCount').textContent = visibleItems.length;
     var grid = document.getElementById('areaItemsBody');
@@ -1902,14 +1928,14 @@ function openAreaItems(areaId, areaName) {
                         '<i class="fas fa-camera"></i>' +
                         '<input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" style="display:none" onchange="uploadZoneItemImg(' + item.id + ',this.files[0])">' +
                     '</label>' +
-                    conditionBadgeHtml(cond) +
+                    piecesBadgesHtml(item) +
                 '</div>' +
                 '<input type="text" class="area-item-name" value="' + escapeHtml(item.name) + '" onchange="updateZoneItem(' + item.id + ',{name:this.value})">' +
                 '<input type="text" class="area-item-desc" placeholder="' + t('descriptionPlaceholder') + '" value="' + escapeHtml(item.description || '') + '" onchange="updateZoneItem(' + item.id + ',{description:this.value})">' +
                 '<div class="area-item-stock">' +
-                    '<button class="area-item-qty-btn" onclick="(function(el){var inp=el.parentElement.querySelector(\'input\');var v=Math.max(0,parseInt(inp.value||0)-1);inp.value=v;updateZoneItem(' + item.id + ',{qty:v});})(this)">−</button>' +
+                    '<button class="area-item-qty-btn" onclick="stepZoneQty(' + item.id + ',-1)">−</button>' +
                     '<input type="number" class="area-item-qty ' + status.qcls + '" min="0" value="' + q + '" onchange="updateZoneItem(' + item.id + ',{qty:parseInt(this.value)})">' +
-                    '<button class="area-item-qty-btn" onclick="(function(el){var inp=el.parentElement.querySelector(\'input\');var v=parseInt(inp.value||0)+1;inp.value=v;updateZoneItem(' + item.id + ',{qty:v});})(this)">+</button>' +
+                    '<button class="area-item-qty-btn" onclick="stepZoneQty(' + item.id + ',1)">+</button>' +
                 '</div>' +
                 '<div class="area-item-min">' +
                     '<label>' + t('minStock') + '</label>' +
@@ -1917,7 +1943,7 @@ function openAreaItems(areaId, areaName) {
                 '</div>' +
                 '<div class="area-item-condition-row">' +
                     '<label>' + t('condition') + '</label>' +
-                    '<select class="area-item-condition-select" onchange="updateZoneItem(' + item.id + ',{condition:this.value});this.closest(\'.area-item-card\').className=\'area-item-card cond-card-\'+this.value;var b=this.closest(\'.area-item-card\').querySelector(\'.condition-badge\');if(b)b.outerHTML=window.__condBadge(this.value);">' +
+                    '<select class="area-item-condition-select" onchange="updateZoneItem(' + item.id + ',{condition:this.value})">' +
                         '<option value="new"'         + (cond === 'new'         ? ' selected' : '') + '>' + t('conditionNew')         + '</option>' +
                         '<option value="used"'        + (cond === 'used'        ? ' selected' : '') + '>' + t('conditionUsed')        + '</option>' +
                         '<option value="damaged"'     + (cond === 'damaged'     ? ' selected' : '') + '>' + t('conditionDamaged')     + '</option>' +
@@ -1925,6 +1951,7 @@ function openAreaItems(areaId, areaName) {
                         '<option value="repairable"'  + (cond === 'repairable'  ? ' selected' : '') + '>' + t('conditionRepairable')  + '</option>' +
                     '</select>' +
                 '</div>' +
+                (q > 1 ? '<button type="button" class="pieces-btn" onclick="editPieces(\'warehouse_item\',' + item.id + ')"><i class="fas fa-clipboard-check"></i> <span>' + t('pcButton') + '</span></button>' : '') +
                 '<div class="area-item-status ' + status.cls + '">' + status.icon + ' ' + status.label + '</div>' +
                 (item.custody_id ? '<div class="area-item-custody-info"><i class="fas fa-hand-holding"></i> ' + escapeHtml(item.custody_emp_name || item.custody_dept_name || '') + (item.custody_start ? ' · ' + item.custody_start : '') + (item.custody_end ? ' → ' + item.custody_end : '') + '</div>' : '');
             grid.appendChild(card);
@@ -1936,15 +1963,11 @@ function openAreaItems(areaId, areaName) {
     if (highlightWarehouseItemId) setTimeout(function() { highlightWarehouseItemId = null; }, 4000);
 }
 
-// Wired into the inline <select> onchange so a condition flip can refresh the badge
-// without re-rendering the whole grid (keeps focus / scroll where the user left them).
-window.__condBadge = function(c) { return conditionBadgeHtml(c); };
-
 function renderConditionFilterChips(items) {
     var bar = document.getElementById('areaItemsFilter');
     if (!bar) return;
     var counts = { all: items.length, new: 0, used: 0, damaged: 0, maintenance: 0, repairable: 0 };
-    items.forEach(function(it) { counts[normalizeCondition(it.condition)]++; });
+    items.forEach(function(it) { ITEM_CONDITIONS.forEach(function(c) { if (hasPieceIn(it, c)) counts[c]++; }); });
     var chips = [
         { key: 'all',         label: t('allConditions'),        icon: '<i class="fas fa-layer-group"></i>' },
         { key: 'new',         label: t('conditionNew'),         icon: '<i class="fas fa-star"></i>' },
@@ -2146,7 +2169,7 @@ async function addAreaItem() {
             qty: parseInt(document.getElementById('newAreaItemQty').value) || 0,
             min_stock: parseInt(document.getElementById('newAreaItemMin').value) || 5,
             description: document.getElementById('newAreaItemDesc').value.trim(),
-            condition: conditionEl ? normalizeCondition(conditionEl.value) : 'new',
+            ...formPieces('newAreaItemPieces'),
             area_id: currentAreaId
         });
         // Upload image if selected
@@ -2163,45 +2186,49 @@ async function addAreaItem() {
         document.getElementById('newAreaItemQty').value = '1';
         document.getElementById('newAreaItemMin').value = '0';
         document.getElementById('newAreaItemDesc').value = '';
-        if (conditionEl) conditionEl.value = 'new';
+        conditionEl.value = 'new';
+        setFormPieces('newAreaItemPieces');
         if (fileInput) fileInput.value = '';
     } catch (e) { showToast(e.message, 'error'); }
 }
 
-async function updateZoneItem(id, data) {
-    if (data.qty !== undefined) {
-        var rec = _findWarehouseItem(id);
-        var redraw = function() {
-            var area = currentAreaId && ((currentZoneData && currentZoneData.areas) || []).find(function(a) { return a.id === currentAreaId; });
-            if (area) openAreaItems(area.id, area.name);
-        };
-        if (isNaN(data.qty) || data.qty < 0) { redraw(); return; }
-        if (rec && data.qty < Number(rec.qty)) {
-            var before = Number(rec.qty);
-            await confirmLowerQty('warehouse_item', rec, data.qty);
-            // The same item is held in both the zone list and its area list.
-            if (Number(rec.qty) !== before) {
-                [currentZoneData.items].concat((currentZoneData.areas || []).map(function(a){ return a.items; })).forEach(function(list) {
-                    var it = (list || []).find(function(x){ return x.id === id; });
-                    if (it) it.qty = rec.qty;
-                });
-            }
-            redraw();
-            return;
-        }
+function redrawArea() {
+    var area = currentAreaId && ((currentZoneData && currentZoneData.areas) || []).find(function(a) { return a.id === currentAreaId; });
+    if (area) openAreaItems(area.id, area.name);
+}
+
+// The same item is held in both the zone list and its area list.
+function _patchWarehouseItem(id, data) {
+    if (!currentZoneData) return;
+    [currentZoneData.items].concat((currentZoneData.areas || []).map(function(a) { return a.items; })).forEach(function(list) {
+        var it = (list || []).find(function(x) { return x.id === id; });
+        if (it) Object.assign(it, data);
+    });
+}
+
+// The + and − buttons. Taking out asks for the reason; typing a number corrects it.
+async function stepZoneQty(id, step) {
+    var rec = _findWarehouseItem(id);
+    if (!rec || (step < 0 && Number(rec.qty) < 1)) return;
+    var res = null;
+    if (step < 0) res = await askQtyChange({ entity: 'warehouse_item', id: id, name: rec.name, current: rec.qty });
+    else {
+        _patchWarehouseItem(id, { qty: Number(rec.qty) + step });
+        redrawArea();
+        try { await API.adjustQty('warehouse_item', id, { delta: step }); }
+        catch (e) { showToast(e.message, 'error'); res = { qty: Number(_findWarehouseItem(id).qty) - step }; }
     }
+    if (res) { _patchWarehouseItem(id, res); redrawArea(); }
+}
+
+async function updateZoneItem(id, data) {
+    if (data.qty !== undefined && (isNaN(data.qty) || data.qty < 0)) { redrawArea(); return; }
     // Optimistic: patch local state, skip the heavy refetch + re-render.
     // Items can live at zone level (currentZoneData.items) OR under an area
     // (currentZoneData.areas[].items) — patch wherever we find it so subsequent
     // filters/badge updates see fresh values without a round-trip.
-    if (currentZoneData) {
-        var arrays = [currentZoneData.items].concat((currentZoneData.areas || []).map(function(a){ return a.items; }));
-        arrays.forEach(function(list) {
-            if (!Array.isArray(list)) return;
-            var it = list.find(function(x){ return x.id === id; });
-            if (it) Object.assign(it, data);
-        });
-    }
+    _patchWarehouseItem(id, data);
+    if (data.condition !== undefined || data.qty !== undefined) redrawArea();
     try { await API.updateZoneItem(id, data); }
     catch (e) {
         showToast(e.message, 'error');
@@ -3248,7 +3275,7 @@ async function renderEquipmentTab() {
         var isOut = !!active;
         if (f === 'in' && isOut) return false;
         if (f === 'out' && !isOut) return false;
-        if (condFilter !== 'all' && normalizeCondition(it.condition) !== condFilter) return false;
+        if (condFilter !== 'all' && !hasPieceIn(it, condFilter)) return false;
         if (!q) return true;
         var hay = [it.name, it.description, it.purpose, it.receipt_date, it.employee_name, active && active.to_employee_name].filter(Boolean).join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
@@ -3286,7 +3313,7 @@ async function renderEquipmentTab() {
                 '<div class="equip-card-head">' +
                     '<div class="equip-card-name" title="' + escapeHtml(item.name || '') + '">' + escapeHtml(item.name || '') + '</div>' +
                     (item.description ? '<div class="equip-card-desc">' + escapeHtml(item.description) + '</div>' : '') +
-                    '<div class="equip-card-status-wrap">' + conditionBadgeHtml(cond) +
+                    '<div class="equip-card-status-wrap">' + piecesBadgesHtml(item) +
                         '<span class="equip-status-pill ' + statusCls + '"><i class="fas ' + (isOut ? 'fa-user-clock' : 'fa-check-circle') + '"></i> ' + escapeHtml(statusLabel) + '</span>' +
                         (custodian ? '<span class="equip-custodian-pill" onclick="event.stopPropagation();if(' + ((active && active.to_employee_id) || item.employee_id || 0) + '){currentEmpId=' + ((active && active.to_employee_id) || item.employee_id || 0) + ';navigateTo(\'emp-detail\')}"><i class="fas fa-user"></i> ' + escapeHtml(custodian) + '</span>' : '') +
                     '</div>' +
@@ -3342,6 +3369,7 @@ async function renderEquipmentTab() {
                             '<option value="maintenance"' + (cond === 'maintenance' ? ' selected' : '') + '>' + t('conditionMaintenance') + '</option>' +
                             '<option value="damaged"'     + (cond === 'damaged'     ? ' selected' : '') + '>' + t('conditionDamaged')     + '</option>' +
                         '</select>' +
+                        (Number(item.qty) > 1 ? '<button type="button" class="pieces-btn" onclick="editPieces(\'equipment\',' + item.id + ')"><i class="fas fa-clipboard-check"></i> <span>' + t('pcButton') + '</span></button>' : '') +
                     '</div>' +
                     '<div class="equip-detail-field equip-detail-field-full">' +
                         '<label><i class="fas fa-align-left"></i> ' + t('description') + '</label>' +
@@ -3421,7 +3449,7 @@ async function renderItemsTab() {
     if (filterBar) renderDeptCondFilter(filterBar, items, 'items');
 
     var visible = (window._deptItemsCondFilter && window._deptItemsCondFilter !== 'all')
-        ? items.filter(function(it) { return normalizeCondition(it.condition) === window._deptItemsCondFilter; })
+        ? items.filter(function(it) { return hasPieceIn(it, window._deptItemsCondFilter); })
         : items;
 
     if (visible.length === 0) {
@@ -3456,7 +3484,7 @@ async function renderItemsTab() {
             '<div class="dept-item-v2-body">' +
                 '<div class="dept-item-v2-name">' + escapeHtml(item.name) + '</div>' +
                 (item.description ? '<div class="dept-item-v2-desc">' + escapeHtml(item.description) + '</div>' : '') +
-                '<div class="dept-item-v2-meta">' + conditionBadgeHtml(cond) +
+                '<div class="dept-item-v2-meta">' + piecesBadgesHtml(item) +
                     (custodianName ? '<span class="dept-item-v2-tag tag-custodian" onclick="event.stopPropagation();if(' + (active.to_employee_id || 0) + '){currentEmpId=' + (active.to_employee_id || 0) + ';navigateTo(\'emp-detail\')}" style="cursor:var(--key)"><i class="fas fa-user"></i> ' + escapeHtml(custodianName) + '</span>' :
                      (item.employee_name ? '<span class="dept-item-v2-tag" onclick="event.stopPropagation();if(' + (item.employee_id || 0) + '){currentEmpId=' + (item.employee_id || 0) + ';navigateTo(\'emp-detail\')}" style="cursor:var(--key)"><i class="fas fa-user"></i> ' + escapeHtml(item.employee_name) + '</span>' : '')) +
                     (custodyDates ? '<span class="dept-item-v2-tag tag-period"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(custodyDates) + '</span>' :
@@ -3479,14 +3507,13 @@ async function renderItemsTab() {
 async function addEquipment() {
     var name = document.getElementById('newEquipName').value.trim();
     if (!name) return;
-    var condEl = document.getElementById('newEquipCondition');
     try {
         var newItem = await API.addDeptEquipment(currentDeptId, {
             name: name,
             qty: parseInt(document.getElementById('newEquipQty').value) || 1,
             description: document.getElementById('newEquipDesc').value.trim(),
             purpose: document.getElementById('newEquipPurpose').value.trim(),
-            condition: condEl ? normalizeCondition(condEl.value) : 'new'
+            ...formPieces('newEquipPieces')
         });
         var fileInput = document.getElementById('newEquipFile');
         if (fileInput.files[0]) {
@@ -3501,19 +3528,14 @@ async function addEquipment() {
         document.getElementById('newEquipQty').value = '1';
         document.getElementById('newEquipDesc').value = '';
         document.getElementById('newEquipPurpose').value = '';
+        setFormPieces('newEquipPieces');
         fileInput.value = '';
     } catch (e) { showToast(e.message, 'error'); }
 }
 
 async function updateEquipmentInline(id, data) {
     if (data.qty !== undefined) {
-        var rec = ((currentDeptData && currentDeptData.equipment) || []).find(function(x){ return x.id === id; });
         if (isNaN(data.qty) || data.qty < 0) { await renderEquipmentTab(); return; }
-        if (rec && data.qty < Number(rec.qty)) {
-            await confirmLowerQty('equipment', rec, data.qty);
-            await renderEquipmentTab();
-            return;
-        }
     }
     if (currentDeptData && Array.isArray(currentDeptData.equipment)) {
         var it = currentDeptData.equipment.find(function(x){ return x.id === id; });
@@ -3552,7 +3574,7 @@ function renderDeptCondFilter(bar, items, list) {
     var key = list === 'equipment' ? '_deptEquipCondFilter' : '_deptItemsCondFilter';
     var cur = window[key] || 'all';
     var counts = { all: items.length, new: 0, used: 0, damaged: 0, maintenance: 0, repairable: 0 };
-    items.forEach(function(it) { counts[normalizeCondition(it.condition)]++; });
+    items.forEach(function(it) { ITEM_CONDITIONS.forEach(function(c) { if (hasPieceIn(it, c)) counts[c]++; }); });
     var chips = [
         { key: 'all',         label: t('allConditions'),        icon: '<i class="fas fa-layer-group"></i>' },
         { key: 'new',         label: t('conditionNew'),         icon: '<i class="fas fa-star"></i>' },
@@ -3593,6 +3615,7 @@ async function openEditDeptItem(kind, id) {
     document.getElementById('editDeptItemReceiptDate').value = rec.receipt_date || '';
     document.getElementById('editDeptItemEndDate').value = rec.end_date || '';
     document.getElementById('editDeptItemCondition').value = normalizeCondition(rec.condition);
+    setFormPieces('editDeptItemPieces', rec.conditions);
     var titleEl = document.getElementById('editDeptItemTitle');
     if (titleEl) titleEl.textContent = kind === 'equipment' ? t('editEquipmentTitle') : t('editItemTitle');
     resetImagePicker('editDeptItem', rec.image || null);
@@ -3611,13 +3634,11 @@ async function saveEditDeptItem() {
         description: document.getElementById('editDeptItemDesc').value.trim(),
         receipt_date: document.getElementById('editDeptItemReceiptDate').value || '',
         end_date: document.getElementById('editDeptItemEndDate').value || '',
-        condition: document.getElementById('editDeptItemCondition').value
+        ...formPieces('editDeptItemPieces')
     };
     if (!payload.name) { showToast(t('itemName'), 'error'); return; }
-    if (rec && newQty < Number(rec.qty)) {
-        if (!await confirmLowerQty(kind, rec, newQty)) return;
-        document.getElementById('editDeptItemQty').value = rec.qty;
-    } else if (!rec || newQty !== Number(rec.qty)) payload.qty = newQty;
+    // Editing corrects the number, so no reason is asked; the − button is for using stock.
+    if (!rec || newQty !== Number(rec.qty)) payload.qty = newQty;
     try {
         if (kind === 'equipment') await API.updateDeptEquipment(id, payload);
         else                       await API.updateDeptItem(id, payload);
@@ -3654,13 +3675,12 @@ function _askDeleteDeptStock(kind, rec) {
 async function addDeptItem() {
     var name = document.getElementById('newDeptItemName').value.trim();
     if (!name) return;
-    var condEl = document.getElementById('newDeptItemCondition');
     try {
         var newItem = await API.addDeptItem(currentDeptId, {
             name: name,
             description: document.getElementById('newDeptItemDesc').value.trim(),
             qty: parseInt(document.getElementById('newDeptItemQty').value) || 1,
-            condition: condEl ? normalizeCondition(condEl.value) : 'new'
+            ...formPieces('newDeptItemPieces')
         });
         var fileInput = document.getElementById('newDeptItemFile');
         if (fileInput.files[0]) {
@@ -3674,6 +3694,7 @@ async function addDeptItem() {
         document.getElementById('newDeptItemName').value = '';
         document.getElementById('newDeptItemDesc').value = '';
         document.getElementById('newDeptItemQty').value = '1';
+        setFormPieces('newDeptItemPieces');
         fileInput.value = '';
     } catch (e) { showToast(e.message, 'error'); }
 }
@@ -4316,7 +4337,7 @@ async function renderEmpItems() {
                     '</div>' +
                     '<div class="custody-v2-info">' +
                         '<div class="custody-v2-name">' + escapeHtml(item.name || '') + '</div>' +
-                        '<div class="custody-v2-status"><span class="history-status-badge ' + statusCls + '">' + escapeHtml(statusLabel) + '</span></div>' +
+                        '<div class="custody-v2-status"><span class="history-status-badge ' + statusCls + '">' + escapeHtml(statusLabel) + '</span>' + piecesBadgesHtml(item) + '</div>' +
                     '</div>' +
                     '<div class="custody-v2-tools">' +
                         '<label class="custody-v2-tool-btn" title="Upload"><i class="fas fa-camera"></i><input type="file" accept="image/*" style="display:none" onchange="uploadEmpItemImg(' + item.id + ',\'' + (item.entity_type || 'item') + '\',this.files[0])"></label>' +
@@ -4412,7 +4433,8 @@ function openEmpItemEditModal(id, entityType) {
     document.getElementById('empItemEditQty').value = Number(item.qty) || 0;
     document.getElementById('empItemEditDate').value = item.receipt_date || '';
     document.getElementById('empItemEditEndDate').value = item.end_date || '';
-    document.getElementById('empItemEditCondition').value = item.condition || 'new';
+    document.getElementById('empItemEditCondition').value = normalizeCondition(item.condition);
+    setFormPieces('empItemEditPieces', item.conditions);
     document.getElementById('empItemEditModal').classList.add('active');
 }
 
@@ -4424,12 +4446,9 @@ async function saveEmpItemEdit() {
     var data = {
         receipt_date: document.getElementById('empItemEditDate').value || '',
         end_date: document.getElementById('empItemEditEndDate').value || '',
-        condition: document.getElementById('empItemEditCondition').value
+        ...formPieces('empItemEditPieces')
     };
-    if (rec && qty < Number(rec.qty)) {
-        if (!await confirmLowerQty(_empItemEdit.entityType, rec, qty)) return;
-        document.getElementById('empItemEditQty').value = rec.qty;
-    } else if (!rec || qty !== Number(rec.qty)) data.qty = qty;
+    if (!rec || qty !== Number(rec.qty)) data.qty = qty;
     try {
         if (_empItemEdit.entityType === 'equipment') await API.updateDeptEquipment(_empItemEdit.id, data);
         else await API.updateDeptItem(_empItemEdit.id, data);
@@ -4488,7 +4507,9 @@ async function openMoveToTempCustodyModal(id, kind, name, qty) {
     var qtyHint = document.getElementById('moveTempCustodyQtyHint');
     if (qtyHint) qtyHint.textContent = '(' + (t('stock') || 'available') + ': ' + maxQty + ')';
     var condSel = document.getElementById('moveTempCustodyCondition');
-    if (condSel) condSel.value = 'new';
+    // Left as it is, every piece keeps its own condition.
+    var held = ((currentEmpData && currentEmpData.items) || []).find(function(x) { return x.id === id && (x.entity_type || 'item') === _moveTempCustody.kind; });
+    if (condSel) condSel.value = normalizeCondition(held && held.condition);
     setMoveTempCustodyDest('department');
     var deptSel = document.getElementById('moveTempCustodyDeptSel');
     var empSel = document.getElementById('moveTempCustodyEmpSel');
@@ -4554,7 +4575,8 @@ async function addEmpItem() {
             name: name,
             description: document.getElementById('newEmpItemDesc').value.trim(),
             qty: parseInt(document.getElementById('newEmpItemQty').value) || 1,
-            purpose: document.getElementById('newEmpItemPurpose').value.trim()
+            purpose: document.getElementById('newEmpItemPurpose').value.trim(),
+            ...formPieces('newEmpItemPieces')
         });
         var fileInput = document.getElementById('newEmpItemFile');
         if (fileInput && fileInput.files[0] && newItem && newItem.id) {
@@ -4567,6 +4589,8 @@ async function addEmpItem() {
         document.getElementById('newEmpItemQty').value = '1';
         document.getElementById('newEmpItemDesc').value = '';
         document.getElementById('newEmpItemPurpose').value = '';
+        document.getElementById('newEmpItemCondition').value = 'new';
+        setFormPieces('newEmpItemPieces');
         if (fileInput) fileInput.value = '';
     } catch (e) { showToast(e.message, 'error'); }
 }
@@ -4611,7 +4635,8 @@ async function renderEmpHistory() {
 // Every decrease in the system goes through here so it always carries a reason
 // and the person using it; departments and employees also add through it.
 // Resolves with { qty } once saved, or null when the user backs out.
-// Deleting an item asks for the same two things (askDelete, mode 'delete').
+// Deleting an item asks for the same two things (askDelete, mode 'delete'), and
+// bringing back what was taken out asks only how many (askReturn, mode 'return').
 var _qtyDlg = { resolve: null, entity: null, id: null, mode: 'remove', current: 0, min: 0, saving: false, submit: null };
 
 function askQtyChange(opts) {
@@ -4639,14 +4664,32 @@ function askDelete(opts) {
     return _openQtyDialog(opts.name, 'delete');
 }
 
+// opts: { name, out, submit({ qty }) }
+function askReturn(opts) {
+    if (_qtyDlg.resolve) closeQtyModal(null);
+    _qtyDlg.entity = _qtyDlg.id = null;
+    _qtyDlg.current = opts.out;
+    _qtyDlg.min = 0;
+    _qtyDlg.saving = false;
+    _qtyDlg.submit = opts.submit;
+    document.getElementById('qtyAmount').value = opts.out;
+    return _openQtyDialog(opts.name, 'return');
+}
+
+function toggleQtyReturnable(on) {
+    var el = document.getElementById('qtyReturnable');
+    el.setAttribute('aria-pressed', String(on === undefined ? el.getAttribute('aria-pressed') !== 'true' : on));
+}
+
 function _openQtyDialog(name, mode) {
     document.getElementById('qtyModalItem').textContent = name || '';
     document.getElementById('qtyReason').value = '';
     document.getElementById('qtyUsedBy').value = '';
     document.getElementById('qtySaveBtn').disabled = false;
+    toggleQtyReturnable(false);
     setQtyMode(mode);
     document.getElementById('qtyModal').classList.add('active');
-    setTimeout(function() { document.getElementById(mode === 'add' ? 'qtyAmount' : 'qtyReason').focus(); }, 60);
+    setTimeout(function() { document.getElementById(mode === 'add' || mode === 'return' ? 'qtyAmount' : 'qtyReason').focus(); }, 60);
     return new Promise(function(resolve) { _qtyDlg.resolve = resolve; });
 }
 
@@ -4684,26 +4727,33 @@ function _qtyLogRowHtml(r) {
     return '<div class="qty-log-row">' +
         '<span class="qty-log-delta ' + (delta < 0 ? 'is-down' : 'is-up') + '" dir="ltr">' + (delta > 0 ? '+' : '') + delta + '</span>' +
         '<div class="qty-log-text">' +
-            (r.action === 'create' ? '<div>' + t('qtyFirst') + '</div>' : '') +
+            (r.action === 'create' ? '<div>' + t('qtyFirst') + '</div>' : r.action === 'correct' ? '<div>' + t('qtyFixed') + '</div>' : r.action === 'return' ? '<div>' + t('qtyBack') + '</div>' : '') +
             (r.reason ? '<div>' + escapeHtml(r.reason) + '</div>' : '') +
             (r.used_by ? '<div><i class="fas fa-user"></i> ' + escapeHtml(r.used_by) + '</div>' : '') +
+            (Number(r.returnable) && Number(r.returned) < -delta ? '<div><i class="fas fa-undo"></i> ' + t('rpOutTag').replace('{n}', -delta - Number(r.returned)) + '</div>' : '') +
+            (Number(r.returned) ? '<div><i class="fas fa-check"></i> ' + t('rpBackTag').replace('{n}', Number(r.returned)) + '</div>' : '') +
             '<div class="qty-log-meta">' + escapeHtml(when) + ' · ' + t('qty') + ': ' + Number(r.qty_after) + (r.username ? ' · ' + t('qtyRecordedBy') + ' ' + escapeHtml(r.username) : '') + '</div>' +
         '</div></div>';
 }
 
 function setQtyMode(mode) {
     _qtyDlg.mode = mode;
-    var adding = mode === 'add', deleting = mode === 'delete';
+    var adding = mode === 'add', deleting = mode === 'delete', returning = mode === 'return';
     document.getElementById('qtyModal').dataset.mode = mode;
+    // A temporary-custody record is not stock, so there is nothing to bring back.
+    document.getElementById('qtyReturnable').hidden = mode !== 'remove' || _qtyDlg.entity === 'custody';
     document.querySelectorAll('#qtyModal .transfer-mode-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.mode === mode); });
-    document.querySelector('#qtyModalTitle span').textContent = t(deleting ? 'delTitle' : 'qtyAdjustTitle');
-    document.getElementById('qtyAmountLabel').textContent = t(adding ? 'qtyAmountAdd' : 'qtyAmountRemove');
+    document.querySelector('#qtyModalTitle span').textContent = t(deleting ? 'delTitle' : returning ? 'retTitle' : 'qtyAdjustTitle');
+    document.getElementById('qtyAmountLabel').textContent = t(adding ? 'qtyAmountAdd' : returning ? 'retAmount' : 'qtyAmountRemove');
+    document.getElementById('qtyCurrentLabel').textContent = t(returning ? 'retOut' : 'qtyCurrent');
+    document.getElementById('qtyAfterLabel').textContent = t(returning ? 'retLeft' : 'qtyAfter');
     document.getElementById('qtyReasonLabel').textContent = t(deleting ? 'delReason' : adding ? 'qtyNote' : 'qtyReason');
     document.getElementById('qtyReason').placeholder = deleting ? t('delReasonPh') : adding ? '' : t('qtyReasonPh');
     document.getElementById('qtyUsedByField').style.display = adding ? 'none' : '';
     document.getElementById('qtyUsedByLabel').textContent = t(deleting ? 'delPerson' : 'qtyUsedBy');
     document.getElementById('qtyUsedBy').placeholder = t(deleting ? 'delPersonPh' : 'qtyUsedByPh');
-    document.getElementById('qtySaveBtn').innerHTML = deleting ? '<i class="fas fa-trash-alt"></i> <span>' + t('delete') + '</span>' : '<i class="fas fa-check"></i> <span>' + t('save') + '</span>';
+    document.getElementById('qtySaveBtn').innerHTML = deleting ? '<i class="fas fa-trash-alt"></i> <span>' + t('delete') + '</span>'
+        : returning ? '<i class="fas fa-undo"></i> <span>' + t('rpReturn') + '</span>' : '<i class="fas fa-check"></i> <span>' + t('save') + '</span>';
     document.getElementById('qtyModalError').textContent = '';
     updateQtyPreview();
 }
@@ -4716,7 +4766,7 @@ function stepQtyAmount(step) {
 
 function updateQtyPreview() {
     var n = parseInt(document.getElementById('qtyAmount').value) || 0;
-    var after = _qtyDlg.current + (_qtyDlg.mode === 'remove' ? -n : n);
+    var after = _qtyDlg.current + (_qtyDlg.mode === 'add' ? n : -n);
     document.getElementById('qtyCurrentVal').textContent = _qtyDlg.current;
     var el = document.getElementById('qtyAfterVal');
     el.textContent = after < _qtyDlg.min ? '—' : after;
@@ -4725,7 +4775,7 @@ function updateQtyPreview() {
 
 async function confirmQtyChange() {
     if (_qtyDlg.saving || !_qtyDlg.resolve) return;
-    var removing = _qtyDlg.mode === 'remove', deleting = _qtyDlg.mode === 'delete';
+    var removing = _qtyDlg.mode === 'remove', deleting = _qtyDlg.mode === 'delete', returning = _qtyDlg.mode === 'return';
     var amount = Number(document.getElementById('qtyAmount').value);
     var reason = document.getElementById('qtyReason').value.trim();
     var usedBy = document.getElementById('qtyUsedBy').value.trim();
@@ -4736,7 +4786,7 @@ async function confirmQtyChange() {
     if (deleting && !reason) return fail(t('delNeedReason'), 'qtyReason');
     if (deleting && !usedBy) return fail(t('delNeedPerson'), 'qtyUsedBy');
     if (!deleting && (!Number.isInteger(amount) || amount < 1)) return fail(t('qtyNeedAmount'), 'qtyAmount');
-    if (removing && _qtyDlg.current - amount < _qtyDlg.min) return fail(t('qtyTooMany'), 'qtyAmount');
+    if ((removing || returning) && _qtyDlg.current - amount < _qtyDlg.min) return fail(t('qtyTooMany'), 'qtyAmount');
     if (removing && !reason) return fail(t('qtyNeedReason'), 'qtyReason');
     if (removing && !usedBy) return fail(t('qtyNeedUser'), 'qtyUsedBy');
 
@@ -4745,7 +4795,9 @@ async function confirmQtyChange() {
     var done = _qtyDlg.resolve;
     try {
         if (deleting) return closeQtyModal(await _qtyDlg.submit({ reason: reason, used_by: usedBy }));
-        var res = await API.adjustQty(_qtyDlg.entity, _qtyDlg.id, { delta: removing ? -amount : amount, reason: reason, used_by: removing ? usedBy : '' });
+        if (returning) return closeQtyModal(await _qtyDlg.submit({ qty: amount }));
+        var res = await API.adjustQty(_qtyDlg.entity, _qtyDlg.id, { delta: removing ? -amount : amount, reason: reason, used_by: removing ? usedBy : '',
+            returnable: removing && document.getElementById('qtyReturnable').getAttribute('aria-pressed') === 'true' });
         showToast(t('qtySaved'));
         closeQtyModal(res);
     } catch (e) {
@@ -4753,7 +4805,7 @@ async function confirmQtyChange() {
         _qtyDlg.saving = false;
         document.getElementById('qtySaveBtn').disabled = false;
         fail(e.message);
-        if (!deleting) _loadQtyDialogData(_qtyDlg.entity, _qtyDlg.id);
+        if (_qtyDlg.entity) _loadQtyDialogData(_qtyDlg.entity, _qtyDlg.id);
     }
 }
 
@@ -4780,8 +4832,8 @@ document.addEventListener('keydown', function(e) {
     closeQtyModal(null);
 }, true);
 
-// For edit forms with a quantity field: when the typed value is lower, collect
-// the reason first. Resolves false if the user backed out.
+// For the temporary-custody form: when the typed quantity is lower, collect the
+// reason first. Resolves false if the user backed out.
 async function confirmLowerQty(entity, rec, newQty) {
     var cur = Number(rec.qty) || 0;
     if (newQty >= cur) return true;
@@ -4798,7 +4850,7 @@ async function adjustDeptQty(kind, id, mode) {
     if (!rec) return;
     var res = await askQtyChange({ entity: kind, id: id, name: rec.name, current: rec.qty, mode: mode });
     if (!res) return;
-    rec.qty = res.qty;
+    Object.assign(rec, res);
     if (kind === 'equipment') await renderEquipmentTab(); else await renderItemsTab();
 }
 
@@ -4807,7 +4859,7 @@ async function adjustEmpQty(kind, id, mode) {
     if (!rec) return;
     var res = await askQtyChange({ entity: kind, id: id, name: rec.name, current: rec.qty, mode: mode });
     if (!res) return;
-    rec.qty = res.qty;
+    Object.assign(rec, res);
     await renderEmpItems();
 }
 
@@ -5408,6 +5460,7 @@ function printItemCustodyHistory() {
     var rows = _itemCustody.history || [];
     printTable({
         title: (_itemCustody.name || '') + ' — ' + t('custodyHistory'),
+        icon: 'history',
         columns: [
             { label: t('currentlyWith'), value: function(r){ return r.to_department_id ? (r.to_department_name || '') : (r.to_employee_name || ''); } },
             { label: t('custodyPeriod'), value: function(r){ return (r.start_date || r.transfer_date || '') + (r.end_date ? ' → ' + r.end_date : ''); } },
@@ -5456,105 +5509,6 @@ applyLanguage();
     if (state.page === 'departments' && state.deptTab) switchDeptTab(state.deptTab);
 })();
 
-// ============ Print Helper ============
-function printTable(opts) {
-    var title = opts.title || t('report');
-    var subtitle = opts.subtitle || '';
-    var columns = opts.columns || [];
-    var rows = opts.rows || [];
-    // sections: several titled tables on one print; summary: figures above them.
-    var sections = opts.sections || [{ columns: columns, rows: rows }];
-    var orientation = opts.orientation || 'portrait';
-    if (!sections.some(function(s) { return s.rows.length; })) { showToast(t('noData'), 'warning'); return; }
-
-    var now = new Date();
-    var stamp = now.toLocaleString();
-
-    var esc = function(s) {
-        if (s === null || s === undefined) return '';
-        var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML;
-    };
-
-    var tables = sections.filter(function(s) { return s.rows.length; }).map(function(s) {
-        return (s.title ? '<h2>' + esc(s.title) + '</h2>' : '') +
-            '<table><thead><tr>' + s.columns.map(function(c){ return '<th>' + esc(c.label) + '</th>'; }).join('') + '</tr></thead><tbody>' +
-            s.rows.map(function(r){
-                return '<tr>' + s.columns.map(function(c){
-                    var v = typeof c.value === 'function' ? c.value(r) : r[c.key];
-                    return '<td>' + esc(v == null ? '' : v) + '</td>';
-                }).join('') + '</tr>';
-            }).join('') + '</tbody></table>';
-    }).join('');
-    var summary = opts.summary ? '<div class="print-summary">' + opts.summary.map(function(k) { return '<div>' + esc(k.label) + '<b>' + esc(k.value) + '</b><small>' + esc(k.sub) + '</small></div>'; }).join('') + '</div>' : '';
-
-    var html =
-'<!DOCTYPE html><html lang="' + (currentLang || 'en') + '" dir="' + (currentLang === 'ar' ? 'rtl' : 'ltr') + '">' +
-'<head><meta charset="utf-8"><title>' + esc(title) + '</title>' +
-'<style>' +
-'  @page { size: ' + orientation + '; margin: 14mm 12mm 18mm; }' +
-'  * { box-sizing: border-box; }' +
-'  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #000; background: #fff; margin: 0; font-size: 11pt; }' +
-'  .print-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 14px; }' +
-'  .print-header h1 { margin: 0 0 2px; font-size: 16pt; letter-spacing: .2px; }' +
-'  .print-header .sub { font-size: 10pt; color: #333; }' +
-'  .print-header .meta { font-size: 9pt; color: #444; text-align: right; }' +
-'  [dir="rtl"] .print-header .meta { text-align: left; }' +
-'  table { width: 100%; border-collapse: collapse; margin-bottom: 10px; }' +
-'  thead { display: table-header-group; }' +
-'  tr { page-break-inside: avoid; }' +
-'  th, td { border: 1px solid #444; padding: 5px 7px; text-align: left; vertical-align: top; font-size: 10pt; }' +
-'  [dir="rtl"] th, [dir="rtl"] td { text-align: right; }' +
-'  th { background: #eaeaea; font-weight: 700; text-transform: uppercase; font-size: 9pt; letter-spacing: .4px; }' +
-'  tbody tr:nth-child(even) td { background: #f6f6f6; }' +
-'  .print-footer { position: fixed; bottom: 6mm; left: 12mm; right: 12mm; font-size: 9pt; color: #555; display: flex; justify-content: space-between; border-top: 1px solid #888; padding-top: 4px; }' +
-'  .print-count { margin-top: 10px; font-size: 9pt; color: #333; }' +
-'  h2 { font-size: 12pt; margin: 16px 0 6px; page-break-after: avoid; }' +
-'  .print-summary { display: flex; gap: 10px; margin-bottom: 12px; }' +
-'  .print-summary div { flex: 1; border: 1px solid #444; padding: 7px 10px; font-size: 9pt; }' +
-'  .print-summary b { display: block; font-size: 16pt; }' +
-'  .print-summary small { color: #444; }' +
-'  @media print { .no-print { display: none !important; } }' +
-'  .no-print { position: fixed; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 100; }' +
-'  [dir="rtl"] .no-print { right: auto; left: 10px; }' +
-'  .no-print button { padding: 8px 16px; border: 1px solid #333; background: #fff; color: #000; font-size: 10pt; font-weight: 600; border-radius: 6px; cursor: pointer; }' +
-'  .no-print button.primary { background: #000; color: #fff; }' +
-'  .no-print select { padding: 8px 10px; border: 1px solid #333; border-radius: 6px; font-size: 10pt; }' +
-'</style></head>' +
-'<body>' +
-'<div class="no-print">' +
-'  <select id="orSel"><option value="portrait">Portrait</option><option value="landscape">Landscape</option></select>' +
-'  <button onclick="window.print()" class="primary">🖨️ Print</button>' +
-'  <button onclick="window.close()">Close</button>' +
-'</div>' +
-'<div class="print-header">' +
-'  <div>' +
-'    <h1>' + esc(title) + '</h1>' +
-(subtitle ? '    <div class="sub">' + esc(subtitle) + '</div>' : '') +
-'  </div>' +
-'  <div class="meta">' + esc(t('generatedOn')) + ': ' + esc(stamp) + '</div>' +
-'</div>' +
-summary + tables +
-'<div class="print-count">' + (opts.sections ? esc(opts.note || '') : rows.length + ' ' + esc(t('items'))) + '</div>' +
-'<div class="print-footer">' +
-'  <span>' + esc(title) + '</span>' +
-'  <span>' + esc(stamp) + '</span>' +
-'</div>' +
-'<script>' +
-'  var selectedOr = "' + orientation + '";' +
-'  var sel = document.getElementById("orSel"); if (sel) { sel.value = selectedOr; sel.addEventListener("change", function(){' +
-'    var styles = document.querySelectorAll("style"); styles.forEach(function(st){ st.textContent = st.textContent.replace(/@page\\s*{[^}]*}/, "@page { size: " + sel.value + "; margin: 14mm 12mm 18mm; }"); });' +
-'  }); }' +
-'  window.addEventListener("load", function(){ setTimeout(function(){ window.print(); }, 300); });' +
-'<\/script>' +
-'</body></html>';
-
-    var w = window.open('', '_blank');
-    if (!w) { showToast(t('popupBlocked'), 'error'); return; }
-    w.document.open();
-    w.document.write(html);
-    w.document.close();
-}
-
 function _statusLabel(qty, minStock) {
     var q = Number(qty || 0), m = Number(minStock || 0);
     if (q === 0) return t('outOfStock');
@@ -5582,6 +5536,7 @@ function printLockerItems() {
             { label: t('description'), value: function(r){ return r.description || ''; } },
             { label: t('qty'), value: function(r){ return r.qty; } },
             { label: t('minStock'), value: function(r){ return r.min_stock; } },
+            { label: t('prCondition'), value: piecesPrint },
             { label: t('status'), value: function(r){ return _statusLabel(r.qty, r.min_stock); } },
             { label: t('location'), value: function(){ return t('locker') + ' ' + (currentLockerData.id || ''); } }
         ],
@@ -5614,7 +5569,7 @@ async function printZone(zoneId) {
             });
         }
 
-        var title = t('zone') + ' ' + t('report') + ' — ' + (zone.name || '');
+        var title = t('prZone') + ' — ' + (zone.name || '');
         var subtitle = (zone.location ? t('location') + ': ' + zone.location + '  •  ' : '')
                      + t('areas') + ': ' + areas.length + '  •  '
                      + t('items') + ': ' + items.length + '  •  '
@@ -5623,6 +5578,7 @@ async function printZone(zoneId) {
         printTable({
             title: title,
             subtitle: subtitle,
+            icon: 'warehouse',
             orientation: 'portrait',
             columns: [
                 { label: t('area'), value: function(r){
@@ -5633,6 +5589,7 @@ async function printZone(zoneId) {
                 { label: t('description'), value: function(r){ return r.description || ''; } },
                 { label: t('qty'), value: function(r){ return r.qty; } },
                 { label: t('minStock'), value: function(r){ return r.min_stock; } },
+                { label: t('prCondition'), value: piecesPrint },
                 { label: t('status'), value: function(r){ return _statusLabel(r.qty, r.min_stock); } }
             ],
             rows: rows
@@ -5653,6 +5610,7 @@ function printAreaItems() {
             { label: t('description'), value: function(r){ return r.description || ''; } },
             { label: t('qty'), value: function(r){ return r.qty; } },
             { label: t('minStock'), value: function(r){ return r.min_stock; } },
+            { label: t('prCondition'), value: piecesPrint },
             { label: t('status'), value: function(r){ return _statusLabel(r.qty, r.min_stock); } },
             { label: t('location'), value: function(){ return (currentZoneData.name || '') + ' / ' + (area.name || ''); } }
         ],
@@ -5673,13 +5631,15 @@ function printEquipment() {
         var isOut = !!active;
         if (f === 'in' && isOut) return false;
         if (f === 'out' && !isOut) return false;
+        if ((window._deptEquipCondFilter || 'all') !== 'all' && !hasPieceIn(it, window._deptEquipCondFilter)) return false;
         if (!q) return true;
         var hay = [it.name, it.description, it.purpose, it.receipt_date, it.employee_name, active && active.to_employee_name, active && active.to_department_name].filter(Boolean).join(' ').toLowerCase();
         return hay.indexOf(q) !== -1;
     });
     var subtitle = (dept.name || '') + '  •  ' + (q || f !== 'all' ? t('filteredResults') : t('allResults'));
     printTable({
-        title: (dept.name || '') + ' — ' + t('equipment') + ' ' + t('report'),
+        title: t('prEquipment') + ' — ' + (dept.name || ''),
+        icon: 'tools',
         subtitle: subtitle,
         orientation: 'landscape',
         columns: [
@@ -5689,6 +5649,7 @@ function printEquipment() {
             { label: t('receiptDate'), value: function(r){ return r.receipt_date || ''; } },
             { label: t('purpose'), value: function(r){ return r.purpose || ''; } },
             { label: t('description'), value: function(r){ return r.description || ''; } },
+            { label: t('prCondition'), value: piecesPrint },
             { label: t('status'), value: function(r){ var a=getActiveCustody(r); return a ? t('outOfDeptCustody') : t('inDept'); } },
             { label: t('currentEmployee'), value: function(r){ var a=getActiveCustody(r); return a ? (a.to_department_id ? '— ' + t('department') + ': ' + (a.to_department_name||'') : (a.to_employee_name||'')) : (r.employee_name || ''); } },
             { label: t('custodyPeriod'), value: function(r){ var a=getActiveCustody(r); return a ? ((a.start_date||a.transfer_date||'') + (a.end_date ? ' → '+a.end_date : '')) : ''; } },
@@ -5703,7 +5664,7 @@ function printDeptItems() {
     var dept = currentDeptData || {};
     var items = dept.items || [];
     printTable({
-        title: (dept.name || '') + ' — ' + t('items') + ' ' + t('report'),
+        title: t('prItems') + ' — ' + (dept.name || ''),
         subtitle: dept.name || '',
         orientation: 'landscape',
         columns: [
@@ -5713,6 +5674,7 @@ function printDeptItems() {
             { label: t('receiptDate'), value: function(r){ return r.receipt_date || ''; } },
             { label: t('purpose'), value: function(r){ return r.purpose || ''; } },
             { label: t('description'), value: function(r){ return r.description || ''; } },
+            { label: t('prCondition'), value: piecesPrint },
             { label: t('status'), value: function(r){ var a=getActiveCustody(r); return a ? t('outOfDeptCustody') : t('inDept'); } },
             { label: t('currentEmployee'), value: function(r){ var a=getActiveCustody(r); return a ? (a.to_department_id ? (t('department')+': '+(a.to_department_name||'')) : (a.to_employee_name||'')) : (r.employee_name || ''); } },
             { label: t('custodyPeriod'), value: function(r){ var a=getActiveCustody(r); return a ? ((a.start_date||a.transfer_date||'') + (a.end_date ? ' → '+a.end_date : '')) : ''; } },
@@ -5750,6 +5712,7 @@ function printEmpCurrent() {
     var items = emp.items || [];
     printTable({
         title: (emp.name || '') + ' — ' + t('currentCustody'),
+        icon: 'user',
         subtitle: (emp.name || '') + (emp.department_name ? '  •  ' + emp.department_name : ''),
         orientation: 'landscape',
         columns: [
@@ -5760,6 +5723,7 @@ function printEmpCurrent() {
             { label: t('receiptDate'), value: function(r){ return r.receipt_date || ''; } },
             { label: t('purpose'), value: function(r){ return r.purpose || ''; } },
             { label: t('description'), value: function(r){ return r.description || ''; } },
+            { label: t('prCondition'), value: piecesPrint },
             { label: t('custodyPeriod'), value: function(r){
                 var a = getActiveCustody(r);
                 if (a) return (a.start_date||a.transfer_date||'') + (a.end_date ? ' → '+a.end_date : '');
@@ -5791,6 +5755,7 @@ function printEmpHistory() {
     });
     printTable({
         title: (emp.name || '') + ' — ' + t('custodyHistory'),
+        icon: 'history',
         subtitle: (emp.name || '') + '  •  ' + (q || f !== 'all' ? t('filteredResults') : t('allResults')),
         orientation: 'landscape',
         columns: [
@@ -5814,9 +5779,7 @@ function printEmpHistory() {
 // ---- Employee: custody signature sheet (formal receipt + undertaking) ----
 // Not a generic table like the other print views — this is a document meant
 // to be physically signed, so it carries a declaration paragraph and a
-// signature block alongside the item list. Follows the same window.open /
-// write-html / auto-print pattern as printTable() (see above) so it inherits
-// the same RTL-for-Arabic behavior.
+// signature block alongside the item list, on the paper of printDocument().
 function printEmpSignatureSheet() {
     var emp = currentEmpData || {};
     // Department items/equipment carry a qty; locker/warehouse items under
@@ -5833,7 +5796,6 @@ function printEmpSignatureSheet() {
     if (!items.length) { showToast(t('noData'), 'warning'); return; }
 
     var now = new Date();
-    var stamp = now.toLocaleString();
     var esc = escapeHtml;
 
     // Printed sheet is a formal record, not a live view: once a return date is
@@ -5852,91 +5814,21 @@ function printEmpSignatureSheet() {
 
     var totalQty = items.reduce(function(s, r) { return s + (Number(r.qty) || 0); }, 0);
 
-    var rowsHtml = items.map(function(r, idx) {
-        return '<tr>' +
-            '<td>' + (idx + 1) + '</td>' +
-            '<td>' + esc(r.name || '') + '</td>' +
-            '<td>' + esc(r.description || '') + '</td>' +
-            '<td>' + esc(r.qty != null ? r.qty : '') + '</td>' +
-            '<td>' + esc(r.receipt_date || '') + '</td>' +
-            '<td>' + esc(r.end_date || '') + '</td>' +
-            '<td>' + esc(durationDays(r)) + '</td>' +
-            '</tr>';
-    }).join('');
-
-    var rtl = currentLang === 'ar';
-    var html =
-'<!DOCTYPE html><html lang="' + (currentLang || 'en') + '" dir="' + (rtl ? 'rtl' : 'ltr') + '">' +
-'<head><meta charset="utf-8"><title>' + esc(t('signatureSheetTitle')) + '</title>' +
-'<style>' +
-'  @page { size: portrait; margin: 16mm 14mm 18mm; }' +
-'  * { box-sizing: border-box; }' +
-'  body { font-family: "Helvetica Neue", Arial, sans-serif; color: #000; background: #fff; margin: 0; font-size: 11pt; }' +
-'  .print-header { display: flex; justify-content: space-between; align-items: flex-end; border-bottom: 2px solid #000; padding-bottom: 8px; margin-bottom: 14px; }' +
-'  .print-header h1 { margin: 0 0 2px; font-size: 16pt; }' +
-'  .print-header .sub { font-size: 10pt; color: #333; }' +
-'  .print-header .meta { font-size: 9pt; color: #444; text-align: right; }' +
-'  [dir="rtl"] .print-header .meta { text-align: left; }' +
-'  .sheet-emp-block { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-bottom: 16px; padding: 10px 14px; background: #f6f6f6; border: 1px solid #ccc; border-radius: 6px; }' +
-'  .sheet-emp-item { font-size: 10.5pt; }' +
-'  .sheet-emp-item b { display: inline-block; min-width: 90px; }' +
-'  table { width: 100%; border-collapse: collapse; margin-bottom: 14px; }' +
-'  th, td { border: 1px solid #444; padding: 5px 7px; text-align: left; vertical-align: top; font-size: 10pt; }' +
-'  [dir="rtl"] th, [dir="rtl"] td { text-align: right; }' +
-'  th { background: #eaeaea; font-weight: 700; text-transform: uppercase; font-size: 9pt; }' +
-'  tbody tr:nth-child(even) td { background: #f6f6f6; }' +
-'  .sheet-declaration { margin: 16px 0; padding: 12px 14px; border: 1px solid #999; border-radius: 6px; font-size: 10.5pt; line-height: 1.6; background: #fafafa; }' +
-'  .sheet-signatures { display: flex; justify-content: space-between; gap: 30px; margin-top: 46px; }' +
-'  .sheet-sig-block { flex: 1; }' +
-'  .sheet-sig-name { font-size: 10.5pt; margin-bottom: 26px; }' +
-'  .sheet-sig-line { border-top: 1px solid #000; padding-top: 4px; font-size: 9.5pt; color: #333; display: flex; justify-content: space-between; }' +
-'  @media print { .no-print { display: none !important; } }' +
-'  .no-print { position: fixed; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 100; }' +
-'  [dir="rtl"] .no-print { right: auto; left: 10px; }' +
-'  .no-print button { padding: 8px 16px; border: 1px solid #333; background: #fff; color: #000; font-size: 10pt; font-weight: 600; border-radius: 6px; cursor: pointer; }' +
-'  .no-print button.primary { background: #000; color: #fff; }' +
-'</style></head>' +
-'<body>' +
-'<div class="no-print">' +
-'  <button onclick="window.print()" class="primary">🖨️ Print</button>' +
-'  <button onclick="window.close()">Close</button>' +
-'</div>' +
-'<div class="print-header">' +
-'  <div>' +
-'    <h1>' + esc(t('signatureSheetTitle')) + '</h1>' +
-'    <div class="sub">' + esc(t('signatureSheetSubtitle')) + '</div>' +
-'  </div>' +
-'  <div class="meta">' + esc(t('generatedOn')) + ': ' + esc(stamp) + '</div>' +
-'</div>' +
-'<div class="sheet-emp-block">' +
-'  <div class="sheet-emp-item"><b>' + esc(t('employeeName')) + ':</b> ' + esc(emp.name || '') + '</div>' +
-(emp.job_title ? '  <div class="sheet-emp-item"><b>' + esc(t('jobTitle')) + ':</b> ' + esc(emp.job_title) + '</div>' : '') +
-(emp.department_name ? '  <div class="sheet-emp-item"><b>' + esc(t('department')) + ':</b> ' + esc(emp.department_name) + '</div>' : '') +
-'  <div class="sheet-emp-item"><b>' + esc(t('items')) + ':</b> ' + items.length + '</div>' +
-'  <div class="sheet-emp-item"><b>' + esc(t('qty')) + ':</b> ' + totalQty + '</div>' +
-'</div>' +
-'<table><thead><tr>' +
-'  <th>#</th><th>' + esc(t('itemName')) + '</th><th>' + esc(t('description')) + '</th><th>' + esc(t('qty')) + '</th><th>' + esc(t('receiptDate')) + '</th><th>' + esc(t('returnDate')) + '</th><th>' + esc(t('custodyDuration')) + '</th>' +
-'</tr></thead><tbody>' + rowsHtml + '</tbody></table>' +
-'<div class="sheet-declaration">' + esc(t('custodyDeclarationText')) + '</div>' +
-'<div class="sheet-signatures">' +
-'  <div class="sheet-sig-block">' +
-'    <div class="sheet-sig-name">' + esc(emp.name || '') + '</div>' +
-'    <div class="sheet-sig-line"><span>' + esc(t('employeeSignatureLabel')) + '</span><span>' + esc(t('dateLine')) + ': ____________</span></div>' +
-'  </div>' +
-'  <div class="sheet-sig-block">' +
-'    <div class="sheet-sig-name">&nbsp;</div>' +
-'    <div class="sheet-sig-line"><span>' + esc(t('managerSignatureLabel')) + '</span><span>' + esc(t('dateLine')) + ': ____________</span></div>' +
-'  </div>' +
-'</div>' +
-'<script>' +
-'  window.addEventListener("load", function(){ setTimeout(function(){ window.print(); }, 300); });' +
-'<\/script>' +
-'</body></html>';
-
-    var w = window.open('', '_blank');
-    if (!w) { showToast(t('popupBlocked'), 'error'); return; }
-    w.document.open();
-    w.document.write(html);
-    w.document.close();
+    var cell = function(v, cls) { return '<td' + (cls ? ' class="' + cls + '"' : '') + '>' + esc(String(v == null ? '' : v)) + '</td>'; };
+    var fact = function(icon, label, value) { return value ? '<div class="sheet-emp-item">' + _printIcon(icon) + '<b>' + esc(label) + ':</b> ' + esc(String(value)) + '</div>' : ''; };
+    var head = function(icon, key, cls) { return '<th' + (cls ? ' class="num"' : '') + '>' + _printIcon(icon) + esc(t(key)) + '</th>'; };
+    var sign = function(name, key) {
+        return '<div class="sheet-sig-block"><div class="sheet-sig-name">' + esc(name) + '</div><div class="sheet-sig-line"><span>' + esc(t(key)) + '</span><span>' + esc(t('dateLine')) + ': ____________</span></div></div>';
+    };
+    printDocument({
+        title: t('signatureSheetTitle'), subtitle: t('signatureSheetSubtitle'), icon: 'file-signature', orientation: 'portrait',
+        body: '<div class="sheet-emp-block">' + fact('user', t('employeeName'), emp.name) + fact('briefcase', t('jobTitle'), emp.job_title) + fact('building', t('department'), emp.department_name) +
+                fact('tag', t('items'), items.length) + fact('cubes', t('qty'), totalQty) + '</div>' +
+            '<table><thead><tr><th class="num">#</th>' + head('tag', 'itemName') + head('align-left', 'description') + head('cubes', 'qty', 1) + head('calendar-alt', 'receiptDate') + head('calendar', 'returnDate') + head('hourglass-half', 'custodyDuration') + '</tr></thead><tbody>' +
+                items.map(function(r, i) {
+                    return '<tr>' + cell(i + 1, 'num idx') + cell(r.name, 'main') + cell(r.description) + cell(r.qty, 'num') + cell(r.receipt_date) + cell(r.end_date) + cell(durationDays(r)) + '</tr>';
+                }).join('') + '</tbody></table>' +
+            '<div class="sheet-declaration">' + esc(t('custodyDeclarationText')) + '</div>' +
+            '<div class="sheet-signatures">' + sign(emp.name || '', 'employeeSignatureLabel') + sign('', 'managerSignatureLabel') + '</div>'
+    });
 }

@@ -1,4 +1,5 @@
 const express = require('express');
+const { returnLoan, keepLoan } = require('../lib/qty');
 
 // created_at is stored in UTC; a "day" in the reports is a day in Saudi Arabia,
 // which is UTC+3 all year.
@@ -27,18 +28,18 @@ module.exports = function (db) {
             "COALESCE(d.name, e.name, '')", 'LEFT JOIN departments d ON d.id = t.department_id LEFT JOIN employees e ON e.id = t.employee_id',
             't.employee_id IS NOT NULL');
 
-        const [log, now, since] = await db.batch([
-            {
-                // The item's present name when it still exists, so a renamed item stays one item.
-                sql: `SELECT q.id, q.entity_type, q.action, q.delta, q.qty_after, q.reason, q.used_by, q.username, q.created_at,
+        // The item's present name when it still exists, so a renamed item stays one item.
+        const rows = `SELECT q.id, q.entity_type, q.action, q.delta, q.qty_after, q.reason, q.used_by, q.username, q.created_at, q.returnable, q.returned,
                              q.place_type, q.place_id, q.place_name, q.holder_name,
                              COALESCE(i.name, w.name, di.name, de.name, q.item_name) AS name
                       FROM qty_log q
                       LEFT JOIN items i                 ON q.entity_type = 'locker_item'    AND i.id  = q.item_id
                       LEFT JOIN warehouse_items w       ON q.entity_type = 'warehouse_item' AND w.id  = q.item_id
                       LEFT JOIN department_items di     ON q.entity_type = 'item'           AND di.id = q.item_id
-                      LEFT JOIN department_equipment de ON q.entity_type = 'equipment'      AND de.id = q.item_id
-                      WHERE q.created_at >= datetime(?, '${TO_UTC}') AND q.created_at < datetime(?, '+1 day', '${TO_UTC}')
+                      LEFT JOIN department_equipment de ON q.entity_type = 'equipment'      AND de.id = q.item_id`;
+        const [log, now, since, loans] = await db.batch([
+            {
+                sql: `${rows} WHERE q.created_at >= datetime(?, '${TO_UTC}') AND q.created_at < datetime(?, '+1 day', '${TO_UTC}')
                       ORDER BY q.created_at DESC, q.id DESC LIMIT ${MAX_ROWS + 1}`,
                 args: [from, to]
             },
@@ -49,16 +50,27 @@ module.exports = function (db) {
                 inDepartment('equipment', 'department_equipment'),
             ].join(' UNION ALL '),
             // When new items and deletions started being recorded (schema v10).
-            'SELECT applied_at FROM schema_version WHERE version = 10',
+            'SELECT applied_at FROM schema_version WHERE version >= 10 ORDER BY version LIMIT 1',
+            // Still out and to be brought back, whenever it was taken.
+            {
+                sql: `${rows} WHERE q.returnable = 1 AND q.returned < -q.delta AND q.created_at < datetime(?, '+1 day', '${TO_UTC}') ORDER BY q.created_at, q.id`,
+                args: [to]
+            },
         ], 'read');
 
         res.json({
             log: log.rows.slice(0, MAX_ROWS),
             truncated: log.rows.length > MAX_ROWS,
+            loans: loans.rows,
             stock: now.rows,
             recorded_since: since.rows[0] ? since.rows[0].applied_at : null
         });
     });
+
+    const answer = (res, r) => (r.error ? res.status(r.status).json({ error: r.error, code: r.code }) : res.json(r));
+    // { qty } — all of what is still out when missing
+    router.post('/loans/:id/return', async (req, res) => answer(res, await returnLoan(db, req.user, req.params.id, (req.body || {}).qty)));
+    router.post('/loans/:id/keep', async (req, res) => answer(res, await keepLoan(db, req.params.id)));
 
     return router;
 };

@@ -5,6 +5,7 @@ const { uploadToCloudinary } = require('../lib/upload');
 const { insertRow, patchRow, trimmed } = require('../lib/rows');
 const { storageToDepartment, returnStorageCustody, refused } = require('../lib/moves');
 const { rejectQtyChange, createItem, deleteItem, deleteWithContents } = require('../lib/qty');
+const { pieceColumns, editedPieces } = require('../lib/pieces');
 const router = express.Router();
 
 const ALLOWED_EXT = /\.(jpg|jpeg|png|webp)$/i;
@@ -145,17 +146,13 @@ module.exports = function (db) {
     });
 
     // ========== Zone items ==========
-    // 'repairable' was added in v5 alongside 'maintenance' so the warehouse and
-    // departments modules share the same condition vocabulary.
-    const VALID_CONDITIONS = new Set(['new', 'used', 'damaged', 'maintenance', 'repairable']);
-    const normalizeCondition = (v) => VALID_CONDITIONS.has(v) ? v : 'new';
-
     router.post('/:id/items', async (req, res) => {
-        const { name, qty, description, min_stock, image, area_id, condition } = req.body;
+        const { name, qty: rawQty, description, min_stock, image, area_id, condition, conditions } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Item name required' });
+        const qty = Math.max(0, parseInt(rawQty) || 0);
         res.status(201).json(await createItem(db, req.user, 'warehouse_item', {
-            zone_id: req.params.id, area_id: area_id || null, name: name.trim(), qty: Math.max(0, parseInt(qty) || 0), min_stock: parseInt(min_stock) || 5,
-            image: image || '', description: description || '', condition: normalizeCondition(condition)
+            zone_id: req.params.id, area_id: area_id || null, name: name.trim(), qty, min_stock: parseInt(min_stock) || 5,
+            image: image || '', description: description || '', ...pieceColumns({ qty, condition, conditions })
         }));
     });
 
@@ -169,12 +166,12 @@ module.exports = function (db) {
     });
 
     router.put('/items/:id', async (req, res) => {
-        const { name, qty, description, min_stock, image, area_id, condition } = req.body;
-        if (qty !== undefined && await rejectQtyChange(db, req, res, 'warehouse_item', { qty: Math.max(0, parseInt(qty)) })) return;
+        const { name, qty, description, min_stock, image, area_id } = req.body;
+        if (qty !== undefined && await rejectQtyChange(db, req, res, 'warehouse_item', { qty: Math.max(0, parseInt(qty)), correct: true })) return;
         res.json(await patchRow(db, 'warehouse_items', req.params.id, {
             name: trimmed(name), description, image, area_id,
             min_stock: min_stock === undefined ? undefined : Math.max(0, parseInt(min_stock) || 0),
-            condition: condition === undefined ? undefined : normalizeCondition(condition)
+            ...await editedPieces(db, 'warehouse_items', req.params.id, req.body)
         }));
     });
 
@@ -258,8 +255,8 @@ module.exports = function (db) {
             const where = sourceType === 'zone' ? 'zone_id = ?' : 'area_id = ?';
             await db.batch([
                 {
-                    sql: `INSERT INTO department_items (department_id, name, description, qty, image, condition)
-                          SELECT ?, name, COALESCE(description, ''), COALESCE(qty, 0), COALESCE(image, ''), COALESCE(condition, 'new')
+                    sql: `INSERT INTO department_items (department_id, name, description, qty, image, condition, conditions)
+                          SELECT ?, name, COALESCE(description, ''), COALESCE(qty, 0), COALESCE(image, ''), COALESCE(condition, 'new'), COALESCE(conditions, '')
                           FROM warehouse_items WHERE ${where} ORDER BY id`,
                     args: [deptId, sourceIdNum]
                 },

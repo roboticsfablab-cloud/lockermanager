@@ -5,6 +5,7 @@ const { uploadToCloudinary } = require('../lib/upload');
 const { insertRow, patchRow, trimmed } = require('../lib/rows');
 const { createItem } = require('../lib/qty');
 const { outsideOwnDepartment } = require('../middleware/permissions');
+const { pieceColumns } = require('../lib/pieces');
 const router = express.Router();
 
 const upload = multer({
@@ -191,14 +192,15 @@ module.exports = function (db) {
 
     // Add item to employee
     router.post('/:id/items', async (req, res) => {
-        const { name, description, qty, department_id, receipt_date, purpose } = req.body;
+        const { name, description, department_id, receipt_date, purpose, condition, conditions } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Item name required' });
+        const qty = Math.max(1, parseInt(req.body.qty) || 1);
         if (department_id && await outsideOwnDepartment(db, req, res, { department_id })) return;
         const emp = await db.execute({ sql: 'SELECT department_id FROM employees WHERE id = ?', args: [req.params.id] });
         const deptId = department_id || (emp.rows[0] ? emp.rows[0].department_id : null) || null;
         res.status(201).json(await createItem(db, req.user, 'item', {
             department_id: deptId, employee_id: req.params.id, name: name.trim(), description: description || '',
-            qty: Math.max(1, parseInt(qty) || 1), receipt_date: receipt_date || '', purpose: purpose || ''
+            qty, receipt_date: receipt_date || '', purpose: purpose || '', ...pieceColumns({ qty, condition, conditions })
         }));
     });
 

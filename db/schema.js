@@ -8,7 +8,7 @@ const client = createClient({
 
 let ready = null;
 
-const SCHEMA_VERSION = 10;
+const SCHEMA_VERSION = 11;
 
 // Runs once per process; requests arriving meanwhile share the same check.
 function ensureTables() {
@@ -232,6 +232,16 @@ async function migrate() {
         `ALTER TABLE qty_log ADD COLUMN place_id INTEGER DEFAULT NULL`,
         `ALTER TABLE qty_log ADD COLUMN place_name TEXT DEFAULT ''`,
         `ALTER TABLE qty_log ADD COLUMN holder_name TEXT DEFAULT ''`,
+        // Schema v11: stock taken out that will be brought back, and how much has been.
+        `ALTER TABLE qty_log ADD COLUMN returnable INTEGER NOT NULL DEFAULT 0`,
+        `ALTER TABLE qty_log ADD COLUMN returned INTEGER NOT NULL DEFAULT 0`,
+        // Schema v11: pieces whose condition differs from the item's (lib/pieces.js).
+        // Locker items get a general condition too, empty until someone sets it.
+        `ALTER TABLE items ADD COLUMN condition TEXT DEFAULT ''`,
+        `ALTER TABLE items ADD COLUMN conditions TEXT DEFAULT ''`,
+        `ALTER TABLE warehouse_items ADD COLUMN conditions TEXT DEFAULT ''`,
+        `ALTER TABLE department_items ADD COLUMN conditions TEXT DEFAULT ''`,
+        `ALTER TABLE department_equipment ADD COLUMN conditions TEXT DEFAULT ''`,
     ];
     for (const sql of migrations) {
         try { await client.execute(sql); } catch (e) { /* column exists */ }
@@ -293,13 +303,14 @@ async function migrate() {
                         end_date TEXT DEFAULT '',
                         purpose TEXT DEFAULT '',
                         condition TEXT NOT NULL DEFAULT 'new',
+                        conditions TEXT DEFAULT '',
                         created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
                         FOREIGN KEY (department_id) REFERENCES departments(id) ON DELETE CASCADE,
                         FOREIGN KEY (employee_id) REFERENCES employees(id) ON DELETE SET NULL
                     )`,
                     `INSERT INTO ${table}__new
-                        (id, department_id, employee_id, name, description, qty, image, receipt_date, end_date, purpose, condition, created_at)
-                     SELECT id, department_id, employee_id, name, COALESCE(description,''), qty, COALESCE(image,''), COALESCE(receipt_date,''), COALESCE(end_date,''), COALESCE(purpose,''), COALESCE(condition,'new'), created_at
+                        (id, department_id, employee_id, name, description, qty, image, receipt_date, end_date, purpose, condition, conditions, created_at)
+                     SELECT id, department_id, employee_id, name, COALESCE(description,''), qty, COALESCE(image,''), COALESCE(receipt_date,''), COALESCE(end_date,''), COALESCE(purpose,''), COALESCE(condition,'new'), COALESCE(conditions,''), created_at
                      FROM ${table}`,
                     `DROP TABLE ${table}`,
                     `ALTER TABLE ${table}__new RENAME TO ${table}`
@@ -344,6 +355,7 @@ async function migrate() {
         `CREATE INDEX IF NOT EXISTS idx_users_employee_id             ON users(employee_id)`,
         `CREATE INDEX IF NOT EXISTS idx_qty_log_item                  ON qty_log(entity_type, item_id)`,
         `CREATE INDEX IF NOT EXISTS idx_qty_log_created_at            ON qty_log(created_at)`,
+        `CREATE INDEX IF NOT EXISTS idx_qty_log_returnable            ON qty_log(created_at) WHERE returnable = 1`,
     ], 'write');
 
     // Changes logged before v10 get the place their item is in now, if it still exists.
