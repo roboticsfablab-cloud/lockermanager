@@ -9924,7 +9924,6 @@ a, button, summary, select, option, label[for], [role="button"], input:is([type=
 .pieces-line > .fa-pen { font-size: 11px; opacity: 0.6; }
 #piecesModes { display: flex; margin-bottom: 14px; }
 #piecesModes button { flex: 1; white-space: normal; }
-#piecesModes button:disabled { opacity: 0.4; cursor: default; }
 .pieces-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; max-height: 46vh; overflow-y: auto; }
 .piece { --c: #16a34a; display: flex; flex-direction: column; gap: 4px; padding: 8px 10px; border: 1px solid var(--border); border-inline-start: 4px solid var(--c); border-radius: 10px; background: var(--bg-input); font-size: 12px; color: var(--text-secondary); }
 .piece[data-cond="used"] { --c: #d97706; } .piece[data-cond="damaged"] { --c: #dc2626; } .piece[data-cond="maintenance"] { --c: #2563eb; } .piece[data-cond="repairable"] { --c: #0e7490; }

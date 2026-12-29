@@ -4,7 +4,7 @@
 // Loaded before app.js, whose helpers are used on call.
 
 const PIECES_ORDER = ['new', 'used', 'repairable', 'maintenance', 'damaged'];
-const PIECES_LIST_MAX = 60; // beyond this, only counts can be entered
+const PIECES_BATCH = 120; // listed at first, and again each time the end is reached
 
 function _oddPieces(v) {
     if (typeof v !== 'string') return v || {};
@@ -103,17 +103,27 @@ function stepPieces(cond, step) {
     if (again) again.focus();
 }
 
+function _pieceRowsHtml(from) {
+    return _pieces.list.slice(from, from + PIECES_BATCH).map(function(c, n) {
+        var i = from + n;
+        return '<label class="piece" data-cond="' + c + '"><span>' + t('pcPiece') + ' ' + (i + 1) + '</span><select onchange="setPiece(' + i + ',this)">' + _conditionOptions(c) + '</select></label>';
+    }).join('');
+}
+
+// Hundreds of pieces are added as the list is scrolled, so it opens at once.
+function _morePieces(grid) {
+    if (grid.children.length < _pieces.list.length && grid.scrollTop + grid.clientHeight > grid.scrollHeight - 500) {
+        grid.insertAdjacentHTML('beforeend', _pieceRowsHtml(grid.children.length));
+    }
+}
+
 function _drawPieces() {
-    var many = _pieces.qty > PIECES_LIST_MAX, counts = _pieceCounts();
-    if (many) _pieces.mode = 'some';
+    var counts = _pieceCounts();
     document.querySelectorAll('#piecesModes button').forEach(function(b) {
         b.setAttribute('aria-pressed', String(b.dataset.mode === _pieces.mode));
-        b.disabled = many && b.dataset.mode === 'each';
     });
     document.getElementById('piecesBody').innerHTML = _pieces.mode === 'each'
-        ? '<div class="pieces-grid">' + _pieces.list.map(function(c, i) {
-            return '<label class="piece" data-cond="' + c + '"><span>' + t('pcPiece') + ' ' + (i + 1) + '</span><select onchange="setPiece(' + i + ',this)">' + _conditionOptions(c) + '</select></label>';
-        }).join('') + '</div>'
+        ? '<div class="pieces-grid" onscroll="_morePieces(this)">' + _pieceRowsHtml(0) + '</div>'
         : PIECES_ORDER.filter(function(c) { return c !== _pieces.general; }).map(function(c) {
             var n = counts[c] || 0, label = getConditionMeta(c).label;
             var btn = function(step, sign, off) { return '<button type="button" data-step="' + c + step + '" onclick="stepPieces(\'' + c + '\',' + step + ')" aria-label="' + label + ' ' + sign + '1"' + (off ? ' disabled' : '') + '>' + sign + '</button>'; };
