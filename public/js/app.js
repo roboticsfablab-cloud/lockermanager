@@ -127,7 +127,7 @@ const i18n = {
         passwordMin6:'Password must be at least 6 characters',
         saveFailed:'Save failed', resetFailed:'Reset failed',
         failedLoadUsers:'Failed to load users', failedLoadFormData:'Failed to load form data',
-        snow:'Snow', signOut:'Sign out', toggleTheme:'Toggle Theme', toggleLanguage:'Toggle Language',
+        snow:'Snow: sweep it with the mouse, or drag on the home page to throw a snowball', signOut:'Sign out', toggleTheme:'Toggle Theme', toggleLanguage:'Toggle Language',
         autoLayout:'Auto', autoPlaceholder:'auto', emptyDash:'—',
         printIncomingTitle:'Print incoming',
         printCurrentTitle:'Print current custody',
@@ -331,7 +331,7 @@ const i18n = {
         passwordMin6:'يجب أن تكون كلمة المرور ٦ أحرف على الأقل',
         saveFailed:'فشل الحفظ', resetFailed:'فشلت إعادة التعيين',
         failedLoadUsers:'فشل تحميل المستخدمين', failedLoadFormData:'فشل تحميل بيانات النموذج',
-        snow:'الثلج', signOut:'تسجيل الخروج', toggleTheme:'تبديل السمة', toggleLanguage:'تبديل اللغة',
+        snow:'الثلج: أزحه بالماوس، أو اسحب في الصفحة الرئيسية لترمي كرة ثلج', signOut:'تسجيل الخروج', toggleTheme:'تبديل السمة', toggleLanguage:'تبديل اللغة',
         autoLayout:'تلقائي', autoPlaceholder:'تلقائي', emptyDash:'—',
         printIncomingTitle:'طباعة الواردة',
         printCurrentTitle:'طباعة العهدة الحالية',
@@ -1179,7 +1179,7 @@ function renderItems() {
             card.style.animationDelay = (idx * 0.05) + 's';
             card.innerHTML =
                 '<div class="lk-item-color-bar ' + status.qcls + '"></div>' +
-                '<div class="lk-item-img"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
+                '<div class="lk-item-img"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:var(--key)"' : '') + '>' +
                     (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
                 '</div>' +
                 '<div class="lk-item-body">' +
@@ -1231,7 +1231,7 @@ function renderItems() {
                     '<button class="item-v2-tool item-v2-tool-custody ' + (item.custody_id ? 'has-custody' : '') + '" onclick="openItemCustodyModal(' + item.id + ',\'' + escapeHtml(item.name).replace(/\\/g,"\\\\").replace(/'/g,"\\'") + '\',\'locker_item\')" title="' + (t('transferCustody') || 'Custody') + '"><i class="fas ' + (item.custody_id ? 'fa-hand-holding' : 'fa-hand-holding-box') + '"></i></button>' +
                     '<button class="item-v2-tool item-v2-tool-delete" onclick="removeItem(' + item.id + ')"><i class="fas fa-trash-alt"></i></button>' +
                 '</div>' +
-                '<div class="item-v2-visual"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
+                '<div class="item-v2-visual"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:var(--key)"' : '') + '>' +
                     (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
                     '<div class="item-v2-status-dot ' + status.qcls + '"></div>' +
                 '</div>' +
@@ -1894,7 +1894,7 @@ function openAreaItems(areaId, areaName) {
                     '</div>' +
                     '<button class="area-item-action-btn area-item-delete-btn" onclick="deleteZoneItem(' + item.id + ')" title="' + t('delete') + '" aria-label="' + t('delete') + '"><i class="fas fa-trash-alt"></i></button>' +
                 '</div>' +
-                '<div class="area-item-image" ' + (item.image ? 'onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
+                '<div class="area-item-image" ' + (item.image ? 'onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:var(--key)"' : '') + '>' +
                     (item.image
                         ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" alt="' + escapeHtml(item.name) + '" onerror="this.outerHTML=\'<svg class=&quot;wh-svg-icon wh-svg-item&quot; viewBox=&quot;0 0 256 256&quot; aria-hidden=&quot;true&quot;><path d=&quot;M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.16a8,8,0,0,1-4.16-7V80.2a8,8,0,0,1,.7-3.27Z&quot; opacity=&quot;.35&quot;/><path d=&quot;M223.68,66.15,135.68,18h0a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32h0l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z&quot;/></svg>\'">'
                         : '<svg class="wh-svg-icon wh-svg-item area-item-svg-placeholder" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.16a8,8,0,0,1-4.16-7V80.2a8,8,0,0,1,.7-3.27Z" opacity=".35"/><path d="M223.68,66.15,135.68,18h0a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32h0l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>') +
@@ -2971,7 +2971,7 @@ async function renderEmployees() {
                 '</div></div>' +
                 '<div class="emp-card-footer">' +
                 '<div class="emp-card-stat"><i class="fas fa-hand-holding" style="color:var(--accent)"></i> ' + Number(emp.item_count || 0) + ' ' + t('custodyItems') + '</div>' +
-                '<label class="btn-icon" style="cursor:pointer" onclick="event.stopPropagation()"><i class="fas fa-camera" style="font-size:12px"></i><input type="file" accept="image/*" style="display:none" onchange="uploadEmpPhoto(' + emp.id + ',this.files[0])"></label>' +
+                '<label class="btn-icon" style="cursor:var(--key)" onclick="event.stopPropagation()"><i class="fas fa-camera" style="font-size:12px"></i><input type="file" accept="image/*" style="display:none" onchange="uploadEmpPhoto(' + emp.id + ',this.files[0])"></label>' +
                 '</div>';
             grid.appendChild(card);
         });
@@ -3050,7 +3050,7 @@ async function renderDeptDetail() {
         var imgEl = header.querySelector('.dept-detail-image');
         if (imgEl) {
             imgEl.innerHTML = dept.image
-                ? '<img src="' + thumb(dept.image) + '" loading="lazy" decoding="async" onclick="openImageViewer(\'' + escapeHtml(dept.image) + '\')" style="cursor:pointer">'
+                ? '<img src="' + thumb(dept.image) + '" loading="lazy" decoding="async" onclick="openImageViewer(\'' + escapeHtml(dept.image) + '\')" style="cursor:var(--key)">'
                 : '<i class="fas fa-building" style="font-size:32px;color:var(--text-muted)"></i>';
         }
 
@@ -3279,7 +3279,7 @@ async function renderEquipmentTab() {
         card.innerHTML =
             (isOut ? '<div class="equip-out-banner"><i class="fas fa-user-clock"></i> ' + t('outOfDeptCustody') + '</div>' : '') +
             '<div class="equip-card-top">' +
-                '<div class="equip-card-visual"' + (item.image ? ' onclick="event.stopPropagation();openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
+                '<div class="equip-card-visual"' + (item.image ? ' onclick="event.stopPropagation();openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:var(--key)"' : '') + '>' +
                     (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cog equip-spin-icon\\\'></i>\'">' : '<i class="fas fa-cog equip-spin-icon"></i>') +
                     '<span class="equip-card-qty">x' + Number(item.qty || 0) + '</span>' +
                 '</div>' +
@@ -3397,7 +3397,7 @@ async function renderHistoryTab() {
                 '<div style="display:flex;align-items:center;gap:10px">' +
                 (h.employee_photo ? '<img src="' + thumb(h.employee_photo) + '" loading="lazy" decoding="async" style="width:32px;height:32px;border-radius:8px;object-fit:cover">' : '') +
                 '<div>' +
-                '<div class="history-entry-name" onclick="currentEmpId=' + (h.employee_id || 0) + ';navigateTo(\'emp-detail\')" style="cursor:pointer">' + escapeHtml(h.employee_name || t('unknown')) + '</div>' +
+                '<div class="history-entry-name" onclick="currentEmpId=' + (h.employee_id || 0) + ';navigateTo(\'emp-detail\')" style="cursor:var(--key)">' + escapeHtml(h.employee_name || t('unknown')) + '</div>' +
                 '<div class="history-entry-title">' + escapeHtml(h.job_title || '') + '</div>' +
                 '</div></div>' +
                 '<div class="history-entry-dates">' +
@@ -3439,7 +3439,7 @@ async function renderItemsTab() {
         var card = document.createElement('div');
         card.className = 'dept-item-card-v2 cond-card-' + cond + (isOut ? ' dept-item-out-custody' : '');
         card.style.animationDelay = (idx * 0.05) + 's';
-        card.style.cursor = 'pointer';
+        card.style.cursor = 'var(--key)';
         card.onclick = function(ev) {
             if (ev.target.closest('button,label,input,select,a')) return;
             openCovenantModal({ id: item.id, name: item.name || '' });
@@ -3449,7 +3449,7 @@ async function renderItemsTab() {
         var safeName = escapeHtml(item.name || '').replace(/'/g, "\\'");
         card.innerHTML =
             (isOut ? '<div class="out-custody-banner"><i class="fas fa-user-clock"></i> ' + t('outOfDeptCustody') + '</div>' : '') +
-            '<div class="dept-item-v2-visual"' + (item.image ? ' onclick="event.stopPropagation();openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
+            '<div class="dept-item-v2-visual"' + (item.image ? ' onclick="event.stopPropagation();openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:var(--key)"' : '') + '>' +
                 (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
                 '<div class="dept-item-v2-qty"><span>x' + Number(item.qty) + '</span></div>' +
             '</div>' +
@@ -3457,8 +3457,8 @@ async function renderItemsTab() {
                 '<div class="dept-item-v2-name">' + escapeHtml(item.name) + '</div>' +
                 (item.description ? '<div class="dept-item-v2-desc">' + escapeHtml(item.description) + '</div>' : '') +
                 '<div class="dept-item-v2-meta">' + conditionBadgeHtml(cond) +
-                    (custodianName ? '<span class="dept-item-v2-tag tag-custodian" onclick="event.stopPropagation();if(' + (active.to_employee_id || 0) + '){currentEmpId=' + (active.to_employee_id || 0) + ';navigateTo(\'emp-detail\')}" style="cursor:pointer"><i class="fas fa-user"></i> ' + escapeHtml(custodianName) + '</span>' :
-                     (item.employee_name ? '<span class="dept-item-v2-tag" onclick="event.stopPropagation();if(' + (item.employee_id || 0) + '){currentEmpId=' + (item.employee_id || 0) + ';navigateTo(\'emp-detail\')}" style="cursor:pointer"><i class="fas fa-user"></i> ' + escapeHtml(item.employee_name) + '</span>' : '')) +
+                    (custodianName ? '<span class="dept-item-v2-tag tag-custodian" onclick="event.stopPropagation();if(' + (active.to_employee_id || 0) + '){currentEmpId=' + (active.to_employee_id || 0) + ';navigateTo(\'emp-detail\')}" style="cursor:var(--key)"><i class="fas fa-user"></i> ' + escapeHtml(custodianName) + '</span>' :
+                     (item.employee_name ? '<span class="dept-item-v2-tag" onclick="event.stopPropagation();if(' + (item.employee_id || 0) + '){currentEmpId=' + (item.employee_id || 0) + ';navigateTo(\'emp-detail\')}" style="cursor:var(--key)"><i class="fas fa-user"></i> ' + escapeHtml(item.employee_name) + '</span>' : '')) +
                     (custodyDates ? '<span class="dept-item-v2-tag tag-period"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(custodyDates) + '</span>' :
                      (item.receipt_date ? '<span class="dept-item-v2-tag"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(item.receipt_date) + '</span>' : '')) +
                     (item.purpose ? '<span class="dept-item-v2-tag"><i class="fas fa-bullseye"></i> ' + escapeHtml(item.purpose) + '</span>' : '') +
@@ -4134,8 +4134,8 @@ async function renderEmpDetail() {
         var header = document.getElementById('empDetailHeader');
         var avatarEl = header.querySelector('.emp-detail-avatar');
         if (avatarEl) {
-            avatarEl.innerHTML = (emp.photo ? '<img src="' + thumb(emp.photo) + '" loading="lazy" decoding="async" onclick="openImageViewer(\'' + escapeHtml(emp.photo) + '\')" style="cursor:pointer">' : '<i class="fas fa-user" style="font-size:40px;color:var(--text-muted)"></i>') +
-                '<label class="btn-icon emp-avatar-upload" style="cursor:pointer;position:absolute;bottom:0;right:0"><i class="fas fa-camera" style="font-size:12px"></i><input type="file" accept="image/*" style="display:none" onchange="uploadEmployeePhoto(' + emp.id + ',this.files[0])"></label>';
+            avatarEl.innerHTML = (emp.photo ? '<img src="' + thumb(emp.photo) + '" loading="lazy" decoding="async" onclick="openImageViewer(\'' + escapeHtml(emp.photo) + '\')" style="cursor:var(--key)">' : '<i class="fas fa-user" style="font-size:40px;color:var(--text-muted)"></i>') +
+                '<label class="btn-icon emp-avatar-upload" style="cursor:var(--key);position:absolute;bottom:0;right:0"><i class="fas fa-camera" style="font-size:12px"></i><input type="file" accept="image/*" style="display:none" onchange="uploadEmployeePhoto(' + emp.id + ',this.files[0])"></label>';
         }
         var nameEl = header.querySelector('.emp-detail-name');
         if (nameEl) nameEl.textContent = emp.name;
@@ -4146,7 +4146,7 @@ async function renderEmpDetail() {
             if (emp.department_name) {
                 deptLink.innerHTML = '<i class="fas fa-building"></i> ' + escapeHtml(emp.department_name);
                 deptLink.onclick = function() { currentDeptId = emp.department_id; navigateTo('dept-detail'); };
-                deptLink.style.cursor = 'pointer';
+                deptLink.style.cursor = 'var(--key)';
             } else {
                 deptLink.innerHTML = '<i class="fas fa-building"></i> --';
                 deptLink.onclick = null;
@@ -4252,7 +4252,7 @@ function renderEmpHistoryList() {
                 '</div>' +
                 '<div class="emp-history-card-titles">' +
                     '<div class="emp-history-card-name">' + escapeHtml(h.item_name || '--') + '</div>' +
-                    (h.item_department_name ? '<div class="emp-history-card-dept" onclick="if(' + (h.item_department_id || 0) + '){currentDeptId=' + (h.item_department_id || 0) + ';navigateTo(\'dept-detail\')}" style="cursor:pointer"><i class="fas fa-building"></i> ' + escapeHtml(h.item_department_name) + '</div>' : '') +
+                    (h.item_department_name ? '<div class="emp-history-card-dept" onclick="if(' + (h.item_department_id || 0) + '){currentDeptId=' + (h.item_department_id || 0) + ';navigateTo(\'dept-detail\')}" style="cursor:var(--key)"><i class="fas fa-building"></i> ' + escapeHtml(h.item_department_name) + '</div>' : '') +
                 '</div>' +
                 '<span class="history-status-badge ' + statusCls + '">' + escapeHtml(statusLabel) + '</span>' +
             '</div>' +
@@ -4300,7 +4300,7 @@ async function renderEmpItems() {
             var card = document.createElement('div');
             card.className = 'custody-card-v2';
             card.style.animationDelay = (idx * 0.06) + 's';
-            card.style.cursor = 'pointer';
+            card.style.cursor = 'var(--key)';
             (function(it){
                 card.onclick = function(ev){
                     if (ev.target.closest('button,label,input,select,a')) return;
@@ -4310,7 +4310,7 @@ async function renderEmpItems() {
             card.innerHTML =
                 '<div class="custody-v2-status-strip ' + statusCls + '"></div>' +
                 '<div class="custody-v2-top">' +
-                    '<div class="custody-v2-img"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
+                    '<div class="custody-v2-img"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:var(--key)"' : '') + '>' +
                         (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-box\\\'></i>\'">' : '<i class="fas fa-box"></i>') +
                         '<div class="custody-v2-qty-badge">x' + Number(item.qty) + '</div>' +
                     '</div>' +

@@ -147,7 +147,7 @@ img {
 }
 
 button {
-  cursor: pointer;
+  cursor: var(--key);
   border: none;
   background: none;
   font-family: inherit;
@@ -304,7 +304,7 @@ textarea {
   align-items: center;
   gap: 12px;
   padding: 22px 18px;
-  cursor: pointer;
+  cursor: var(--key);
   border-bottom: 1px solid var(--glass-border);
   flex-shrink: 0;
   transition: background var(--transition-fast);
@@ -562,7 +562,7 @@ textarea {
   color: var(--text-secondary);
   font-size: 18px;
   transition: all var(--transition-fast);
-  cursor: pointer;
+  cursor: var(--key);
   flex-shrink: 0;
 }
 .topbar-hamburger:hover {
@@ -619,7 +619,7 @@ textarea {
   background: none;
   border: none;
   color: var(--warning);
-  cursor: pointer;
+  cursor: var(--key);
   font-size: 16px;
   opacity: 0.7;
   transition: opacity var(--transition-fast);
@@ -711,7 +711,7 @@ textarea {
   gap: 10px;
   padding: 8px 14px;
   border-radius: var(--radius-sm);
-  cursor: pointer;
+  cursor: var(--key);
   transition: background var(--transition-fast), transform var(--transition-fast);
 }
 
@@ -775,7 +775,7 @@ textarea {
   color: var(--text-primary);
   transition: all var(--transition-fast);
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--key);
   position: relative;
   overflow: hidden;
 }
@@ -906,7 +906,7 @@ textarea {
   border-radius: 10px;
   font-weight: 600;
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
   font-family: inherit;
   white-space: nowrap;
@@ -928,7 +928,7 @@ textarea {
   border-radius: 10px;
   font-weight: 600;
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
   font-family: inherit;
 }
@@ -949,7 +949,7 @@ textarea {
   border: none;
   color: var(--text-muted);
   padding: 7px 10px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
   font-size: 13px;
 }
@@ -1003,7 +1003,7 @@ textarea {
   background-repeat: no-repeat;
   background-position: right 12px center;
   padding-right: 34px;
-  cursor: pointer;
+  cursor: var(--key);
 }
 [dir="rtl"] .form-group select {
   background-position: left 12px center;
@@ -1062,7 +1062,7 @@ select option:hover,
   border-radius: 10px;
   color: var(--text-primary);
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: border-color var(--transition-fast), box-shadow var(--transition-fast);
 }
 [dir="rtl"] .add-item-bar select,
@@ -1109,7 +1109,7 @@ select option:hover,
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 16px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
 }
 
@@ -1249,7 +1249,7 @@ select option:hover,
   background: var(--bg-card-solid);
   border: 1px solid var(--border);
   overflow: hidden;
-  cursor: pointer;
+  cursor: var(--key);
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1437,7 +1437,7 @@ select option:hover,
 }
 
 .stat-card.clickable {
-  cursor: pointer;
+  cursor: var(--key);
 }
 .stat-card.clickable:hover {
   transform: translateY(-3px);
@@ -1528,7 +1528,7 @@ select option:hover,
   padding: 18px 16px;
   display: flex;
   flex-direction: column;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-med);
   overflow: hidden;
 }
@@ -1802,7 +1802,7 @@ select option:hover,
   height: 36px;
   border-radius: 8px;
   object-fit: cover;
-  cursor: pointer;
+  cursor: var(--key);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 
@@ -1892,7 +1892,7 @@ select option:hover,
   padding: 10px 16px;
   border-radius: 12px;
   min-width: 80px;
-  cursor: pointer;
+  cursor: var(--key);
   background: var(--bg-card-solid);
   border: 1px solid var(--border);
   color: var(--text-secondary);
@@ -1946,7 +1946,7 @@ select option:hover,
   background: var(--bg-card-solid);
   min-height: 200px;
   padding: 24px 20px;
-  cursor: pointer;
+  cursor: var(--key);
   overflow: hidden;
   transition: all var(--transition-med);
 }
@@ -2132,7 +2132,7 @@ select option:hover,
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 18px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
 }
 
@@ -2154,7 +2154,7 @@ select option:hover,
   border: 2px solid var(--glass-border);
   background: var(--bg-card-solid);
   text-align: center;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-med);
 }
 
@@ -2214,7 +2214,7 @@ select option:hover,
   padding: 24px;
   border: 2px solid var(--glass-border);
   background: var(--bg-card-solid);
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-med);
   position: relative;
   overflow: hidden;
@@ -2354,7 +2354,7 @@ select option:hover,
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 18px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
 }
 
@@ -2418,7 +2418,7 @@ select option:hover,
   font-size: 13px;
   font-weight: 600;
   color: var(--text-muted);
-  cursor: pointer;
+  cursor: var(--key);
   white-space: nowrap;
   transition: all var(--transition-fast);
   background: transparent;
@@ -2719,7 +2719,7 @@ select option:hover,
   padding: 24px;
   border: 2px solid var(--glass-border);
   background: var(--bg-card-solid);
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-med);
   position: relative;
   overflow: hidden;
@@ -2878,7 +2878,7 @@ select option:hover,
   border: 1px solid var(--border);
   color: var(--text-secondary);
   font-size: 18px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
 }
 
@@ -3039,7 +3039,7 @@ select option:hover,
 }
 .add-item-bar select {
   max-width: 160px;
-  cursor: pointer;
+  cursor: var(--key);
 }
 .history-add-bar {
   border-top: none;
@@ -3073,7 +3073,7 @@ select option:hover,
 }
 
 select.input {
-  cursor: pointer;
+  cursor: var(--key);
   appearance: none;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath fill='%2394a3b8' d='M6 8L1 3h10z'/%3E%3C/svg%3E");
   background-repeat: no-repeat;
@@ -3178,7 +3178,7 @@ textarea.input {
   justify-content: center;
   font-size: 16px;
   color: var(--text-muted);
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
   flex-shrink: 0;
 }
@@ -3238,7 +3238,7 @@ textarea.input {
   border: 1px solid rgba(255, 255, 255, 0.15);
   color: #fff;
   font-size: 20px;
-  cursor: pointer;
+  cursor: var(--key);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -3329,7 +3329,7 @@ textarea.input {
   border: none;
   color: var(--text-muted);
   font-size: 14px;
-  cursor: pointer;
+  cursor: var(--key);
   padding: 4px;
   border-radius: 6px;
   transition: all var(--transition-fast);
@@ -3987,7 +3987,7 @@ textarea.input {
   border-radius: 12px;
   font-weight: 700;
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--key);
   font-family: inherit;
   white-space: nowrap;
   box-shadow: 0 6px 20px rgba(167, 139, 250, 0.4);
@@ -4030,7 +4030,7 @@ textarea.input {
   border: 1px solid rgba(245, 158, 11, 0.3);
   color: var(--warning);
   font-size: 18px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
   flex-shrink: 0;
 }
@@ -4101,7 +4101,7 @@ textarea.input {
   border: 2px solid var(--glass-border);
   background: var(--bg-card-solid);
   text-align: center;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-med);
   min-height: 150px;
   display: flex;
@@ -4169,7 +4169,7 @@ textarea.input {
   background: var(--bg-card-solid);
   border: 1px solid var(--glass-border);
   font-size: 15px;
-  cursor: pointer;
+  cursor: var(--key);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -4197,7 +4197,7 @@ textarea.input {
   border: 1px solid rgba(167, 139, 250, 0.25);
   color: var(--accent);
   font-size: 10px;
-  cursor: pointer;
+  cursor: var(--key);
   opacity: 0;
   transition: opacity var(--transition-fast);
   display: flex;
@@ -4221,7 +4221,7 @@ textarea.input {
   border: 1px solid rgba(239, 68, 68, 0.25);
   color: var(--danger);
   font-size: 10px;
-  cursor: pointer;
+  cursor: var(--key);
   opacity: 0;
   transition: opacity var(--transition-fast);
   display: flex;
@@ -4342,7 +4342,7 @@ textarea.input {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  cursor: pointer;
+  cursor: var(--key);
   opacity: 0;
   transition: opacity var(--transition-fast);
   border: 1px solid rgba(255,255,255,0.2);
@@ -4403,7 +4403,7 @@ textarea.input {
   color: var(--text-primary);
   font-size: 16px;
   font-weight: 700;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
   display: flex;
   align-items: center;
@@ -4522,7 +4522,7 @@ textarea.input {
   background: linear-gradient(135deg, var(--bg-input), rgba(167, 139, 250, 0.08));
   border: 1px dashed var(--border);
   color: var(--text-secondary);
-  cursor: pointer;
+  cursor: var(--key);
   font-size: 16px;
   transition: all var(--transition-fast);
   flex-shrink: 0;
@@ -4545,7 +4545,7 @@ textarea.input {
   border-radius: 12px;
   font-weight: 700;
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--key);
   font-family: inherit;
   white-space: nowrap;
   box-shadow: 0 6px 20px rgba(167, 139, 250, 0.4);
@@ -4610,7 +4610,7 @@ textarea.input {
   border-radius: 12px;
   padding: 16px 12px;
   text-align: center;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
   display: flex;
   flex-direction: column;
@@ -5033,7 +5033,7 @@ textarea.input {
   border: 1.5px dashed var(--border);
   border-radius: 10px;
   color: var(--text-muted);
-  cursor: pointer;
+  cursor: var(--key);
   font-weight: 600;
   font-size: 13px;
   transition: all .2s;
@@ -5109,7 +5109,7 @@ textarea.input {
   border-radius: 12px;
   background: var(--bg-card-solid);
   padding: 10px 6px;
-  cursor: pointer;
+  cursor: var(--key);
   text-align: center;
   transition: all .2s;
   display: flex;
@@ -5212,7 +5212,7 @@ textarea.input {
   padding: 10px;
   border: 1px solid var(--border);
   border-radius: 10px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all .2s;
   background: var(--bg-input);
 }
@@ -5452,7 +5452,7 @@ textarea.input {
   border-radius: 10px;
   font-size: 12px;
   color: var(--text-secondary);
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
   white-space: nowrap;
 }
@@ -5674,7 +5674,7 @@ textarea.input {
   background: var(--bg-input);
   border: 1px solid var(--glass-border);
   border-radius: 14px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-fast);
 }
 
@@ -5796,7 +5796,7 @@ textarea.input {
   background: var(--bg-input);
   color: var(--text-secondary);
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
   position: relative;
   overflow: hidden;
@@ -5913,7 +5913,7 @@ textarea.input {
   align-items: center;
   justify-content: center;
   font-size: 11px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -6032,7 +6032,7 @@ textarea.input {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -6098,7 +6098,7 @@ textarea.input {
   border: 1px solid var(--border);
   color: var(--text-muted);
   font-size: 12px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -6255,7 +6255,7 @@ textarea.input {
   display: flex;
   align-items: center;
   justify-content: center;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
@@ -6407,7 +6407,7 @@ textarea.input {
   flex-shrink: 0;
   overflow: hidden;
   transition: background var(--transition-med);
-  cursor: pointer;
+  cursor: var(--key);
 }
 
 .lk-item:hover .lk-item-img {
@@ -6613,7 +6613,7 @@ textarea.input {
   align-items: center;
   justify-content: center;
   font-size: 12px;
-  cursor: pointer;
+  cursor: var(--key);
   color: #fff;
   transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
   box-shadow: 0 2px 6px rgba(0,0,0,0.1);
@@ -6631,7 +6631,7 @@ textarea.input {
   border: 1px solid transparent;
   font-size: 11px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--key);
   color: #fff;
   transition: all 0.2s cubic-bezier(0.34,1.56,0.64,1);
   box-shadow: 0 2px 6px rgba(0,0,0,0.12);
@@ -6735,7 +6735,7 @@ textarea.input {
   justify-content: center;
   font-size: 15px;
   color: var(--text-muted);
-  cursor: pointer;
+  cursor: var(--key);
   flex-shrink: 0;
   transition: all 0.25s cubic-bezier(0.34,1.56,0.64,1);
 }
@@ -6889,7 +6889,7 @@ textarea.input {
   align-items: center;
   gap: 12px;
   padding: 14px 20px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: background var(--transition-fast);
 }
 
@@ -6958,7 +6958,7 @@ textarea.input {
   background: var(--bg-input);
   border: 1px solid var(--glass-border);
   overflow: hidden;
-  cursor: pointer;
+  cursor: var(--key);
   transition: all var(--transition-med);
   animation: alertSectionIn 0.3s ease backwards;
 }
@@ -7221,7 +7221,7 @@ textarea.input {
     background-repeat: no-repeat;
     background-position: right 10px center;
     padding-right: 30px;
-    cursor: pointer;
+    cursor: var(--key);
 }
 [dir="rtl"] .transfer-form-grid .form-field select {
     background-position: left 10px center;
@@ -7253,7 +7253,7 @@ textarea.input {
     padding: 8px 12px;
     border: 1.5px solid var(--border);
     border-radius: 8px;
-    cursor: pointer;
+    cursor: var(--key);
     font-size: 13px;
     font-weight: 600;
     transition: all 0.15s;
@@ -7398,7 +7398,7 @@ textarea.input {
     color: var(--text-muted);
     padding: 10px 18px;
     border-radius: 10px;
-    cursor: pointer;
+    cursor: var(--key);
     font-size: 13px;
     font-weight: 600;
     display: flex;
@@ -7471,7 +7471,7 @@ textarea.input {
     color: var(--text);
     border-radius: 10px;
     font-size: 13px;
-    cursor: pointer;
+    cursor: var(--key);
 }
 
 /* History timeline */
@@ -7624,7 +7624,7 @@ textarea.input {
 .equip-filter select {
     padding: 10px 14px; border: 1.5px solid var(--border);
     background: var(--bg); color: var(--text);
-    border-radius: 10px; font-size: 13px; cursor: pointer;
+    border-radius: 10px; font-size: 13px; cursor: var(--key);
 }
 
 .equip-grid {
@@ -7654,7 +7654,7 @@ textarea.input {
     border-radius: 16px;
     padding: 16px;
     overflow: hidden;
-    cursor: pointer;
+    cursor: var(--key);
     animation: equipFadeUp 0.4s ease-out both;
     transition: transform 0.25s cubic-bezier(.2,.9,.3,1.2),
                 box-shadow 0.25s, border-color 0.25s;
@@ -7771,7 +7771,7 @@ textarea.input {
     padding: 4px 10px; border-radius: 999px;
     background: rgba(127,127,127,0.10);
     color: var(--text); border: 1px solid var(--border);
-    cursor: pointer; transition: all 0.2s;
+    cursor: var(--key); transition: all 0.2s;
 }
 .equip-custodian-pill:hover {
     background: var(--equip-accent-soft);
@@ -7802,7 +7802,7 @@ textarea.input {
     padding: 6px 10px; border-radius: 8px;
     font-size: 11px; font-weight: 600;
     background: transparent; color: var(--text-muted);
-    border: 1px solid var(--border); cursor: pointer;
+    border: 1px solid var(--border); cursor: var(--key);
     transition: all 0.2s;
 }
 .equip-action i { font-size: 11px; transition: transform 0.3s; }
@@ -7892,7 +7892,7 @@ textarea.input {
     color: var(--equip-accent-2);
     border: 1px dashed var(--equip-accent);
     font-size: 12px; font-weight: 600;
-    cursor: pointer; transition: all 0.2s;
+    cursor: var(--key); transition: all 0.2s;
 }
 .equip-upload-label:hover {
     background: var(--equip-accent);
@@ -7957,7 +7957,7 @@ textarea.input {
     background: rgba(127,127,127,0.08);
     border: 1px dashed var(--border);
     color: var(--text-muted);
-    cursor: pointer; font-size: 12px; font-weight: 600;
+    cursor: var(--key); font-size: 12px; font-weight: 600;
     transition: all 0.2s;
 }
 .equip-add-file-btn:hover {
@@ -8000,7 +8000,7 @@ textarea.input {
     background: transparent;
     color: var(--text-muted);
     border-radius: 9px;
-    cursor: pointer;
+    cursor: var(--key);
     font-size: 12.5px;
     font-weight: 600;
     display: inline-flex;
@@ -8098,7 +8098,7 @@ textarea.input {
 }
 .incoming-card-source {
     font-size: 12px; color: var(--text);
-    cursor: pointer; transition: color 0.2s;
+    cursor: var(--key); transition: color 0.2s;
     display: inline-flex; align-items: center; gap: 5px;
 }
 .incoming-card-source:hover { color: #6366f1; }
@@ -8154,7 +8154,7 @@ textarea.input {
     background: var(--bg);
     color: var(--text);
     border-radius: 10px;
-    cursor: pointer;
+    cursor: var(--key);
     font-size: 12.5px;
     font-weight: 600;
     transition: all 0.2s;
@@ -8182,7 +8182,7 @@ textarea.input {
     background: var(--bg);
     color: var(--text);
     border-radius: 9px;
-    cursor: pointer;
+    cursor: var(--key);
     transition: all 0.2s;
 }
 .btn-print-icon:hover {
@@ -8637,7 +8637,7 @@ button:not(:disabled):active {
   color: #fff;
   font-weight: 600;
   font-size: 13px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: transform var(--transition-fast), box-shadow var(--transition-fast);
 }
 .image-uploader-pick:hover {
@@ -8657,7 +8657,7 @@ button:not(:disabled):active {
   font-size: 12px;
   font-weight: 600;
   border: 1px solid rgba(239, 68, 68, 0.3);
-  cursor: pointer;
+  cursor: var(--key);
   transition: background var(--transition-fast);
 }
 .image-uploader-remove:hover {
@@ -8681,7 +8681,7 @@ button:not(:disabled):active {
   border: 1px solid rgba(6, 182, 212, 0.3);
   color: #22d3ee;
   font-size: 11px;
-  cursor: pointer;
+  cursor: var(--key);
   opacity: 0;
   transition: opacity var(--transition-fast), background var(--transition-fast);
   z-index: 2;
@@ -8910,7 +8910,7 @@ button:not(:disabled):active {
   background: var(--bg-input);
   color: var(--text);
   font-size: 12px;
-  cursor: pointer;
+  cursor: var(--key);
   transition: border-color var(--transition-fast), background var(--transition-fast);
 }
 .area-item-condition-select:hover,
@@ -8957,7 +8957,7 @@ button:not(:disabled):active {
   color: var(--text);
   font-size: 12px;
   font-weight: 600;
-  cursor: pointer;
+  cursor: var(--key);
   transition: transform 0.18s ease, box-shadow 0.18s ease, background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
 }
 .cond-chip i { font-size: 11px; }
@@ -9224,7 +9224,7 @@ button:not(:disabled):active {
   background: rgba(34, 28, 72, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #fff;
-  cursor: pointer;
+  cursor: var(--key);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -9266,7 +9266,7 @@ button:not(:disabled):active {
   background: rgba(34, 28, 72, 0.8);
   border: 1px solid rgba(255, 255, 255, 0.12);
   color: #fff;
-  cursor: pointer;
+  cursor: var(--key);
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -9292,7 +9292,7 @@ button:not(:disabled):active {
   border: 1px solid var(--glass-border);
   background: var(--bg-input);
   color: var(--text);
-  cursor: pointer;
+  cursor: var(--key);
   font-size: 13px;
   transition: transform 180ms ease, background 180ms ease, color 180ms ease, border-color 180ms ease;
 }
@@ -9348,7 +9348,7 @@ button:not(:disabled):active {
   background: var(--bg-input);
   border: 1px solid var(--glass-border);
   text-align: start;
-  cursor: pointer;
+  cursor: var(--key);
   transition: transform 180ms ease, background 180ms ease, border-color 180ms ease;
 }
 .reassign-emp-row:hover {
@@ -9401,7 +9401,7 @@ button:not(:disabled):active {
   border-radius: 6px;
   border: 1px solid rgba(255, 255, 255, 0.14);
   font-size: 10px;
-  cursor: pointer;
+  cursor: var(--key);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -9444,7 +9444,7 @@ button:not(:disabled):active {
     border-radius: 8px;
     font-size: 11px;
     font-weight: 600;
-    cursor: pointer;
+    cursor: var(--key);
     white-space: nowrap;
     transition: all 0.18s ease;
     border: 1px solid var(--border);
@@ -9574,7 +9574,7 @@ button:not(:disabled):active {
     display: flex;
     align-items: center;
     justify-content: center;
-    cursor: pointer;
+    cursor: var(--key);
     font-size: 12px;
     transition: all 0.2s ease;
 }
@@ -9686,7 +9686,7 @@ button:not(:disabled):active {
     padding: 7px 14px;
     border-radius: 8px;
     font-size: 13px;
-    cursor: pointer;
+    cursor: var(--key);
     display: inline-flex;
     align-items: center;
     gap: 7px;
@@ -9707,7 +9707,7 @@ button:not(:disabled):active {
 .qty-stepper input { text-align: center; font-weight: 700; font-size: 16px; min-width: 0; }
 .qty-stepper button {
   flex: 0 0 44px; border: 1px solid var(--border); border-radius: 10px;
-  background: var(--bg-input); color: var(--text-primary); font-size: 18px; cursor: pointer;
+  background: var(--bg-input); color: var(--text-primary); font-size: 18px; cursor: var(--key);
 }
 .qty-stepper button:hover { border-color: var(--accent); color: var(--accent); }
 .qty-preview { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: var(--text-secondary); }
@@ -9731,7 +9731,7 @@ button:not(:disabled):active {
   display: inline-flex; align-items: center; justify-content: center; gap: 5px;
   padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border);
   background: var(--bg-input); color: var(--text-primary);
-  font-family: inherit; font-size: 12px; font-weight: 600; cursor: pointer;
+  font-family: inherit; font-size: 12px; font-weight: 600; cursor: var(--key);
 }
 .qty-adj-add:hover { border-color: #16a34a; color: #16a34a; }
 .qty-adj-remove:hover { border-color: var(--danger); color: var(--danger); }
@@ -9756,11 +9756,18 @@ body::before {
     radial-gradient(760px 560px at 4% 104%, var(--glow-2), transparent 70%),
     linear-gradient(160deg, var(--bg-main), var(--bg-main-end));
 }
+/* Labels are not text to edit: the I-beam is for fields only, the key for anything clickable. */
+body { cursor: default; }
+input, textarea { cursor: text; }
+a, button, summary, select, option, label[for], [role="button"], input:is([type="checkbox"], [type="radio"], [type="file"], [type="date"]),
+[onclick]:not([onclick="event.stopPropagation()"]) { cursor: var(--key); }
+:is(.sidebar, .topbar, button, [onclick]) :not(input, textarea) { user-select: none; }
+#snowTop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 155; pointer-events: none; }
 #snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
 
 /* ---------- Page heading and brand ---------- */
 #pageTitle { font-size: 19px; font-weight: 800; color: var(--text-primary); margin-inline-end: auto; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.sidebar-brand { cursor: pointer; }
+.sidebar-brand { cursor: var(--key); }
 .sidebar-brand-icon { display: flex; transition: transform 0.35s var(--spring); }
 .sidebar-brand:hover .sidebar-brand-icon { transform: rotate(-6deg) scale(1.06); }
 .sidebar-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
@@ -9780,7 +9787,7 @@ body::before {
   display: inline-flex; align-items: center; justify-content: center;
   min-width: 42px; height: 40px; padding: 0 12px; border-radius: 12px;
   background: var(--bg-input); border: 1px solid var(--border); color: var(--text-secondary);
-  font-family: inherit; font-size: 13px; font-weight: 700; cursor: pointer;
+  font-family: inherit; font-size: 13px; font-weight: 700; cursor: var(--key);
   transition: color 0.18s ease, border-color 0.18s ease, background 0.18s ease;
 }
 .sidebar-footer-btn i { font-size: 17px; }
@@ -9794,7 +9801,7 @@ body::before {
 /* ---------- Home ---------- */
 .home-container { gap: 36px; }
 .home-hero-icon { background: none; width: 84px; height: 84px; margin-bottom: 18px; }
-.home-hero-icon svg { width: 84px; height: 84px; filter: drop-shadow(0 14px 26px rgba(76, 52, 170, 0.45)); }
+.home-hero-icon img { width: 92px; height: 92px; filter: drop-shadow(0 14px 26px rgba(76, 52, 170, 0.45)); }
 .home-hero-icon::before, .home-hero-icon::after, .home-hero-glow { display: none; }
 .home-hero-title { font-size: clamp(30px, 4.4vw, 44px); font-weight: 800; line-height: 1.2; letter-spacing: -0.5px; }
 [dir="rtl"] .home-hero-title { letter-spacing: 0; }
@@ -9802,7 +9809,7 @@ body::before {
 .home-search {
   display: flex; align-items: center; gap: 12px; width: min(460px, 100%); margin: 24px auto 0; padding: 13px 18px;
   border-radius: 16px; background: var(--bg-card-solid); border: 1px solid var(--border); color: var(--text-secondary);
-  font: inherit; font-size: 14px; cursor: text; transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  font: inherit; font-size: 14px; cursor: var(--key); transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 .home-search:hover { border-color: var(--border-hover); box-shadow: 0 0 0 4px var(--sidebar-active); }
 .home-search i { color: var(--accent); font-size: 17px; }
@@ -9904,13 +9911,13 @@ body::before {
 #reportPlace { max-width: 220px; }
 .report-when { display: flex; align-items: center; gap: 6px; }
 .report-when label { font-size: 13px; color: var(--text-secondary); }
-.report-step { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-primary); cursor: pointer; }
+.report-step { width: 40px; height: 40px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-primary); cursor: var(--key); }
 .report-step:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
 .report-step:disabled { opacity: 0.35; cursor: default; }
 .report-step .is-back { transform: scaleX(-1); }
 [dir="rtl"] .report-step .is-back { transform: none; }
 .report-seg { display: inline-flex; padding: 3px; gap: 2px; border-radius: 12px; border: 1px solid var(--border); background: var(--bg-input); }
-.report-seg button { border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 9px; cursor: pointer; white-space: nowrap; }
+.report-seg button { border: 0; background: none; color: var(--text-secondary); font: inherit; font-size: 13px; font-weight: 600; padding: 7px 14px; border-radius: 9px; cursor: var(--key); white-space: nowrap; }
 .report-seg button:hover { color: var(--text-primary); }
 .report-seg button[aria-pressed="true"] { background: var(--violet); color: #fff; }
 :is(.report-page button, .report-page select, .report-page input, .report-col):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
@@ -9963,7 +9970,7 @@ body::before {
 .report-table td:first-child:not(.main) { white-space: nowrap; }
 .report-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
 .report-tags em { font-style: normal; font-size: 11px; padding: 1px 8px; border-radius: 6px; background: var(--bg-input); color: var(--text-secondary); }
-.report-more { display: block; margin: 12px auto 0; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
+.report-more { display: block; margin: 12px auto 0; padding: 8px 18px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-primary); font: inherit; font-size: 13px; font-weight: 600; cursor: var(--key); }
 .report-more:hover { border-color: var(--accent); }
 .report-empty { padding: 28px 12px; text-align: center; color: var(--text-secondary); font-size: 14px; }
 .report-empty p { margin: 0 0 12px; }
@@ -10006,4 +10013,4 @@ body::before {
   .topbar-user .user-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 1.5; }
   .topbar-add-btn { padding: 10px 12px; }
 }
-@media print { #snow, body::before { display: none; } }
+@media print { #snow, #snowTop, body::before { display: none; } }

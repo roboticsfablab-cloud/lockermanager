@@ -4,10 +4,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Sign in — FABY Keeper</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238b6cf6'/%3E%3Cstop offset='100%25' stop-color='%2322b8e0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Crect x='28' y='18' width='44' height='52' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='50' cy='42' r='8' fill='none' stroke='white' stroke-width='4'/%3E%3Crect x='47' y='48' width='6' height='12' rx='2' fill='white'/%3E%3Crect x='22' y='72' width='56' height='12' rx='4' fill='rgba(255,255,255,0.35)'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="/img/logo.svg?v=1">
+    <link rel="apple-touch-icon" href="/img/logo-180.png?v=1">
+    <meta name="theme-color" content="#221c48">
     <link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/icons.css?v=2">
+    <link rel="stylesheet" href="/css/icons.css?v=3">
     <script>
         try { document.documentElement.dataset.theme = 'dark'; if (localStorage.lang === 'ar') { document.documentElement.lang = 'ar'; document.documentElement.dir = 'rtl'; } } catch (e) {}
     </script>
@@ -41,7 +43,9 @@ body::before {
         radial-gradient(520px 420px at 12% 0%, rgba(238,58,66,0.10), transparent 70%),
         linear-gradient(160deg, #221c48, #342b6b);
 }
-#snow { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+#snow, #snowTop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; }
+#snowTop { z-index: 5; }
+body { cursor: default; }
 
 /* Language toggle */
 .lang-toggle {
@@ -60,7 +64,7 @@ html[dir="rtl"] .lang-toggle { right: auto; left: 20px; }
     color: rgba(255,255,255,0.6);
     font-family: inherit; font-weight: 600; font-size: 13px;
     border-radius: 999px;
-    cursor: pointer;
+    cursor: var(--key);
     transition: all 0.2s ease;
 }
 .lang-btn.active {
@@ -100,14 +104,7 @@ html[dir="rtl"] .lang-toggle { right: auto; left: 20px; }
     margin-bottom: 32px;
     animation: fadeSlide 0.6s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
 }
-.brand-icon {
-    width: 52px; height: 52px; border-radius: 16px;
-    background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-accent) 100%);
-    display: flex; align-items: center; justify-content: center;
-    font-size: 27px; color: #fff;
-    box-shadow: 0 12px 32px -4px rgba(139, 108, 246, 0.6);
-    letter-spacing: -0.02em;
-}
+.brand-icon { width: 56px; height: 56px; filter: drop-shadow(0 10px 20px rgba(76, 52, 170, 0.5)); }
 .brand-name { font-size: 21px; font-weight: 800; letter-spacing: -0.03em; }
 .brand-sub  { font-size: 13px; color: rgba(255,255,255,0.5); margin-top: 3px; font-weight: 500; }
 
@@ -177,7 +174,7 @@ input::placeholder { color: rgba(255,255,255,0.3); }
     position: absolute; inset-inline-end: 14px;
     background: none; border: none;
     color: rgba(255,255,255,0.45);
-    cursor: pointer; padding: 4px;
+    cursor: var(--key); padding: 4px;
     font-size: 15px;
     transition: color 0.15s ease;
 }
@@ -194,7 +191,7 @@ input::placeholder { color: rgba(255,255,255,0.3); }
 .remember {
     display: inline-flex; align-items: center; gap: 9px;
     color: rgba(255,255,255,0.7);
-    cursor: pointer;
+    cursor: var(--key);
     user-select: none;
 }
 .remember input {
@@ -202,7 +199,7 @@ input::placeholder { color: rgba(255,255,255,0.3); }
     width: 18px; height: 18px;
     border: 1.5px solid rgba(255,255,255,0.25);
     border-radius: 5px;
-    cursor: pointer;
+    cursor: var(--key);
     position: relative;
     transition: all 0.2s ease;
     background: rgba(255,255,255,0.04);
@@ -221,7 +218,7 @@ input::placeholder { color: rgba(255,255,255,0.3); }
 .forgot-link {
     color: rgba(255,255,255,0.6);
     text-decoration: none;
-    cursor: pointer;
+    cursor: var(--key);
     transition: color 0.15s ease;
 }
 .forgot-link:hover { color: var(--c-accent); }
@@ -233,7 +230,7 @@ button[type="submit"] {
     background: linear-gradient(135deg, var(--c-primary) 0%, var(--c-accent) 100%);
     color: #fff; font-weight: 700; font-size: 15px;
     border: none; border-radius: 14px;
-    cursor: pointer;
+    cursor: var(--key);
     font-family: inherit;
     letter-spacing: 0.01em;
     transition: transform 0.12s ease, box-shadow 0.25s ease, filter 0.2s ease;
@@ -311,7 +308,7 @@ button[type="submit"]:disabled { opacity: 0.75; cursor: not-allowed; }
 <!-- Card -->
 <form class="card" id="loginForm" autocomplete="on" novalidate>
     <div class="brand">
-        <div class="brand-icon"><i class="fas fa-box-open"></i></div>
+        <img class="brand-icon" src="/img/logo.svg?v=1" width="56" height="56" alt="">
         <div>
             <div class="brand-name">FABY Keeper</div>
             <div class="brand-sub" data-i18n="brandSub">Inventory &amp; Custody</div>
@@ -360,7 +357,7 @@ button[type="submit"]:disabled { opacity: 0.75; cursor: not-allowed; }
     <div class="footer" data-i18n="protected">Protected area &middot; Authorized personnel only</div>
 </form>
 
-<script src="/js/fx.js?v=1"></script>
+<script src="/js/fx.js?v=2"></script>
 <script>
 const I18N = {
     en: {

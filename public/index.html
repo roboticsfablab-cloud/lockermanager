@@ -4,11 +4,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FABY Keeper</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238b6cf6'/%3E%3Cstop offset='100%25' stop-color='%2322b8e0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Crect x='28' y='18' width='44' height='52' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='50' cy='42' r='8' fill='none' stroke='white' stroke-width='4'/%3E%3Crect x='47' y='48' width='6' height='12' rx='2' fill='white'/%3E%3Crect x='22' y='72' width='56' height='12' rx='4' fill='rgba(255,255,255,0.35)'/%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="/img/logo.svg?v=1">
+    <link rel="apple-touch-icon" href="/img/logo-180.png?v=1">
+    <meta name="theme-color" content="#221c48">
     <link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/icons.css?v=2">
-    <link rel="stylesheet" href="/css/style.css?v=20">
+    <link rel="stylesheet" href="/css/icons.css?v=3">
+    <link rel="stylesheet" href="/css/style.css?v=21">
     <script>/*ME*/</script>
     <script>
         // Before anything is drawn: theme and direction, so the page does not flash,
@@ -59,7 +61,7 @@
             background: rgba(255,255,255,0.04);
             color: rgba(255,255,255,0.75);
             border-radius: 10px;
-            cursor: pointer;
+            cursor: var(--key);
             transition: all 0.15s ease;
         }
         .topbar-logout-btn:hover {
@@ -85,7 +87,7 @@
             display: inline-flex; align-items: center; gap: 8px;
             padding: 10px 18px; border: none; border-radius: 10px;
             background: linear-gradient(135deg, #7c5cf0 0%, #22a7dc 100%);
-            color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
+            color: #fff; font-weight: 600; font-size: 14px; cursor: var(--key);
             box-shadow: 0 6px 20px rgba(139, 108, 246, 0.3);
             transition: transform 0.15s ease;
             font-family: inherit;
@@ -128,7 +130,7 @@
             border: 1px solid rgba(255,255,255,0.08);
             background: rgba(255,255,255,0.04);
             color: rgba(255,255,255,0.8);
-            width: 34px; height: 34px; border-radius: 8px; cursor: pointer;
+            width: 34px; height: 34px; border-radius: 8px; cursor: var(--key);
             display: inline-flex; align-items: center; justify-content: center;
             transition: all 0.15s ease;
             font-family: inherit;
@@ -173,19 +175,7 @@
     <aside class="sidebar" id="sidebar">
         <div class="sidebar-brand" onclick="navigateTo('home')">
             <div class="sidebar-brand-icon">
-                <svg viewBox="0 0 100 100" width="40" height="40">
-                    <defs>
-                        <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#7c5cf0"/>
-                            <stop offset="100%" stop-color="#22a7dc"/>
-                        </linearGradient>
-                    </defs>
-                    <rect width="100" height="100" rx="22" fill="url(#brandGrad)"/>
-                    <rect x="28" y="18" width="44" height="52" rx="6" fill="none" stroke="white" stroke-width="5"/>
-                    <circle cx="50" cy="42" r="8" fill="none" stroke="white" stroke-width="4"/>
-                    <rect x="47" y="48" width="6" height="12" rx="2" fill="white"/>
-                    <rect x="22" y="72" width="56" height="12" rx="4" fill="rgba(255,255,255,0.35)"/>
-                </svg>
+                <img src="/img/logo.svg?v=1" width="42" height="42" alt="">
             </div>
             <div class="sidebar-brand-text">
                 <span class="sidebar-brand-name">FABY</span>
@@ -287,19 +277,7 @@
             <div class="home-container">
                 <div class="home-hero">
                     <div class="home-hero-icon">
-                        <svg viewBox="0 0 100 100" width="90" height="90">
-                            <defs>
-                                <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#7c5cf0"/>
-                                    <stop offset="100%" stop-color="#22a7dc"/>
-                                </linearGradient>
-                            </defs>
-                            <rect width="100" height="100" rx="22" fill="url(#heroGrad)"/>
-                            <rect x="28" y="18" width="44" height="52" rx="6" fill="none" stroke="white" stroke-width="5"/>
-                            <circle cx="50" cy="42" r="8" fill="none" stroke="white" stroke-width="4"/>
-                            <rect x="47" y="48" width="6" height="12" rx="2" fill="white"/>
-                            <rect x="22" y="72" width="56" height="12" rx="4" fill="rgba(255,255,255,0.35)"/>
-                        </svg>
+                        <img src="/img/logo.svg?v=1" width="92" height="92" alt="">
                         <div class="home-hero-glow"></div>
                     </div>
                     <h1 class="home-hero-title" data-i18n="appTitle">FABY Keeper</h1>
@@ -2169,10 +2147,10 @@
 </div>
 
 <!-- Scripts -->
-<script src="/js/fx.js?v=1"></script>
+<script src="/js/fx.js?v=2"></script>
 <script src="/js/api.js?v=37"></script>
 <script src="/js/report.js?v=1"></script>
-<script src="/js/app.js?v=37"></script>
+<script src="/js/app.js?v=38"></script>
 
 </body>
 </html>
