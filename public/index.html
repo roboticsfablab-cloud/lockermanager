@@ -7,8 +7,8 @@
     <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238b6cf6'/%3E%3Cstop offset='100%25' stop-color='%2322b8e0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Crect x='28' y='18' width='44' height='52' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='50' cy='42' r='8' fill='none' stroke='white' stroke-width='4'/%3E%3Crect x='47' y='48' width='6' height='12' rx='2' fill='white'/%3E%3Crect x='22' y='72' width='56' height='12' rx='4' fill='rgba(255,255,255,0.35)'/%3E%3C/svg%3E">
     <link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
-    <link rel="stylesheet" href="/css/icons.css?v=1">
-    <link rel="stylesheet" href="/css/style.css?v=19">
+    <link rel="stylesheet" href="/css/icons.css?v=2">
+    <link rel="stylesheet" href="/css/style.css?v=20">
     <script>/*ME*/</script>
     <script>
         // Before anything is drawn: theme and direction, so the page does not flash,
@@ -20,7 +20,7 @@
             if (store.lang === 'ar') { root.lang = 'ar'; root.dir = 'rtl'; }
             if (!window.__ME__) return;
             var urls = { lockers: ['/lockers'], warehouse: ['/warehouse'].concat(nav.zoneId ? '/warehouse/' + nav.zoneId : []),
-                departments: ['/departments'], employees: ['/employees'], users: ['/users'],
+                departments: ['/departments'], employees: ['/employees'], users: ['/users'], consumption: [],
                 'dept-detail': ['/departments/' + nav.deptId], 'emp-detail': ['/employees/' + nav.empId] }[nav.page]
                 || ['/lockers', '/warehouse', '/departments', '/employees'];
             window.__EARLY__ = {};
@@ -225,6 +225,10 @@
             <a class="sidebar-link manager-only" data-page="users" data-prefetch="/users" onclick="navigateTo('users')">
                 <i class="fas fa-user-shield"></i>
                 <span data-i18n="users">Users</span>
+            </a>
+            <a class="sidebar-link manager-only" data-page="consumption" onclick="navigateTo('consumption')">
+                <i class="fas fa-chart-bar"></i>
+                <span data-i18n="consumption">Consumption Report</span>
             </a>
         </nav>
 
@@ -766,10 +770,16 @@
             <div class="users-page">
                 <div class="users-toolbar">
                     <h2 data-i18n="users">Users</h2>
-                    <button class="users-add-btn" onclick="openUserModal()">
-                        <i class="fas fa-plus"></i>
-                        <span data-i18n="addUser">Add User</span>
-                    </button>
+                    <div class="users-toolbar-actions">
+                        <button class="btn-print" onclick="navigateTo('consumption')">
+                            <i class="fas fa-chart-bar"></i>
+                            <span data-i18n="consumption">Consumption Report</span>
+                        </button>
+                        <button class="users-add-btn" onclick="openUserModal()">
+                            <i class="fas fa-plus"></i>
+                            <span data-i18n="addUser">Add User</span>
+                        </button>
+                    </div>
                 </div>
                 <div class="users-table-wrap">
                     <table class="users-table">
@@ -786,6 +796,34 @@
                         <tbody id="usersTableBody"></tbody>
                     </table>
                 </div>
+            </div>
+        </div>
+
+        <!-- Consumption report (Manager only) -->
+        <div class="page" id="page-consumption">
+            <div class="report-page">
+                <div class="report-head">
+                    <h2 id="reportTitle" aria-live="polite"></h2>
+                    <button type="button" class="btn-add" onclick="printReport()"><i class="fas fa-print"></i> <span data-i18n="print">Print</span></button>
+                </div>
+                <div class="report-filters">
+                    <div class="report-seg" id="reportPeriods" role="group" data-i18n-aria="rpPeriod" aria-label="Period">
+                        <button type="button" data-period="day" onclick="setReportPeriod('day')" data-i18n="rpDay">Day</button>
+                        <button type="button" data-period="month" onclick="setReportPeriod('month')" data-i18n="rpMonth">Month</button>
+                        <button type="button" data-period="year" onclick="setReportPeriod('year')" data-i18n="rpYear">Year</button>
+                        <button type="button" data-period="custom" onclick="setReportPeriod('custom')" data-i18n="rpCustom">Custom period</button>
+                    </div>
+                    <div class="report-when" id="reportWhen"></div>
+                    <select id="reportPlace" onchange="setReportFilter('place', this.value)" data-i18n-aria="rpFilterPlace" aria-label="Place"></select>
+                    <select id="reportKind" onchange="setReportFilter('kind', this.value)" data-i18n-aria="rpFilterKind" aria-label="Kind">
+                        <option value="" data-i18n="rpAllKinds">All kinds</option>
+                        <option value="item" data-i18n="rpKind_item">Item</option>
+                        <option value="custody" data-i18n="rpKind_custody">Custody</option>
+                        <option value="equipment" data-i18n="rpKind_equipment">Equipment</option>
+                    </select>
+                    <input type="search" id="reportSearch" oninput="setReportFilter('search', this.value)" data-i18n-placeholder="rpSearch" data-i18n-aria="rpSearch" aria-label="Search">
+                </div>
+                <div id="reportBody"></div>
             </div>
         </div>
 
@@ -2086,16 +2124,17 @@
 <div class="modal-overlay" id="qtyModal">
     <div class="modal-content modal-sm" role="dialog" aria-modal="true" aria-labelledby="qtyModalTitle">
         <div class="modal-header">
-            <h2 id="qtyModalTitle"><span data-i18n="qtyAdjustTitle">Change Quantity</span></h2>
+            <h2 id="qtyModalTitle"><span></span></h2>
             <button class="modal-close" onclick="closeQtyModal(null)" data-i18n-aria="cancel" aria-label="Cancel"><i class="fas fa-times"></i></button>
         </div>
         <div class="modal-body">
             <div class="qty-item-name" id="qtyModalItem"></div>
+            <p class="qty-delete-note" id="qtyDeleteNote"></p>
             <div class="transfer-mode-toggle">
                 <button type="button" class="transfer-mode-btn" data-mode="add" onclick="setQtyMode('add')"><i class="fas fa-plus"></i> <span data-i18n="qtyAdd">Add</span></button>
                 <button type="button" class="transfer-mode-btn" data-mode="remove" onclick="setQtyMode('remove')"><i class="fas fa-minus"></i> <span data-i18n="qtyRemove">Reduce</span></button>
             </div>
-            <div class="form-group">
+            <div class="form-group qty-amount-group">
                 <label id="qtyAmountLabel" for="qtyAmount"></label>
                 <div class="qty-stepper">
                     <button type="button" onclick="stepQtyAmount(-1)" aria-label="-1">−</button>
@@ -2112,8 +2151,8 @@
                 <textarea id="qtyReason" rows="3" maxlength="500"></textarea>
             </div>
             <div class="form-group" id="qtyUsedByField">
-                <label for="qtyUsedBy" data-i18n="qtyUsedBy">Used by</label>
-                <input type="text" id="qtyUsedBy" list="qtyPeople" maxlength="500" autocomplete="off" data-i18n-placeholder="qtyUsedByPh">
+                <label id="qtyUsedByLabel" for="qtyUsedBy"></label>
+                <input type="text" id="qtyUsedBy" list="qtyPeople" maxlength="500" autocomplete="off">
                 <datalist id="qtyPeople"></datalist>
             </div>
             <div class="qty-error" id="qtyModalError" role="alert"></div>
@@ -2124,15 +2163,16 @@
         </div>
         <div class="modal-footer">
             <button class="btn-cancel" onclick="closeQtyModal(null)" data-i18n="cancel">Cancel</button>
-            <button class="btn-add" id="qtySaveBtn" onclick="confirmQtyChange()"><i class="fas fa-check"></i> <span data-i18n="save">Save</span></button>
+            <button class="btn-add" id="qtySaveBtn" onclick="confirmQtyChange()"></button>
         </div>
     </div>
 </div>
 
 <!-- Scripts -->
 <script src="/js/fx.js?v=1"></script>
-<script src="/js/api.js?v=36"></script>
-<script src="/js/app.js?v=36"></script>
+<script src="/js/api.js?v=37"></script>
+<script src="/js/report.js?v=1"></script>
+<script src="/js/app.js?v=37"></script>
 
 </body>
 </html>

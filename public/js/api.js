@@ -96,7 +96,7 @@ const API = {
     getLocker(id)          { return this.request('GET', '/lockers/' + id); },
     createLocker(data)     { return this.request('POST', '/lockers', data); },
     updateLocker(id, data) { return this.request('PUT', '/lockers/' + id, data); },
-    deleteLocker(id)       { return this.request('DELETE', '/lockers/' + id); },
+    deleteLocker(id, why)       { return this.request('DELETE', '/lockers/' + id, why); },
     uploadLockerImage(id, f) { return this.upload('/lockers/' + id + '/image', f); },
 
     // Items
@@ -106,11 +106,12 @@ const API = {
     updateItem(id, data)   { return this.request('PUT', '/items/' + id, data); },
     changeQty(id, delta)   { return this.request('PATCH', '/items/' + id + '/qty', { delta }); },
     moveItem(id, lockerId) { return this.request('PATCH', '/items/' + id + '/move', { locker_id: lockerId }); },
-    deleteItem(id)         { return this.request('DELETE', '/items/' + id); },
+    deleteItem(id, why)         { return this.request('DELETE', '/items/' + id, why); },
     uploadImage(id, file)  { return this.upload('/items/' + id + '/image', file); },
 
     // Quantity changes (entity: locker_item | warehouse_item | item | equipment | custody)
     getQtyLog(entity, id)       { return this.request('GET', '/qty/' + entity + '/' + id); },
+    getConsumption(from, to)    { return this.request('GET', '/reports/consumption?from=' + from + '&to=' + to); },
     adjustQty(entity, id, data) { return this.request('POST', '/qty/' + entity + '/' + id, data); },
 
     // Alerts
@@ -125,7 +126,7 @@ const API = {
     getZone(id)            { return this.request('GET', '/warehouse/' + id); },
     createZone(data)       { return this.request('POST', '/warehouse', data); },
     updateZone(id, data)   { return this.request('PUT', '/warehouse/' + id, data); },
-    deleteZone(id)         { return this.request('DELETE', '/warehouse/' + id); },
+    deleteZone(id, why)         { return this.request('DELETE', '/warehouse/' + id, why); },
     uploadZoneImage(id, f) { return this.upload('/warehouse/' + id + '/image', f); },
 
     // Warehouse Areas
@@ -139,7 +140,7 @@ const API = {
     getWarehouseItem(id)   { return this.request('GET', '/warehouse/items/' + id); },
     addZoneItem(zid, data) { return this.request('POST', '/warehouse/' + zid + '/items', data); },
     updateZoneItem(id, d)  { return this.request('PUT', '/warehouse/items/' + id, d); },
-    deleteZoneItem(id)     { return this.request('DELETE', '/warehouse/items/' + id); },
+    deleteZoneItem(id, why)     { return this.request('DELETE', '/warehouse/items/' + id, why); },
     transferZoneItem(id, data) { return this.request('PATCH', '/warehouse/items/' + id + '/transfer', data); },
     uploadZoneItemImage(id, file) { return this.upload('/warehouse/items/' + id + '/image', file); },
 
@@ -153,14 +154,14 @@ const API = {
     createDepartment(data)   { return this.request('POST', '/departments', data); },
     updateDepartment(id, d)  { return this.request('PUT', '/departments/' + id, d); },
     getAllDeptItems()        { return this.request('GET', '/departments/all-items'); },
-    deleteDepartment(id)     { return this.request('DELETE', '/departments/' + id); },
+    deleteDepartment(id, why)     { return this.request('DELETE', '/departments/' + id, why); },
     uploadDeptImage(id, f)   { return this.upload('/departments/' + id + '/image', f); },
 
     // Department Items (العهدة)
     getDeptItems(did)             { return this.request('GET', '/departments/' + did + '/items'); },
     addDeptItem(did, data)        { return this.request('POST', '/departments/' + did + '/items', data); },
     updateDeptItem(id, data)      { return this.request('PUT', '/departments/items/' + id, data); },
-    deleteDeptItem(id)            { return this.request('DELETE', '/departments/items/' + id); },
+    deleteDeptItem(id, why)            { return this.request('DELETE', '/departments/items/' + id, why); },
     uploadDeptItemImage(id, file) { return this.upload('/departments/items/' + id + '/image', file); },
     moveDeptItem(id, data) { return this.request('POST', '/departments/items/' + id + '/move-custody', data); },
 
@@ -175,7 +176,7 @@ const API = {
     getDeptEquipment(did)               { return this.request('GET', '/departments/' + did + '/equipment'); },
     addDeptEquipment(did, data)         { return this.request('POST', '/departments/' + did + '/equipment', data); },
     updateDeptEquipment(id, data)       { return this.request('PUT', '/departments/equipment/' + id, data); },
-    deleteDeptEquipment(id)             { return this.request('DELETE', '/departments/equipment/' + id); },
+    deleteDeptEquipment(id, why)             { return this.request('DELETE', '/departments/equipment/' + id, why); },
     uploadDeptEquipmentImage(id, file)  { return this.upload('/departments/equipment/' + id + '/image', file); },
     getEquipmentCovenant(id)            { return this.request('GET', '/departments/equipment/' + id + '/covenant'); },
     addEquipmentCovenant(id, data)      { return this.request('POST', '/departments/equipment/' + id + '/covenant', data); },

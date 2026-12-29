@@ -173,8 +173,6 @@ const i18n = {
         switchToEquipment:'Switch to Equipment list',
         switchToItems:'Switch to Items list',
         editItemTitle:'Edit Item', editEquipmentTitle:'Edit Equipment',
-        deleteItemConfirm:'Delete this item permanently?',
-        deleteEquipmentConfirm:'Delete this equipment permanently?',
         thisDepartment:'This Department',
         completed:'Completed',
         record:'Record',
@@ -187,6 +185,24 @@ const i18n = {
         qtyNeedAmount:'Enter a number of 1 or more', qtyTooMany:'You cannot reduce more than the available quantity',
         qtyNeedReason:'Write the reason for use', qtyNeedUser:'Write who used it or will use it',
         qtySaved:'Quantity updated',
+        consumption:'Consumption Report',
+        rpDay:'Day', rpMonth:'Month', rpYear:'Year', rpCustom:'Custom period', rpFrom:'From', rpTo:'To', rpPrev:'Previous', rpNext:'Next', rpPeriod:'Period',
+        rpAllPlaces:'All places', rpAll:'all', rpAllKinds:'All kinds', rpFilterPlace:'Place', rpFilterKind:'Kind', rpSearch:'Search item, reason or person',
+        rpKind_item:'Item', rpKind_custody:'Custody', rpKind_equipment:'Equipment',
+        rpConsumed:'Consumed', rpEntered:'Entered', rpNet:'Difference', rpNetHint:'Entered minus consumed', rpUnits:'units', rpOperations:'Times taken out', rpDeletions:'Deletions',
+        rpCompare:'Entered compared with consumed', rpDetails:'Details', rpByItem:'By item', rpByPlace:'By place', rpByPerson:'By person', rpByTime:'By date',
+        rpShowOut:'Consumed and reduced', rpShowIn:'Entered', rpItem:'Item', rpPlace:'Place', rpPerson:'Person', rpTime:'Date', rpDate:'Date', rpQty:'Quantity', rpReason:'Reason', rpNote:'Note',
+        rpStockNow:'In stock now', rpTimes:'Times', rpDeleted:'Deleted', rpNew:'New item', rpNoStockChange:'Custody record, stock unchanged',
+        rpShowMore:'Show more', rpNothing:'Nothing entered or left stock in this period.', rpNothingOut:'Nothing was consumed or reduced in this period.', rpNothingIn:'Nothing was entered in this period.',
+        rpFailed:'The report could not be loaded.', rpRetry:'Try again',
+        rpSince:'New items and deletions are recorded from {date}. Stock entered before that is not counted as entered.',
+        rpMovesNote:'Moving stock between places or handing it over as custody is not counted as consumption.',
+        rpCustodyNote:'Rows marked "Custody record" did not change the stock and are not in the totals.',
+        rpTruncated:'This period has more than 10,000 records. Only the latest 10,000 are included, so choose a shorter period for complete totals.',
+        delTitle:'Delete', delReason:'Reason for deleting', delReasonPh:'Why is it being deleted?', delPerson:'Person responsible', delPersonPh:'Who used it, or asked to delete it?',
+        delNeedReason:'Write the reason for deleting', delNeedPerson:'Write the person responsible',
+        delQtyNote:'The whole quantity will be removed: {n}', delContentsNote:'The {n} items inside it will be deleted with it.',
+        qtyFirst:'New item',
     },
     ar: {
         appTitle:'FABY Keeper', home:'الرئيسية', lockers:'الخزائن', warehouse:'المستودع',
@@ -361,8 +377,6 @@ const i18n = {
         switchToEquipment:'تحويل إلى قائمة المعدات',
         switchToItems:'تحويل إلى قائمة العناصر',
         editItemTitle:'تعديل العنصر', editEquipmentTitle:'تعديل المعدة',
-        deleteItemConfirm:'حذف هذا العنصر نهائياً؟',
-        deleteEquipmentConfirm:'حذف هذه المعدة نهائياً؟',
         thisDepartment:'هذا القسم',
         completed:'منتهي',
         record:'السجل',
@@ -375,6 +389,24 @@ const i18n = {
         qtyNeedAmount:'أدخل عددًا من 1 فأكثر', qtyTooMany:'لا يمكن إنقاص أكثر من الكمية المتوفرة',
         qtyNeedReason:'اكتب سبب الاستخدام', qtyNeedUser:'اكتب من استخدمها أو سيستخدمها',
         qtySaved:'تم تحديث الكمية',
+        consumption:'تقرير الاستهلاك',
+        rpDay:'يوم', rpMonth:'شهر', rpYear:'سنة', rpCustom:'فترة محددة', rpFrom:'من', rpTo:'إلى', rpPrev:'السابق', rpNext:'التالي', rpPeriod:'الفترة',
+        rpAllPlaces:'كل الأماكن', rpAll:'الكل', rpAllKinds:'كل الأنواع', rpFilterPlace:'المكان', rpFilterKind:'النوع', rpSearch:'ابحث عن عنصر أو سبب أو شخص',
+        rpKind_item:'عنصر', rpKind_custody:'عهدة', rpKind_equipment:'معدة',
+        rpConsumed:'المستهلك', rpEntered:'المدخل', rpNet:'الفرق', rpNetHint:'المدخل ناقص المستهلك', rpUnits:'قطعة', rpOperations:'عمليات الصرف', rpDeletions:'منها حذف',
+        rpCompare:'مقارنة المدخل بالمستهلك', rpDetails:'التفاصيل', rpByItem:'حسب العنصر', rpByPlace:'حسب المكان', rpByPerson:'حسب الشخص', rpByTime:'حسب التاريخ',
+        rpShowOut:'المستهلك والمنقوص', rpShowIn:'المدخل', rpItem:'العنصر', rpPlace:'المكان', rpPerson:'الشخص', rpTime:'التاريخ', rpDate:'التاريخ', rpQty:'الكمية', rpReason:'السبب', rpNote:'ملاحظة',
+        rpStockNow:'المتوفر الآن', rpTimes:'عدد المرات', rpDeleted:'حُذف', rpNew:'عنصر جديد', rpNoStockChange:'سجل عهدة، المخزون لم يتغير',
+        rpShowMore:'عرض المزيد', rpNothing:'لم يدخل أو يخرج شيء من المخزون في هذه الفترة.', rpNothingOut:'لا يوجد استهلاك أو إنقاص في هذه الفترة.', rpNothingIn:'لم يُدخل أي مخزون في هذه الفترة.',
+        rpFailed:'تعذّر تحميل التقرير.', rpRetry:'إعادة المحاولة',
+        rpSince:'تسجيل العناصر الجديدة والحذف بدأ في {date}. ما أُدخل قبل ذلك لا يظهر ضمن المدخل.',
+        rpMovesNote:'نقل المخزون بين الأماكن أو تسليمه كعهدة لا يُحسب استهلاكًا.',
+        rpCustodyNote:'الصفوف المعلّمة بـ«سجل عهدة» لم تغيّر المخزون، ولا تدخل في المجاميع.',
+        rpTruncated:'في هذه الفترة أكثر من 10,000 حركة، ويشمل التقرير أحدث 10,000 منها فقط. اختر فترة أقصر للحصول على مجاميع كاملة.',
+        delTitle:'حذف', delReason:'سبب الحذف', delReasonPh:'لماذا سيُحذف؟', delPerson:'الشخص', delPersonPh:'من استخدمه أو طلب حذفه؟',
+        delNeedReason:'اكتب سبب الحذف', delNeedPerson:'اكتب اسم الشخص',
+        delQtyNote:'ستُحذف الكمية كاملة: {n}', delContentsNote:'ستُحذف معه العناصر الموجودة بداخله، وعددها {n}.',
+        qtyFirst:'عنصر جديد',
     }
 };
 
@@ -575,6 +607,7 @@ function toggleLanguage() {
     else if (currentPage === 'dept-detail') renderDeptDetail();
     else if (currentPage === 'emp-detail') renderEmpDetail();
     else if (currentPage === 'users') renderUsers();
+    else if (currentPage === 'consumption') renderReport();
 }
 
 // ============ Sidebar ============
@@ -691,6 +724,7 @@ function currentViewUrls() {
     if (currentPage === 'warehouse') return ['/warehouse' + (currentZoneId ? '/' + currentZoneId : '')];
     if (currentPage === 'dept-detail') return ['/departments/' + currentDeptId];
     if (currentPage === 'emp-detail') return ['/employees/' + currentEmpId];
+    if (currentPage === 'consumption') return [];
     return ['/' + currentPage];
 }
 document.addEventListener('visibilitychange', function() {
@@ -756,6 +790,8 @@ function navigateTo(page) {
         renderEmpDetail();
     } else if (page === 'users') {
         renderUsers();
+    } else if (page === 'consumption') {
+        renderReport();
     }
 
     updatePageTitle();
@@ -1274,14 +1310,11 @@ async function addItem() {
 }
 
 async function removeItem(id) {
-    // Optimistic delete
-    var prev = currentLockerData && currentLockerData.items ? currentLockerData.items.slice() : null;
-    if (currentLockerData && currentLockerData.items) {
-        currentLockerData.items = currentLockerData.items.filter(function(x){ return x.id !== id; });
-        renderItems();
-    }
-    try { await API.deleteItem(id); showToast(t('itemRemoved')); }
-    catch (e) { showToast(e.message, 'error'); if (prev) { currentLockerData.items = prev; renderItems(); } }
+    var rec = ((currentLockerData && currentLockerData.items) || []).find(function(x) { return x.id === id; });
+    if (!rec || !await askDelete({ name: rec.name, qty: rec.qty, submit: function(why) { return API.deleteItem(id, why); } })) return;
+    currentLockerData.items = currentLockerData.items.filter(function(x) { return x.id !== id; });
+    renderItems();
+    showToast(t('itemRemoved'));
 }
 
 async function changeQty(id, delta) {
@@ -1507,9 +1540,9 @@ async function showAllCabinetItems() {
 function addLocker() { saveNewLocker(); }
 
 async function deleteLocker(id) {
-    if (!confirm(t('deleteConfirm'))) return;
     try {
-        await API.deleteLocker(id);
+        var locker = await API.getLocker(id);
+        if (!await _confirmDeleteWithContents(t('locker') + ' ' + id, locker.items.length, t('deleteConfirm'), function(why) { return API.deleteLocker(id, why); })) return;
         showToast(t('lockerDeleted') + ' ' + id);
         renderGrid();
     } catch (e) { showToast(e.message, 'error'); }
@@ -2002,9 +2035,9 @@ async function saveEditZone() {
 }
 
 async function deleteZone(id) {
-    if (!confirm(t('deleteConfirm'))) return;
     try {
-        await API.deleteZone(id);
+        var zone = await API.getZone(id);
+        if (!await _confirmDeleteWithContents(zone.name, zone.items.length, t('deleteConfirm'), function(why) { return API.deleteZone(id, why); })) return;
         if (currentZoneId === id) currentZoneId = null;
         renderWarehouse();
     } catch (e) { showToast(e.message, 'error'); }
@@ -2182,8 +2215,9 @@ async function updateZoneItem(id, data) {
 }
 
 async function deleteZoneItem(id) {
+    var rec = ((currentZoneData && currentZoneData.items) || []).find(function(x) { return x.id === id; });
+    if (!rec || !await askDelete({ name: rec.name, qty: rec.qty, submit: function(why) { return API.deleteZoneItem(id, why); } })) return;
     try {
-        await API.deleteZoneItem(id);
         currentZoneData = await API.getZone(currentZoneId);
         if (currentAreaId) {
             var area = currentZoneData.areas.find(function(a) { return a.id === currentAreaId; });
@@ -2669,28 +2703,15 @@ async function addDepartment() {
 }
 function saveNewDept() { addDepartment(); }
 
-async function deleteDept(id) {
-    if (!confirm(t('deleteConfirm'))) return;
-    try {
-        await API.deleteDepartment(id);
-        renderDepartments();
-    } catch (e) { showToast(e.message, 'error'); }
-}
-
 // Cascade-delete a department after a stronger confirmation that warns the user
 // when the department isn't empty. Called by both the dept-card kebab and the
 // dept-detail header trash action.
 async function confirmDeleteDept(id) {
     if (!id) return;
-    var msg = t('deleteDepartmentConfirm');
     try {
         var detail = await API.getDepartment(id);
-        var nonEmpty = (detail.items && detail.items.length) || (detail.equipment && detail.equipment.length) || (detail.employees && detail.employees.length);
-        if (nonEmpty) msg = t('deleteNonEmptyWarning') + '\n\n' + msg;
-    } catch (e) { /* if fetch fails, still ask the basic question */ }
-    if (!confirm(msg)) return;
-    try {
-        await API.deleteDepartment(id);
+        var msg = (detail.employees && detail.employees.length ? t('deleteNonEmptyWarning') + '\n\n' : '') + t('deleteDepartmentConfirm');
+        if (!await _confirmDeleteWithContents(detail.name, (detail.items || []).length + (detail.equipment || []).length, msg, function(why) { return API.deleteDepartment(id, why); })) return;
         showToast(t('itemRemoved'));
         if (currentPage === 'dept-detail') {
             currentDeptId = null;
@@ -3502,25 +3523,6 @@ async function updateEquipmentInline(id, data) {
     catch (e) { showToast(e.message, 'error'); currentDeptData = await API.getDepartment(currentDeptId); await renderEquipmentTab(); }
 }
 
-async function deleteEquipment(id) {
-    var prev = currentDeptData && currentDeptData.equipment ? currentDeptData.equipment.slice() : null;
-    if (currentDeptData && Array.isArray(currentDeptData.equipment)) {
-        currentDeptData.equipment = currentDeptData.equipment.filter(function(x){ return x.id !== id; });
-        if (currentPage === 'dept-detail') await renderEquipmentTab();
-    }
-    try {
-        await API.deleteDeptEquipment(id);
-        if (currentEmpId && currentPage === 'emp-detail') {
-            currentEmpData = await API.getEmployee(currentEmpId);
-            await renderEmpItems();
-        }
-        showToast(t('itemRemoved'));
-    } catch (e) {
-        showToast(e.message, 'error');
-        if (prev && currentDeptData) { currentDeptData.equipment = prev; await renderEquipmentTab(); }
-    }
-}
-
 async function uploadEquipmentImg(id, file) {
     if (!file) return;
     try {
@@ -3635,10 +3637,18 @@ async function saveEditDeptItem() {
 }
 
 async function confirmDeleteDeptItem(kind, id) {
-    var msg = kind === 'equipment' ? t('deleteEquipmentConfirm') : t('deleteItemConfirm');
-    if (!confirm(msg)) return;
-    if (kind === 'equipment') return deleteEquipment(id);
-    return deleteDeptItem(id);
+    var key = kind === 'equipment' ? 'equipment' : 'items';
+    var rec = ((currentDeptData && currentDeptData[key]) || []).find(function(x) { return x.id === id; });
+    if (!rec || !await _askDeleteDeptStock(kind, rec)) return;
+    currentDeptData[key] = currentDeptData[key].filter(function(x) { return x.id !== id; });
+    if (kind === 'equipment') await renderEquipmentTab(); else await renderItemsTab();
+    showToast(t('itemRemoved'));
+}
+
+function _askDeleteDeptStock(kind, rec) {
+    return askDelete({ name: rec.name, qty: rec.qty, submit: function(why) {
+        return kind === 'equipment' ? API.deleteDeptEquipment(rec.id, why) : API.deleteDeptItem(rec.id, why);
+    } });
 }
 
 async function addDeptItem() {
@@ -3666,25 +3676,6 @@ async function addDeptItem() {
         document.getElementById('newDeptItemQty').value = '1';
         fileInput.value = '';
     } catch (e) { showToast(e.message, 'error'); }
-}
-
-async function deleteDeptItem(id) {
-    var prev = currentDeptData && currentDeptData.items ? currentDeptData.items.slice() : null;
-    if (currentDeptData && Array.isArray(currentDeptData.items)) {
-        currentDeptData.items = currentDeptData.items.filter(function(x){ return x.id !== id; });
-        if (currentPage === 'dept-detail') await renderItemsTab();
-    }
-    try {
-        await API.deleteDeptItem(id);
-        if (currentEmpId && currentPage === 'emp-detail') {
-            currentEmpData = await API.getEmployee(currentEmpId);
-            await renderEmpItems();
-        }
-        showToast(t('itemRemoved'));
-    } catch (e) {
-        showToast(e.message, 'error');
-        if (prev && currentDeptData) { currentDeptData.items = prev; await renderItemsTab(); }
-    }
 }
 
 async function uploadDeptItemImg(id, file) {
@@ -4581,9 +4572,9 @@ async function addEmpItem() {
 }
 
 async function deleteEmpItem(id, entityType) {
+    var rec = ((currentEmpData && currentEmpData.items) || []).find(function(x) { return x.id === id && (x.entity_type || 'item') === entityType; });
+    if (!rec || !await _askDeleteDeptStock(entityType, rec)) return;
     try {
-        if (entityType === 'equipment') await API.deleteDeptEquipment(id);
-        else await API.deleteDeptItem(id);
         currentEmpData = await API.getEmployee(currentEmpId);
         await renderEmpItems();
         showToast(t('itemRemoved'));
@@ -4620,7 +4611,8 @@ async function renderEmpHistory() {
 // Every decrease in the system goes through here so it always carries a reason
 // and the person using it; departments and employees also add through it.
 // Resolves with { qty } once saved, or null when the user backs out.
-var _qtyDlg = { resolve: null, entity: null, id: null, mode: 'remove', current: 0, min: 0, saving: false };
+// Deleting an item asks for the same two things (askDelete, mode 'delete').
+var _qtyDlg = { resolve: null, entity: null, id: null, mode: 'remove', current: 0, min: 0, saving: false, submit: null };
 
 function askQtyChange(opts) {
     if (_qtyDlg.resolve) closeQtyModal(null);
@@ -4629,27 +4621,53 @@ function askQtyChange(opts) {
     _qtyDlg.current = Number(opts.current) || 0;
     _qtyDlg.min = opts.entity === 'custody' ? 1 : 0;
     _qtyDlg.saving = false;
-    document.getElementById('qtyModalItem').textContent = opts.name || '';
     document.getElementById('qtyAmount').value = Math.max(1, Number(opts.amount) || 1);
+    document.getElementById('qtyLogList').innerHTML = '<div class="qty-log-empty">' + t('loading') + '</div>';
+    _loadQtyDialogData(opts.entity, opts.id);
+    return _openQtyDialog(opts.name, opts.mode === 'add' ? 'add' : 'remove');
+}
+
+// opts: { name, qty } for one item or { name, note } for something holding items,
+// and submit({ reason, used_by }), which performs the deletion.
+function askDelete(opts) {
+    if (_qtyDlg.resolve) closeQtyModal(null);
+    _qtyDlg.entity = _qtyDlg.id = null;
+    _qtyDlg.saving = false;
+    _qtyDlg.submit = opts.submit;
+    document.getElementById('qtyDeleteNote').textContent = opts.note || t('delQtyNote').replace('{n}', Number(opts.qty) || 0);
+    _loadQtyPeople();
+    return _openQtyDialog(opts.name, 'delete');
+}
+
+function _openQtyDialog(name, mode) {
+    document.getElementById('qtyModalItem').textContent = name || '';
     document.getElementById('qtyReason').value = '';
     document.getElementById('qtyUsedBy').value = '';
-    document.getElementById('qtyModalError').textContent = '';
     document.getElementById('qtySaveBtn').disabled = false;
-    document.getElementById('qtyLogList').innerHTML = '<div class="qty-log-empty">' + t('loading') + '</div>';
-    setQtyMode(opts.mode === 'add' ? 'add' : 'remove');
+    setQtyMode(mode);
     document.getElementById('qtyModal').classList.add('active');
-    _loadQtyDialogData(opts.entity, opts.id);
-    setTimeout(function() { document.getElementById(_qtyDlg.mode === 'add' ? 'qtyAmount' : 'qtyReason').focus(); }, 60);
+    setTimeout(function() { document.getElementById(mode === 'add' ? 'qtyAmount' : 'qtyReason').focus(); }, 60);
     return new Promise(function(resolve) { _qtyDlg.resolve = resolve; });
 }
 
-async function _loadQtyDialogData(entity, id) {
-    var same = function() { return _qtyDlg.resolve && _qtyDlg.entity === entity && _qtyDlg.id === id; };
+// Deleting a locker, zone or department: with stock inside it needs a reason,
+// empty it only needs a yes.
+async function _confirmDeleteWithContents(name, count, question, submit) {
+    if (count) return askDelete({ name: name, note: t('delContentsNote').replace('{n}', count), submit: submit });
+    return confirm(question) && submit();
+}
+
+function _loadQtyPeople() {
     API.getEmployees().then(function(emps) {
         var list = document.getElementById('qtyPeople');
         list.innerHTML = '';
         emps.forEach(function(e) { var o = document.createElement('option'); o.value = e.name; list.appendChild(o); });
     }).catch(function() { /* suggestions only */ });
+}
+
+async function _loadQtyDialogData(entity, id) {
+    var same = function() { return _qtyDlg.resolve && _qtyDlg.entity === entity && _qtyDlg.id === id; };
+    _loadQtyPeople();
     var box = document.getElementById('qtyLogList');
     try {
         var data = await API.getQtyLog(entity, id);
@@ -4666,6 +4684,7 @@ function _qtyLogRowHtml(r) {
     return '<div class="qty-log-row">' +
         '<span class="qty-log-delta ' + (delta < 0 ? 'is-down' : 'is-up') + '" dir="ltr">' + (delta > 0 ? '+' : '') + delta + '</span>' +
         '<div class="qty-log-text">' +
+            (r.action === 'create' ? '<div>' + t('qtyFirst') + '</div>' : '') +
             (r.reason ? '<div>' + escapeHtml(r.reason) + '</div>' : '') +
             (r.used_by ? '<div><i class="fas fa-user"></i> ' + escapeHtml(r.used_by) + '</div>' : '') +
             '<div class="qty-log-meta">' + escapeHtml(when) + ' · ' + t('qty') + ': ' + Number(r.qty_after) + (r.username ? ' · ' + t('qtyRecordedBy') + ' ' + escapeHtml(r.username) : '') + '</div>' +
@@ -4674,12 +4693,17 @@ function _qtyLogRowHtml(r) {
 
 function setQtyMode(mode) {
     _qtyDlg.mode = mode;
-    var removing = mode === 'remove';
+    var adding = mode === 'add', deleting = mode === 'delete';
+    document.getElementById('qtyModal').dataset.mode = mode;
     document.querySelectorAll('#qtyModal .transfer-mode-btn').forEach(function(b) { b.classList.toggle('active', b.dataset.mode === mode); });
-    document.getElementById('qtyAmountLabel').textContent = t(removing ? 'qtyAmountRemove' : 'qtyAmountAdd');
-    document.getElementById('qtyReasonLabel').textContent = t(removing ? 'qtyReason' : 'qtyNote');
-    document.getElementById('qtyReason').placeholder = removing ? t('qtyReasonPh') : '';
-    document.getElementById('qtyUsedByField').style.display = removing ? '' : 'none';
+    document.querySelector('#qtyModalTitle span').textContent = t(deleting ? 'delTitle' : 'qtyAdjustTitle');
+    document.getElementById('qtyAmountLabel').textContent = t(adding ? 'qtyAmountAdd' : 'qtyAmountRemove');
+    document.getElementById('qtyReasonLabel').textContent = t(deleting ? 'delReason' : adding ? 'qtyNote' : 'qtyReason');
+    document.getElementById('qtyReason').placeholder = deleting ? t('delReasonPh') : adding ? '' : t('qtyReasonPh');
+    document.getElementById('qtyUsedByField').style.display = adding ? 'none' : '';
+    document.getElementById('qtyUsedByLabel').textContent = t(deleting ? 'delPerson' : 'qtyUsedBy');
+    document.getElementById('qtyUsedBy').placeholder = t(deleting ? 'delPersonPh' : 'qtyUsedByPh');
+    document.getElementById('qtySaveBtn').innerHTML = deleting ? '<i class="fas fa-trash-alt"></i> <span>' + t('delete') + '</span>' : '<i class="fas fa-check"></i> <span>' + t('save') + '</span>';
     document.getElementById('qtyModalError').textContent = '';
     updateQtyPreview();
 }
@@ -4701,7 +4725,7 @@ function updateQtyPreview() {
 
 async function confirmQtyChange() {
     if (_qtyDlg.saving || !_qtyDlg.resolve) return;
-    var removing = _qtyDlg.mode === 'remove';
+    var removing = _qtyDlg.mode === 'remove', deleting = _qtyDlg.mode === 'delete';
     var amount = Number(document.getElementById('qtyAmount').value);
     var reason = document.getElementById('qtyReason').value.trim();
     var usedBy = document.getElementById('qtyUsedBy').value.trim();
@@ -4709,7 +4733,9 @@ async function confirmQtyChange() {
         document.getElementById('qtyModalError').textContent = msg;
         if (focusId) document.getElementById(focusId).focus();
     };
-    if (!Number.isInteger(amount) || amount < 1) return fail(t('qtyNeedAmount'), 'qtyAmount');
+    if (deleting && !reason) return fail(t('delNeedReason'), 'qtyReason');
+    if (deleting && !usedBy) return fail(t('delNeedPerson'), 'qtyUsedBy');
+    if (!deleting && (!Number.isInteger(amount) || amount < 1)) return fail(t('qtyNeedAmount'), 'qtyAmount');
     if (removing && _qtyDlg.current - amount < _qtyDlg.min) return fail(t('qtyTooMany'), 'qtyAmount');
     if (removing && !reason) return fail(t('qtyNeedReason'), 'qtyReason');
     if (removing && !usedBy) return fail(t('qtyNeedUser'), 'qtyUsedBy');
@@ -4718,6 +4744,7 @@ async function confirmQtyChange() {
     document.getElementById('qtySaveBtn').disabled = true;
     var done = _qtyDlg.resolve;
     try {
+        if (deleting) return closeQtyModal(await _qtyDlg.submit({ reason: reason, used_by: usedBy }));
         var res = await API.adjustQty(_qtyDlg.entity, _qtyDlg.id, { delta: removing ? -amount : amount, reason: reason, used_by: removing ? usedBy : '' });
         showToast(t('qtySaved'));
         closeQtyModal(res);
@@ -4726,7 +4753,7 @@ async function confirmQtyChange() {
         _qtyDlg.saving = false;
         document.getElementById('qtySaveBtn').disabled = false;
         fail(e.message);
-        _loadQtyDialogData(_qtyDlg.entity, _qtyDlg.id);
+        if (!deleting) _loadQtyDialogData(_qtyDlg.entity, _qtyDlg.id);
     }
 }
 
@@ -4854,7 +4881,7 @@ function updateAddBtnVisibility() {
     var addBtn = document.getElementById('addBtn');
     if (!addBtn) return;
     var page = currentPage;
-    var hiddenOnThisPage = (page === 'home' || page === 'dept-detail' || page === 'emp-detail' || page === 'users');
+    var hiddenOnThisPage = (page === 'home' || page === 'dept-detail' || page === 'emp-detail' || page === 'users' || page === 'consumption');
     var role = (window.CURRENT_USER && window.CURRENT_USER.role) || null;
     var roleAllowed = {
         manager:  ['lockers', 'warehouse', 'departments', 'employees'],
@@ -5411,7 +5438,7 @@ applyLanguage();
     try { state = JSON.parse(raw); } catch (e) { loadHomeCounts(); return; }
     if (!state || !state.page || state.page === 'home') { loadHomeCounts(); return; }
 
-    var validPages = ['home','lockers','warehouse','departments','employees','dept-detail','emp-detail','users'];
+    var validPages = ['home','lockers','warehouse','departments','employees','dept-detail','emp-detail','users','consumption'];
     if (validPages.indexOf(state.page) === -1) { loadHomeCounts(); return; }
 
     if (state.page === 'dept-detail') {
@@ -5435,8 +5462,10 @@ function printTable(opts) {
     var subtitle = opts.subtitle || '';
     var columns = opts.columns || [];
     var rows = opts.rows || [];
+    // sections: several titled tables on one print; summary: figures above them.
+    var sections = opts.sections || [{ columns: columns, rows: rows }];
     var orientation = opts.orientation || 'portrait';
-    if (!rows.length) { showToast(t('noData'), 'warning'); return; }
+    if (!sections.some(function(s) { return s.rows.length; })) { showToast(t('noData'), 'warning'); return; }
 
     var now = new Date();
     var stamp = now.toLocaleString();
@@ -5446,13 +5475,17 @@ function printTable(opts) {
         var d = document.createElement('div'); d.textContent = String(s); return d.innerHTML;
     };
 
-    var thead = '<tr>' + columns.map(function(c){ return '<th>' + esc(c.label) + '</th>'; }).join('') + '</tr>';
-    var tbody = rows.map(function(r){
-        return '<tr>' + columns.map(function(c){
-            var v = typeof c.value === 'function' ? c.value(r) : r[c.key];
-            return '<td>' + esc(v == null ? '' : v) + '</td>';
-        }).join('') + '</tr>';
+    var tables = sections.filter(function(s) { return s.rows.length; }).map(function(s) {
+        return (s.title ? '<h2>' + esc(s.title) + '</h2>' : '') +
+            '<table><thead><tr>' + s.columns.map(function(c){ return '<th>' + esc(c.label) + '</th>'; }).join('') + '</tr></thead><tbody>' +
+            s.rows.map(function(r){
+                return '<tr>' + s.columns.map(function(c){
+                    var v = typeof c.value === 'function' ? c.value(r) : r[c.key];
+                    return '<td>' + esc(v == null ? '' : v) + '</td>';
+                }).join('') + '</tr>';
+            }).join('') + '</tbody></table>';
     }).join('');
+    var summary = opts.summary ? '<div class="print-summary">' + opts.summary.map(function(k) { return '<div>' + esc(k.label) + '<b>' + esc(k.value) + '</b><small>' + esc(k.sub) + '</small></div>'; }).join('') + '</div>' : '';
 
     var html =
 '<!DOCTYPE html><html lang="' + (currentLang || 'en') + '" dir="' + (currentLang === 'ar' ? 'rtl' : 'ltr') + '">' +
@@ -5475,6 +5508,11 @@ function printTable(opts) {
 '  tbody tr:nth-child(even) td { background: #f6f6f6; }' +
 '  .print-footer { position: fixed; bottom: 6mm; left: 12mm; right: 12mm; font-size: 9pt; color: #555; display: flex; justify-content: space-between; border-top: 1px solid #888; padding-top: 4px; }' +
 '  .print-count { margin-top: 10px; font-size: 9pt; color: #333; }' +
+'  h2 { font-size: 12pt; margin: 16px 0 6px; page-break-after: avoid; }' +
+'  .print-summary { display: flex; gap: 10px; margin-bottom: 12px; }' +
+'  .print-summary div { flex: 1; border: 1px solid #444; padding: 7px 10px; font-size: 9pt; }' +
+'  .print-summary b { display: block; font-size: 16pt; }' +
+'  .print-summary small { color: #444; }' +
 '  @media print { .no-print { display: none !important; } }' +
 '  .no-print { position: fixed; top: 10px; right: 10px; display: flex; gap: 8px; z-index: 100; }' +
 '  [dir="rtl"] .no-print { right: auto; left: 10px; }' +
@@ -5495,8 +5533,8 @@ function printTable(opts) {
 '  </div>' +
 '  <div class="meta">' + esc(t('generatedOn')) + ': ' + esc(stamp) + '</div>' +
 '</div>' +
-'<table><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table>' +
-'<div class="print-count">' + rows.length + ' ' + esc(t('items')) + '</div>' +
+summary + tables +
+'<div class="print-count">' + (opts.sections ? esc(opts.note || '') : rows.length + ' ' + esc(t('items'))) + '</div>' +
 '<div class="print-footer">' +
 '  <span>' + esc(title) + '</span>' +
 '  <span>' + esc(stamp) + '</span>' +

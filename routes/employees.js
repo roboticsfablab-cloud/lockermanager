@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const { uploadToCloudinary } = require('../lib/upload');
 const { insertRow, patchRow, trimmed } = require('../lib/rows');
+const { createItem } = require('../lib/qty');
 const { outsideOwnDepartment } = require('../middleware/permissions');
 const router = express.Router();
 
@@ -195,7 +196,7 @@ module.exports = function (db) {
         if (department_id && await outsideOwnDepartment(db, req, res, { department_id })) return;
         const emp = await db.execute({ sql: 'SELECT department_id FROM employees WHERE id = ?', args: [req.params.id] });
         const deptId = department_id || (emp.rows[0] ? emp.rows[0].department_id : null) || null;
-        res.status(201).json(await insertRow(db, 'department_items', {
+        res.status(201).json(await createItem(db, req.user, 'item', {
             department_id: deptId, employee_id: req.params.id, name: name.trim(), description: description || '',
             qty: Math.max(1, parseInt(qty) || 1), receipt_date: receipt_date || '', purpose: purpose || ''
         }));

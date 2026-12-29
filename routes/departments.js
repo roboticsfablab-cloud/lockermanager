@@ -5,7 +5,7 @@ const { uploadToCloudinary } = require('../lib/upload');
 const { insertRow, patchRow, trimmed } = require('../lib/rows');
 const { moveCustody, transferRecord, refused, today } = require('../lib/moves');
 const { outsideOwnDepartment } = require('../middleware/permissions');
-const { rejectQtyChange } = require('../lib/qty');
+const { rejectQtyChange, createItem, deleteItem, deleteWithContents } = require('../lib/qty');
 const router = express.Router();
 
 const upload = multer({
@@ -163,19 +163,12 @@ module.exports = function (db) {
     });
 
     // Delete department
-    router.delete('/:id', async (req, res) => {
-        await db.batch([
-            'DELETE FROM department_lockers WHERE department_id = ?',
-            "DELETE FROM covenant_history WHERE entity_type = 'item' AND item_id IN (SELECT id FROM department_items WHERE department_id = ?)",
-            "DELETE FROM covenant_history WHERE entity_type = 'equipment' AND item_id IN (SELECT id FROM department_equipment WHERE department_id = ?)",
-            'DELETE FROM department_items WHERE department_id = ?',
-            'DELETE FROM department_equipment WHERE department_id = ?',
-            'DELETE FROM responsibility_history WHERE department_id = ?',
-            'UPDATE employees SET department_id = NULL WHERE department_id = ?',
-            'DELETE FROM departments WHERE id = ?',
-        ].map(sql => ({ sql, args: [req.params.id] })), 'write');
-        res.json({ success: true });
-    });
+    router.delete('/:id', (req, res) => deleteWithContents(db, req, res, { item: 'department_id', equipment: 'department_id' }, [
+        'DELETE FROM department_lockers WHERE department_id = ?',
+        'DELETE FROM responsibility_history WHERE department_id = ?',
+        'UPDATE employees SET department_id = NULL WHERE department_id = ?',
+        'DELETE FROM departments WHERE id = ?',
+    ]));
 
     // Department image
     router.post('/:id/image', upload.single('image'), async (req, res) => {
@@ -201,7 +194,7 @@ module.exports = function (db) {
         const { name, description, qty, employee_id, receipt_date, end_date, purpose, condition } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Item name required' });
         if (employee_id && await outsideOwnDepartment(db, req, res, { employee_id })) return;
-        res.status(201).json(await insertRow(db, 'department_items', {
+        res.status(201).json(await createItem(db, req.user, 'item', {
             department_id: req.params.id, employee_id: employee_id || null, name: name.trim(), description: description || '', qty: Math.max(1, parseInt(qty) || 1),
             receipt_date: receipt_date || '', end_date: end_date || '', purpose: purpose || '', condition: normalizeCondition(condition)
         }));
@@ -217,14 +210,8 @@ module.exports = function (db) {
         }));
     });
 
-    router.delete('/items/:id', async (req, res) => {
-        // Ids repeat across lists, so history must be matched by type as well.
-        await db.batch([
-            { sql: "DELETE FROM covenant_history WHERE entity_type = 'item' AND item_id = ?", args: [req.params.id] },
-            { sql: 'DELETE FROM department_items WHERE id = ?', args: [req.params.id] },
-        ], 'write');
-        res.json({ success: true });
-    });
+    // { reason, used_by }
+    router.delete('/items/:id', (req, res) => deleteItem(db, req, res, 'item'));
 
     router.post('/items/:id/image', upload.single('image'), async (req, res) => {
         if (!req.file) return res.status(400).json({ error: 'No image uploaded' });
@@ -337,7 +324,7 @@ module.exports = function (db) {
         const { name, description, qty, employee_id, receipt_date, end_date, purpose, condition } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Equipment name required' });
         if (employee_id && await outsideOwnDepartment(db, req, res, { employee_id })) return;
-        res.status(201).json(await insertRow(db, 'department_equipment', {
+        res.status(201).json(await createItem(db, req.user, 'equipment', {
             department_id: req.params.id, employee_id: employee_id || null, name: name.trim(), description: description || '', qty: Math.max(1, parseInt(qty) || 1),
             receipt_date: receipt_date || '', end_date: end_date || '', purpose: purpose || '', condition: normalizeCondition(condition)
         }));
@@ -353,14 +340,7 @@ module.exports = function (db) {
         }));
     });
 
-    router.delete('/equipment/:id', async (req, res) => {
-        // Ids repeat across lists, so history must be matched by type as well.
-        await db.batch([
-            { sql: "DELETE FROM covenant_history WHERE entity_type = 'equipment' AND item_id = ?", args: [req.params.id] },
-            { sql: 'DELETE FROM department_equipment WHERE id = ?', args: [req.params.id] },
-        ], 'write');
-        res.json({ success: true });
-    });
+    router.delete('/equipment/:id', (req, res) => deleteItem(db, req, res, 'equipment'));
 
     router.post('/equipment/:id/image', upload.single('image'), async (req, res) => {
         if (!req.file) return res.status(400).json({ error: 'No image uploaded' });

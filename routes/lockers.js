@@ -3,6 +3,7 @@ const multer = require('multer');
 const path = require('path');
 const { uploadToCloudinary } = require('../lib/upload');
 const { patchRow } = require('../lib/rows');
+const { deleteWithContents } = require('../lib/qty');
 const router = express.Router();
 
 const upload = multer({
@@ -88,11 +89,7 @@ module.exports = function (db) {
         const locker = await db.execute({ sql: 'SELECT id FROM lockers WHERE id = ?', args: [req.params.id] });
         if (locker.rows.length === 0) return res.status(404).json({ error: 'Locker not found' });
 
-        await db.batch([
-            { sql: 'DELETE FROM items WHERE locker_id = ?', args: [req.params.id] },
-            { sql: 'DELETE FROM lockers WHERE id = ?', args: [req.params.id] },
-        ], 'write');
-        res.json({ success: true });
+        await deleteWithContents(db, req, res, { locker_item: 'locker_id' }, ['DELETE FROM lockers WHERE id = ?']);
     });
 
     router.post('/:id/image', upload.single('image'), async (req, res) => {

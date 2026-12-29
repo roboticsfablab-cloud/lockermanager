@@ -34,7 +34,7 @@ module.exports = function (db) {
             const target = await resolve(req, res, false);
             if (!target) return;
             const log = await db.execute({
-                sql: `SELECT id, delta, qty_before, qty_after, reason, used_by, username, created_at
+                sql: `SELECT id, action, delta, qty_before, qty_after, reason, used_by, username, created_at
                       FROM qty_log WHERE entity_type = ? AND item_id = ? ORDER BY id DESC LIMIT 50`,
                 args: [req.params.entity, req.params.id]
             });

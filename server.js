@@ -47,6 +47,7 @@ app.use('/api', async (req, res, next) => {
 app.use('/api/auth', require('./routes/auth')(client));
 
 app.use('/api/users', requireAuth, managerOnly, require('./routes/users')(client));
+app.use('/api/reports', requireAuth, managerOnly, require('./routes/reports')(client));
 
 app.use('/api/lockers',    requireAuth, readOnlyForNonManager, require('./routes/lockers')(client));
 app.use('/api/items',      requireAuth, readOnlyForNonManager, require('./routes/items')(client));

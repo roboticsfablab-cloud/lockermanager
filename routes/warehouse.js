@@ -4,7 +4,7 @@ const path = require('path');
 const { uploadToCloudinary } = require('../lib/upload');
 const { insertRow, patchRow, trimmed } = require('../lib/rows');
 const { storageToDepartment, returnStorageCustody, refused } = require('../lib/moves');
-const { rejectQtyChange } = require('../lib/qty');
+const { rejectQtyChange, createItem, deleteItem, deleteWithContents } = require('../lib/qty');
 const router = express.Router();
 
 const ALLOWED_EXT = /\.(jpg|jpeg|png|webp)$/i;
@@ -93,14 +93,10 @@ module.exports = function (db) {
         res.json(await patchRow(db, 'warehouse_zones', req.params.id, { name: trimmed(name), location, description, color, image }));
     });
 
-    router.delete('/:id', async (req, res) => {
-        await db.batch([
-            { sql: 'DELETE FROM warehouse_items WHERE zone_id = ?', args: [req.params.id] },
-            { sql: 'DELETE FROM warehouse_areas WHERE zone_id = ?', args: [req.params.id] },
-            { sql: 'DELETE FROM warehouse_zones WHERE id = ?', args: [req.params.id] },
-        ], 'write');
-        res.json({ success: true });
-    });
+    router.delete('/:id', (req, res) => deleteWithContents(db, req, res, { warehouse_item: 'zone_id' }, [
+        'DELETE FROM warehouse_areas WHERE zone_id = ?',
+        'DELETE FROM warehouse_zones WHERE id = ?',
+    ]));
 
     // Zone image
     router.post('/:id/image', uploadImage, async (req, res) => {
@@ -157,7 +153,7 @@ module.exports = function (db) {
     router.post('/:id/items', async (req, res) => {
         const { name, qty, description, min_stock, image, area_id, condition } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Item name required' });
-        res.status(201).json(await insertRow(db, 'warehouse_items', {
+        res.status(201).json(await createItem(db, req.user, 'warehouse_item', {
             zone_id: req.params.id, area_id: area_id || null, name: name.trim(), qty: Math.max(0, parseInt(qty) || 0), min_stock: parseInt(min_stock) || 5,
             image: image || '', description: description || '', condition: normalizeCondition(condition)
         }));
@@ -182,10 +178,8 @@ module.exports = function (db) {
         }));
     });
 
-    router.delete('/items/:id', async (req, res) => {
-        await db.execute({ sql: 'DELETE FROM warehouse_items WHERE id = ?', args: [req.params.id] });
-        res.json({ success: true });
-    });
+    // { reason, used_by }
+    router.delete('/items/:id', (req, res) => deleteItem(db, req, res, 'warehouse_item'));
 
     // Transfer an item to another zone / area. Validates the zone exists, and
     // — if an area is provided — that the area actually lives in that zone,

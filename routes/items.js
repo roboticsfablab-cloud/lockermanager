@@ -2,9 +2,9 @@ const express = require('express');
 const multer = require('multer');
 const path = require('path');
 const { uploadToCloudinary } = require('../lib/upload');
-const { insertRow, patchRow, trimmed } = require('../lib/rows');
+const { patchRow, trimmed } = require('../lib/rows');
 const { storageToDepartment, returnStorageCustody, refused } = require('../lib/moves');
-const { rejectQtyChange } = require('../lib/qty');
+const { rejectQtyChange, createItem, deleteItem } = require('../lib/qty');
 const router = express.Router();
 
 const upload = multer({
@@ -41,7 +41,7 @@ module.exports = function (db) {
         const { name, qty, image, description, min_stock } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Item name required' });
 
-        res.status(201).json(await insertRow(db, 'items', {
+        res.status(201).json(await createItem(db, req.user, 'locker_item', {
             locker_id: req.params.lockerId, name: name.trim(), qty: Math.max(0, parseInt(qty) || 0), image: image || '',
             description: description || '', min_stock: parseInt(min_stock) || 5
         }));
@@ -90,13 +90,8 @@ module.exports = function (db) {
         res.json(updated.rows[0]);
     });
 
-    router.delete('/:id', async (req, res) => {
-        const itemResult = await db.execute({ sql: 'SELECT * FROM items WHERE id = ?', args: [req.params.id] });
-        if (itemResult.rows.length === 0) return res.status(404).json({ error: 'Item not found' });
-
-        await db.execute({ sql: 'DELETE FROM items WHERE id = ?', args: [req.params.id] });
-        res.json({ success: true });
-    });
+    // { reason, used_by }
+    router.delete('/:id', (req, res) => deleteItem(db, req, res, 'locker_item'));
 
     router.post('/:id/image', upload.single('image'), async (req, res) => {
         if (!req.file) return res.status(400).json({ error: 'No image uploaded' });

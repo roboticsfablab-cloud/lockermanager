@@ -1,4 +1,5 @@
 const { createClient } = require('@libsql/client');
+const { ENTITIES } = require('../lib/qty');
 
 const client = createClient({
     url: process.env.TURSO_DATABASE_URL || 'file:local.db',
@@ -7,7 +8,7 @@ const client = createClient({
 
 let ready = null;
 
-const SCHEMA_VERSION = 9;
+const SCHEMA_VERSION = 10;
 
 // Runs once per process; requests arriving meanwhile share the same check.
 function ensureTables() {
@@ -225,6 +226,12 @@ async function migrate() {
         // they can carry the same full field set as a real transfer — informational
         // only, doesn't move stock (unlike department_items.qty).
         `ALTER TABLE covenant_history ADD COLUMN qty INTEGER DEFAULT NULL`,
+        // Schema v10: qty_log also records new and deleted items, and where each one was.
+        `ALTER TABLE qty_log ADD COLUMN action TEXT NOT NULL DEFAULT 'adjust'`,
+        `ALTER TABLE qty_log ADD COLUMN place_type TEXT DEFAULT ''`,
+        `ALTER TABLE qty_log ADD COLUMN place_id INTEGER DEFAULT NULL`,
+        `ALTER TABLE qty_log ADD COLUMN place_name TEXT DEFAULT ''`,
+        `ALTER TABLE qty_log ADD COLUMN holder_name TEXT DEFAULT ''`,
     ];
     for (const sql of migrations) {
         try { await client.execute(sql); } catch (e) { /* column exists */ }
@@ -336,7 +343,16 @@ async function migrate() {
         `CREATE INDEX IF NOT EXISTS idx_users_username                ON users(username)`,
         `CREATE INDEX IF NOT EXISTS idx_users_employee_id             ON users(employee_id)`,
         `CREATE INDEX IF NOT EXISTS idx_qty_log_item                  ON qty_log(entity_type, item_id)`,
+        `CREATE INDEX IF NOT EXISTS idx_qty_log_created_at            ON qty_log(created_at)`,
     ], 'write');
+
+    // Changes logged before v10 get the place their item is in now, if it still exists.
+    await client.batch(['locker_item', 'warehouse_item', 'item', 'equipment', 'custody'].map(entity => {
+        const e = ENTITIES[entity];
+        return `UPDATE qty_log SET (place_type, place_id, place_name, holder_name) =
+                    (SELECT ${e.place.type}, ${e.place.id}, ${e.place.name}, ${e.place.holder} FROM ${e.from} WHERE t.id = qty_log.item_id)
+                WHERE entity_type = '${entity}' AND COALESCE(place_type, '') = '' AND item_id IN (SELECT id FROM ${e.table})`;
+    }), 'write');
 
     await client.execute({ sql: `INSERT OR IGNORE INTO schema_version (version) VALUES (?)`, args: [SCHEMA_VERSION] });
 }
