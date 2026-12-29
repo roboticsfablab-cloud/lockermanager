@@ -3200,54 +3200,60 @@ textarea.input {
 }
 
 /* ---------- Image Viewer ---------- */
-.image-viewer-overlay {
+/* A quarter of the screen at the side opposite the sidebar */
+.image-viewer {
   position: fixed;
-  inset: 0;
-  background: rgba(0, 0, 0, 0.88);
+  inset-block: 0;
+  inset-inline-end: 0;
+  width: max(25vw, 260px);
   z-index: 300;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  cursor: zoom-out;
+  padding: 68px 14px 14px;
+  background: var(--bg-card-opaque);
+  border-inline-start: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-lg);
+  visibility: hidden;
   opacity: 0;
-  pointer-events: none;
-  transition: opacity var(--transition-fast);
+  transform: translateX(40px);
+  transition: opacity 0.2s, transform 0.2s, visibility 0.2s;
 }
+[dir="rtl"] .image-viewer { transform: translateX(-40px); }
 
-.image-viewer-overlay.open {
+.image-viewer.active,
+[dir="rtl"] .image-viewer.active {
+  visibility: visible;
   opacity: 1;
-  pointer-events: auto;
+  transform: none;
 }
 
-.image-viewer-overlay img {
-  max-width: 90%;
-  max-height: 90vh;
-  border-radius: 14px;
-  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.6);
+.image-viewer img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
 .image-viewer-close {
   position: absolute;
-  top: 20px;
-  right: 20px;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.1);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #fff;
-  font-size: 20px;
-  cursor: var(--key);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all var(--transition-fast);
+  top: 18px;
+  inset-inline-end: 14px;
 }
 
-.image-viewer-close:hover {
-  background: rgba(255, 255, 255, 0.2);
-  transform: rotate(90deg) scale(1.1);
+/* An open dialog moves beside the picture instead of under it */
+.modal-overlay { transition: opacity var(--transition-fast), padding 0.2s; }
+@media (min-width: 701px) {
+  body:has(.image-viewer.active) .modal-overlay { padding-inline-end: calc(max(25vw, 260px) + 16px); }
+}
+@media (max-width: 700px) {
+  .image-viewer {
+    inset-block-start: auto;
+    width: 100%;
+    height: 33vh;
+    padding: 10px;
+    border-inline-start: 0;
+    border-top: 1px solid var(--glass-border);
+    border-radius: 18px 18px 0 0;
+  }
+  .image-viewer, [dir="rtl"] .image-viewer { transform: translateY(40px); }
+  .image-viewer-close { top: 10px; inset-inline-end: 10px; }
 }
 
 /* ---------- Toast Notifications ---------- */
@@ -4830,11 +4836,6 @@ textarea.input {
   left: -4px;
 }
 
-[dir="rtl"] .image-viewer-close {
-  right: auto;
-  left: 20px;
-}
-
 [dir="rtl"] .zone-detail-back:hover,
 [dir="rtl"] .dept-detail-back:hover,
 [dir="rtl"] .emp-detail-back:hover {
@@ -4859,7 +4860,7 @@ textarea.input {
   .topbar,
   .toast-container,
   .modal-overlay,
-  .image-viewer-overlay,
+  .image-viewer,
   .btn,
   .topbar-hamburger,
   .sidebar-toggle,

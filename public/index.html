@@ -10,7 +10,7 @@
     <link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
     <link rel="stylesheet" href="/css/icons.css?v=3">
-    <link rel="stylesheet" href="/css/style.css?v=22">
+    <link rel="stylesheet" href="/css/style.css?v=23">
     <script>/*ME*/</script>
     <script>
         // Before anything is drawn: theme and direction, so the page does not flash,
@@ -1534,13 +1534,11 @@
 </div>
 
 <!-- Image Viewer -->
-<div class="modal-overlay" id="imageViewer" onclick="closeModal('imageViewer')">
-    <div class="image-viewer-content">
-        <button class="modal-close image-viewer-close" onclick="closeModal('imageViewer')">
-            <i class="fas fa-times"></i>
-        </button>
-        <img id="imageViewerImg" src="" alt="Image Preview">
-    </div>
+<div class="image-viewer" id="imageViewer">
+    <button class="modal-close image-viewer-close" onclick="closeImageViewer()">
+        <i class="fas fa-times"></i>
+    </button>
+    <img id="imageViewerImg" alt="">
 </div>
 
 <!-- Area Items Modal -->
@@ -2216,7 +2214,7 @@
 <script src="/js/print.js?v=1"></script>
 <script src="/js/pieces.js?v=1"></script>
 <script src="/js/report.js?v=2"></script>
-<script src="/js/app.js?v=39"></script>
+<script src="/js/app.js?v=40"></script>
 
 </body>
 </html>

@@ -863,10 +863,11 @@ async function loadHomeCounts() {
     }));
 }
 
-// Smaller copies for cards; the viewer opens the original.
-function thumb(url, width) {
-    return escapeHtml(String(url).replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/, '$1f_auto,q_auto,c_limit,w_' + (width || 480) + '/'));
+// Smaller copies of uploaded pictures.
+function resized(url, width) {
+    return String(url).replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/, '$1f_auto,q_auto,c_limit,w_' + width + '/');
 }
+function thumb(url, width) { return escapeHtml(resized(url, width || 480)); }
 // If a resized copy cannot be made, fall back to the original picture.
 document.addEventListener('error', function(e) {
     var el = e.target;
@@ -876,11 +877,27 @@ document.addEventListener('error', function(e) {
 }, true);
 
 // ============ Image Viewer ============
+// A panel at the side of the screen; the page beside it stays usable.
 function openImageViewer(src) {
-    document.getElementById('imageViewerImg').src = src;
+    var img = document.getElementById('imageViewerImg');
+    img.removeAttribute('src'); // don't show the previous picture while this one loads
+    img.src = resized(src, 1200);
     document.getElementById('imageViewer').classList.add('active');
 }
 function closeImageViewer() { document.getElementById('imageViewer').classList.remove('active'); }
+function imageViewerOpen() { return document.getElementById('imageViewer').classList.contains('active'); }
+// A click elsewhere closes the picture and still does its own job (another
+// picture replaces this one), but never also closes the dialog behind it.
+document.addEventListener('click', function(e) {
+    if (!imageViewerOpen() || e.target.closest('#imageViewer')) return;
+    closeImageViewer();
+    if (e.target.classList.contains('modal-overlay')) e.stopPropagation();
+}, true);
+document.addEventListener('keydown', function(e) {
+    if (e.key !== 'Escape' || !imageViewerOpen()) return;
+    e.stopImmediatePropagation();
+    closeImageViewer();
+}, true);
 
 // ============ Deep Search (single endpoint, abort + debounce) ============
 // One in-flight request at a time per search box, cancelled on next keystroke.
@@ -4885,7 +4902,6 @@ document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         document.querySelectorAll('.modal-overlay.active').forEach(function(m) { m.classList.remove('active'); });
-        closeImageViewer();
         if (currentLockerId) { currentLockerId = null; currentLockerData = null; highlightItemId = null; renderGrid(); }
         currentAreaId = null;
         currentCovenantItemId = null;
