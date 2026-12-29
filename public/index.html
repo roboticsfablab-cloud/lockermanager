@@ -4,11 +4,32 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>FABY Keeper</title>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%237b2ff7'/%3E%3Cstop offset='100%25' stop-color='%2300d2ff'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Crect x='28' y='18' width='44' height='52' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='50' cy='42' r='8' fill='none' stroke='white' stroke-width='4'/%3E%3Crect x='47' y='48' width='6' height='12' rx='2' fill='white'/%3E%3Crect x='22' y='72' width='56' height='12' rx='4' fill='rgba(255,255,255,0.35)'/%3E%3C/svg%3E">
-    <link rel="stylesheet" href="/css/style.css?v=18">
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%238b6cf6'/%3E%3Cstop offset='100%25' stop-color='%2322b8e0'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='100' height='100' rx='22' fill='url(%23g)'/%3E%3Crect x='28' y='18' width='44' height='52' rx='6' fill='none' stroke='white' stroke-width='5'/%3E%3Ccircle cx='50' cy='42' r='8' fill='none' stroke='white' stroke-width='4'/%3E%3Crect x='47' y='48' width='6' height='12' rx='2' fill='white'/%3E%3Crect x='22' y='72' width='56' height='12' rx='4' fill='rgba(255,255,255,0.35)'/%3E%3C/svg%3E">
+    <link rel="preload" href="/fonts/tajawal-400-ar.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="preload" href="/fonts/tajawal-700-ar.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="/css/icons.css?v=1">
+    <link rel="stylesheet" href="/css/style.css?v=19">
+    <script>/*ME*/</script>
+    <script>
+        // Before anything is drawn: theme and direction, so the page does not flash,
+        // and the first page's data, so it loads while the scripts do.
+        (function() {
+            var root = document.documentElement, store = {}, nav = {};
+            try { store = localStorage; nav = JSON.parse(store.getItem('navState')) || {}; } catch (e) {}
+            root.dataset.theme = store.theme || 'dark';
+            if (store.lang === 'ar') { root.lang = 'ar'; root.dir = 'rtl'; }
+            if (!window.__ME__) return;
+            var urls = { lockers: ['/lockers'], warehouse: ['/warehouse'].concat(nav.zoneId ? '/warehouse/' + nav.zoneId : []),
+                departments: ['/departments'], employees: ['/employees'], users: ['/users'],
+                'dept-detail': ['/departments/' + nav.deptId], 'emp-detail': ['/employees/' + nav.empId] }[nav.page]
+                || ['/lockers', '/warehouse', '/departments', '/employees'];
+            window.__EARLY__ = {};
+            urls.concat('/alerts/summary').forEach(function(u) {
+                window.__EARLY__[u] = fetch('/api' + u, { credentials: 'same-origin' })
+                    .then(function(r) { return r.ok ? r.text() : null; }, function() { return null; });
+            });
+        })();
+    </script>
     <style>
         .topbar-user {
             display: inline-flex; align-items: center; gap: 8px;
@@ -28,7 +49,7 @@
             font-weight: 700;
             text-transform: uppercase;
             letter-spacing: 0.04em;
-            background: linear-gradient(135deg, #7b2ff7 0%, #00d2ff 100%);
+            background: linear-gradient(135deg, #7c5cf0 0%, #22a7dc 100%);
             color: #fff;
         }
         .topbar-logout-btn {
@@ -63,9 +84,9 @@
         .users-add-btn {
             display: inline-flex; align-items: center; gap: 8px;
             padding: 10px 18px; border: none; border-radius: 10px;
-            background: linear-gradient(135deg, #7b2ff7 0%, #00d2ff 100%);
+            background: linear-gradient(135deg, #7c5cf0 0%, #22a7dc 100%);
             color: #fff; font-weight: 600; font-size: 14px; cursor: pointer;
-            box-shadow: 0 6px 20px rgba(123, 47, 247, 0.3);
+            box-shadow: 0 6px 20px rgba(139, 108, 246, 0.3);
             transition: transform 0.15s ease;
             font-family: inherit;
         }
@@ -93,7 +114,7 @@
             display: inline-block; padding: 3px 10px; border-radius: 999px;
             font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
         }
-        .role-chip.manager  { background: linear-gradient(135deg, #7b2ff7, #00d2ff); color: #fff; }
+        .role-chip.manager  { background: linear-gradient(135deg, #7c5cf0, #22a7dc); color: #fff; }
         .role-chip.admin    { background: rgba(59, 130, 246, 0.2); color: #60a5fa; border: 1px solid rgba(59, 130, 246, 0.3); }
         .role-chip.employee { background: rgba(34, 197, 94, 0.15); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.3); }
         .status-chip {
@@ -113,7 +134,7 @@
             font-family: inherit;
         }
         [data-theme="light"] .users-row-actions button { border-color: rgba(0,0,0,0.08); background: #f7f7fa; color: #444; }
-        .users-row-actions button:hover { background: rgba(123, 47, 247, 0.15); border-color: rgba(123, 47, 247, 0.4); color: #c5a3ff; }
+        .users-row-actions button:hover { background: rgba(139, 108, 246, 0.15); border-color: rgba(139, 108, 246, 0.4); color: #c5a3ff; }
         .users-row-actions button.danger:hover { background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #ff7a7a; }
 
         /* User modal form fields */
@@ -134,8 +155,8 @@
             background: #fff; border-color: rgba(0,0,0,0.12); color: #111;
         }
         .user-form-field input:focus, .user-form-field select:focus {
-            outline: none; border-color: rgba(123, 47, 247, 0.6);
-            box-shadow: 0 0 0 4px rgba(123, 47, 247, 0.12);
+            outline: none; border-color: rgba(139, 108, 246, 0.6);
+            box-shadow: 0 0 0 4px rgba(139, 108, 246, 0.12);
         }
         .user-form-checkbox { display: flex; align-items: center; gap: 8px; font-size: 14px; color: rgba(255,255,255,0.8); }
         [data-theme="light"] .user-form-checkbox { color: #333; }
@@ -155,8 +176,8 @@
                 <svg viewBox="0 0 100 100" width="40" height="40">
                     <defs>
                         <linearGradient id="brandGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                            <stop offset="0%" stop-color="#7b2ff7"/>
-                            <stop offset="100%" stop-color="#00d2ff"/>
+                            <stop offset="0%" stop-color="#7c5cf0"/>
+                            <stop offset="100%" stop-color="#22a7dc"/>
                         </linearGradient>
                     </defs>
                     <rect width="100" height="100" rx="22" fill="url(#brandGrad)"/>
@@ -185,23 +206,23 @@
                 <i class="fas fa-home"></i>
                 <span data-i18n="home">Home</span>
             </a>
-            <a class="sidebar-link" data-page="lockers" onclick="navigateTo('lockers')">
+            <a class="sidebar-link" data-page="lockers" data-prefetch="/lockers" onclick="navigateTo('lockers')">
                 <i class="fas fa-box-open"></i>
                 <span data-i18n="lockers">Lockers</span>
             </a>
-            <a class="sidebar-link" data-page="warehouse" onclick="navigateTo('warehouse')">
+            <a class="sidebar-link" data-page="warehouse" data-prefetch="/warehouse" onclick="navigateTo('warehouse')">
                 <i class="fas fa-warehouse"></i>
                 <span data-i18n="warehouse">Warehouse</span>
             </a>
-            <a class="sidebar-link" data-page="departments" onclick="navigateTo('departments')">
+            <a class="sidebar-link" data-page="departments" data-prefetch="/departments" onclick="navigateTo('departments')">
                 <i class="fas fa-building"></i>
                 <span data-i18n="departments">Departments</span>
             </a>
-            <a class="sidebar-link" data-page="employees" onclick="navigateTo('employees')">
+            <a class="sidebar-link" data-page="employees" data-prefetch="/employees" onclick="navigateTo('employees')">
                 <i class="fas fa-id-badge"></i>
                 <span data-i18n="employees">Employees</span>
             </a>
-            <a class="sidebar-link manager-only" data-page="users" onclick="navigateTo('users')">
+            <a class="sidebar-link manager-only" data-page="users" data-prefetch="/users" onclick="navigateTo('users')">
                 <i class="fas fa-user-shield"></i>
                 <span data-i18n="users">Users</span>
             </a>
@@ -210,6 +231,9 @@
         <div class="sidebar-footer">
             <button class="sidebar-footer-btn" onclick="toggleTheme()" title="Toggle Theme" data-i18n-title="toggleTheme">
                 <i class="fas fa-moon" id="themeIcon"></i>
+            </button>
+            <button class="sidebar-footer-btn" id="snowBtn" onclick="FX.toggleSnow()" title="Snow" data-i18n-title="snow" data-i18n-aria="snow" aria-label="Snow">
+                <i class="fas fa-snowflake"></i>
             </button>
             <button class="sidebar-footer-btn" onclick="toggleLanguage()" title="Toggle Language" data-i18n-title="toggleLanguage">
                 <span id="langLabel">EN</span>
@@ -225,7 +249,7 @@
             <button class="topbar-hamburger" onclick="toggleSidebar()">
                 <i class="fas fa-bars"></i>
             </button>
-            <h1 id="pageTitle" data-i18n="home">Home</h1>
+            <h1 id="pageTitle">FABY Keeper</h1>
             <div class="topbar-right">
                 <div class="topbar-user" id="userBadge" style="display:none;">
                     <span class="user-name" id="userNameLabel"></span>
@@ -262,8 +286,8 @@
                         <svg viewBox="0 0 100 100" width="90" height="90">
                             <defs>
                                 <linearGradient id="heroGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-                                    <stop offset="0%" stop-color="#7b2ff7"/>
-                                    <stop offset="100%" stop-color="#00d2ff"/>
+                                    <stop offset="0%" stop-color="#7c5cf0"/>
+                                    <stop offset="100%" stop-color="#22a7dc"/>
                                 </linearGradient>
                             </defs>
                             <rect width="100" height="100" rx="22" fill="url(#heroGrad)"/>
@@ -276,6 +300,9 @@
                     </div>
                     <h1 class="home-hero-title" data-i18n="appTitle">FABY Keeper</h1>
                     <p class="home-hero-subtitle" data-i18n="homeSubtitle">Inventory Management System</p>
+                    <button type="button" class="home-search" onclick="focusSearch()">
+                        <i class="fas fa-search"></i><span data-i18n="searchAll">Search everything...</span><kbd aria-hidden="true">/</kbd>
+                    </button>
                 </div>
                 <div class="home-grid">
                     <div class="home-card home-card-lockers" onclick="navigateTo('lockers')">
@@ -284,7 +311,7 @@
                             <div class="home-card-icon"><i class="fas fa-box-open"></i></div>
                             <h3 class="home-card-title" data-i18n="lockers">Lockers</h3>
                             <p class="home-card-desc" data-i18n="lockersDesc">Manage lockers and their items</p>
-                            <div class="home-card-count" id="homeLockerCount">0</div>
+                            <div class="home-card-count" id="homeLockerCount"></div>
                         </div>
                     </div>
                     <div class="home-card home-card-warehouse" onclick="navigateTo('warehouse')">
@@ -293,7 +320,7 @@
                             <div class="home-card-icon"><i class="fas fa-warehouse"></i></div>
                             <h3 class="home-card-title" data-i18n="warehouse">Warehouse</h3>
                             <p class="home-card-desc" data-i18n="warehouseDesc">Manage warehouse zones and areas</p>
-                            <div class="home-card-count" id="homeWarehouseCount">0</div>
+                            <div class="home-card-count" id="homeWarehouseCount"></div>
                         </div>
                     </div>
                     <div class="home-card home-card-departments" onclick="navigateTo('departments')">
@@ -302,7 +329,7 @@
                             <div class="home-card-icon"><i class="fas fa-building"></i></div>
                             <h3 class="home-card-title" data-i18n="departments">Departments</h3>
                             <p class="home-card-desc" data-i18n="departmentsDesc">Manage departments and equipment</p>
-                            <div class="home-card-count" id="homeDeptCount">0</div>
+                            <div class="home-card-count" id="homeDeptCount"></div>
                         </div>
                     </div>
                     <div class="home-card home-card-employees" onclick="navigateTo('employees')">
@@ -311,7 +338,7 @@
                             <div class="home-card-icon"><i class="fas fa-id-badge"></i></div>
                             <h3 class="home-card-title" data-i18n="employees">Employees</h3>
                             <p class="home-card-desc" data-i18n="employeesDesc">Manage employees and custody</p>
-                            <div class="home-card-count" id="homeEmpCount">0</div>
+                            <div class="home-card-count" id="homeEmpCount"></div>
                         </div>
                     </div>
                 </div>
@@ -1000,13 +1027,13 @@
             </div>
             <div class="form-group">
                 <label data-i18n="color">Color</label>
-                <input type="color" id="newZoneColor" value="#7b2ff7">
+                <input type="color" id="newZoneColor" value="#7c5cf0">
             </div>
             <div class="form-group">
                 <label data-i18n="imageOptional">Image (optional)</label>
                 <div class="image-uploader" data-uploader="newZone">
                     <div class="image-uploader-preview" id="newZonePreview">
-                        <svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+                        <svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 256 256" aria-hidden="true"><path d="M184,128v64H72V128Z" opacity=".35"/><path d="M240,184h-8V57.9l9.67-2.08a8,8,0,1,0-3.35-15.64l-224,48A8,8,0,0,0,16,104a8.16,8.16,0,0,0,1.69-.18L24,102.47V184H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM40,99,216,61.33V184H192V128a8,8,0,0,0-8-8H72a8,8,0,0,0-8,8v56H40Zm136,53H80V136h96ZM80,168h96v16H80Z"/></svg>
                     </div>
                     <div class="image-uploader-actions">
                         <label class="image-uploader-pick">
@@ -1056,13 +1083,13 @@
             </div>
             <div class="form-group">
                 <label data-i18n="color">Color</label>
-                <input type="color" id="editZoneColor" value="#7b2ff7">
+                <input type="color" id="editZoneColor" value="#7c5cf0">
             </div>
             <div class="form-group">
                 <label data-i18n="imageOptional">Image (optional)</label>
                 <div class="image-uploader" data-uploader="editZone">
                     <div class="image-uploader-preview" id="editZonePreview">
-                        <svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>
+                        <svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 256 256" aria-hidden="true"><path d="M184,128v64H72V128Z" opacity=".35"/><path d="M240,184h-8V57.9l9.67-2.08a8,8,0,1,0-3.35-15.64l-224,48A8,8,0,0,0,16,104a8.16,8.16,0,0,0,1.69-.18L24,102.47V184H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM40,99,216,61.33V184H192V128a8,8,0,0,0-8-8H72a8,8,0,0,0-8,8v56H40Zm136,53H80V136h96ZM80,168h96v16H80Z"/></svg>
                     </div>
                     <div class="image-uploader-actions">
                         <label class="image-uploader-pick">
@@ -1110,7 +1137,7 @@
                 <label data-i18n="imageOptional">Image (optional)</label>
                 <div class="image-uploader" data-uploader="editArea">
                     <div class="image-uploader-preview" id="editAreaPreview">
-                        <svg class="wh-svg-icon wh-svg-area" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+                        <svg class="wh-svg-icon wh-svg-area" viewBox="0 0 256 256" aria-hidden="true"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity=".35"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></svg>
                     </div>
                     <div class="image-uploader-actions">
                         <label class="image-uploader-pick">
@@ -1158,7 +1185,7 @@
                 <label data-i18n="imageOptional">Image (optional)</label>
                 <div class="image-uploader" data-uploader="newArea">
                     <div class="image-uploader-preview" id="newAreaPreview">
-                        <svg class="wh-svg-icon wh-svg-area" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>
+                        <svg class="wh-svg-icon wh-svg-area" viewBox="0 0 256 256" aria-hidden="true"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity=".35"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></svg>
                     </div>
                     <div class="image-uploader-actions">
                         <label class="image-uploader-pick">
@@ -2103,8 +2130,9 @@
 </div>
 
 <!-- Scripts -->
-<script src="/js/api.js?v=35"></script>
-<script src="/js/app.js?v=35"></script>
+<script src="/js/fx.js?v=1"></script>
+<script src="/js/api.js?v=36"></script>
+<script src="/js/app.js?v=36"></script>
 
 </body>
 </html>

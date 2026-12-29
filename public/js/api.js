@@ -5,24 +5,78 @@ function _handleUnauthorized(res) {
     }
 }
 
+// ---- Read cache -------------------------------------------------------------
+// Pages show the last known data at once, then check with the server in the
+// background; API.onFresh(url) is called only when the answer really changed.
+// Anything the user changes empties the cache first, so a read that follows a
+// change always comes from the server.
+const CACHEABLE = /^\/(lockers|warehouse|departments|employees)(\/\d+)?$|^\/warehouse\/\d+\/areas$|^\/(users|alerts|alerts\/summary|departments\/all-items|employees\/custody-items)$/;
+const FRESH_MS = 3000;
+const _cache = new Map();     // url -> { text, at }
+const _inflight = new Map();  // url -> Promise<text>
+let _epoch = 0;
+
+function _dropCache() { _epoch++; _cache.clear(); _inflight.clear(); }
+
+async function _send(url, opts, fallbackMessage) {
+    const res = await fetch('/api' + url, Object.assign({ credentials: 'same-origin' }, opts));
+    _handleUnauthorized(res);
+    const text = await res.text();
+    if (!res.ok) {
+        let message;
+        try { message = JSON.parse(text).error; } catch (e) { /* not JSON */ }
+        throw new Error(message || fallbackMessage);
+    }
+    return text;
+}
+
+function _load(url) {
+    if (_inflight.has(url)) return _inflight.get(url);
+    const epoch = _epoch;
+    const early = window.__EARLY__ && window.__EARLY__[url];
+    if (early) delete window.__EARLY__[url];
+    const p = (async () => {
+        const text = (early && await early) || await _send(url, { method: 'GET' }, 'Request failed');
+        if (epoch === _epoch) {
+            const old = _cache.get(url);
+            _cache.set(url, { text, at: Date.now() });
+            if (old && old.text !== text && API.onFresh) API.onFresh(url);
+        }
+        return text;
+    })().finally(() => { if (_inflight.get(url) === p) _inflight.delete(url); });
+    _inflight.set(url, p);
+    return p;
+}
+
 const API = {
+    onFresh: null,
+    has(url) { return _cache.has(url); },
+    prefetch(url) {
+        const hit = _cache.get(url);
+        if (!hit || Date.now() - hit.at > FRESH_MS) _load(url).catch(() => {});
+    },
+
     async request(method, url, body) {
-        const opts = { method, headers: { 'Content-Type': 'application/json' }, credentials: 'same-origin' };
-        if (body) opts.body = JSON.stringify(body);
-        const res = await fetch('/api' + url, opts);
-        _handleUnauthorized(res);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Request failed');
-        return data;
+        if (method === 'GET') {
+            if (!CACHEABLE.test(url)) return JSON.parse(await _send(url, { method }, 'Request failed'));
+            const hit = _cache.get(url);
+            if (hit) this.prefetch(url);
+            // Parsed on every call: pages edit the objects they are given.
+            return JSON.parse(hit ? hit.text : await _load(url));
+        }
+        return this._change(url, {
+            method, headers: { 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined
+        }, 'Request failed');
     },
     async upload(url, file) {
         const form = new FormData();
         form.append('image', file);
-        const res = await fetch('/api' + url, { method: 'POST', body: form, credentials: 'same-origin' });
-        _handleUnauthorized(res);
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || 'Upload failed');
-        return data;
+        return this._change(url, { method: 'POST', body: form }, 'Upload failed');
+    },
+    async _change(url, opts, fallbackMessage) {
+        _dropCache();
+        try { return JSON.parse(await _send(url, opts, fallbackMessage)); }
+        finally { _dropCache(); }
     },
 
     // Auth
@@ -98,6 +152,7 @@ const API = {
     getDepartment(id)        { return this.request('GET', '/departments/' + id); },
     createDepartment(data)   { return this.request('POST', '/departments', data); },
     updateDepartment(id, d)  { return this.request('PUT', '/departments/' + id, d); },
+    getAllDeptItems()        { return this.request('GET', '/departments/all-items'); },
     deleteDepartment(id)     { return this.request('DELETE', '/departments/' + id); },
     uploadDeptImage(id, f)   { return this.upload('/departments/' + id + '/image', f); },
 
@@ -142,6 +197,7 @@ const API = {
     getEmployee(id)             { return this.request('GET', '/employees/' + id); },
     createEmployee(data)        { return this.request('POST', '/employees', data); },
     updateEmployee(id, data)    { return this.request('PUT', '/employees/' + id, data); },
+    getAllCustodyItems()        { return this.request('GET', '/employees/custody-items'); },
     deleteEmployee(id)          { return this.request('DELETE', '/employees/' + id); },
     uploadEmployeePhoto(id, f)  { return this.upload('/employees/' + id + '/photo', f); },
     addEmployeeItem(id, data)   { return this.request('POST', '/employees/' + id + '/items', data); },

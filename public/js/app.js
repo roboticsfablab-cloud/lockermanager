@@ -48,7 +48,7 @@ const i18n = {
         targetLocker:'Target Cabinet', selectTargetLocker:'Select target cabinet',
         itemMoved:'Item moved', allCabinetItems:'All Cabinet Items',
         layout:'Layout', rows:'Rows', columns:'Columns',
-        chooseImage:'Choose image', changeImage:'Change image',
+        image:'Image', custody:'Custody', chooseImage:'Choose image', changeImage:'Change image',
         employeesDesc:'Manage employees and custody',
         custodyItems:'Custody Items', selectManager:'Select Manager', allEquipment:'All Equipment',
         searchEmployees:'Search employees...',
@@ -127,7 +127,7 @@ const i18n = {
         passwordMin6:'Password must be at least 6 characters',
         saveFailed:'Save failed', resetFailed:'Reset failed',
         failedLoadUsers:'Failed to load users', failedLoadFormData:'Failed to load form data',
-        signOut:'Sign out', toggleTheme:'Toggle Theme', toggleLanguage:'Toggle Language',
+        snow:'Snow', signOut:'Sign out', toggleTheme:'Toggle Theme', toggleLanguage:'Toggle Language',
         autoLayout:'Auto', autoPlaceholder:'auto', emptyDash:'—',
         printIncomingTitle:'Print incoming',
         printCurrentTitle:'Print current custody',
@@ -236,7 +236,7 @@ const i18n = {
         targetLocker:'الخزانة المستهدفة', selectTargetLocker:'اختر الخزانة المستهدفة',
         itemMoved:'تم نقل العنصر', allCabinetItems:'جميع عناصر الخزائن',
         layout:'التخطيط', rows:'الصفوف', columns:'الأعمدة',
-        chooseImage:'اختر صورة', changeImage:'تغيير الصورة',
+        image:'صورة', custody:'عهدة', chooseImage:'اختر صورة', changeImage:'تغيير الصورة',
         employeesDesc:'إدارة الموظفين والعهدة',
         custodyItems:'عناصر العهدة', selectManager:'اختر المدير', allEquipment:'جميع المعدات',
         searchEmployees:'البحث عن موظفين...',
@@ -315,7 +315,7 @@ const i18n = {
         passwordMin6:'يجب أن تكون كلمة المرور ٦ أحرف على الأقل',
         saveFailed:'فشل الحفظ', resetFailed:'فشلت إعادة التعيين',
         failedLoadUsers:'فشل تحميل المستخدمين', failedLoadFormData:'فشل تحميل بيانات النموذج',
-        signOut:'تسجيل الخروج', toggleTheme:'تبديل السمة', toggleLanguage:'تبديل اللغة',
+        snow:'الثلج', signOut:'تسجيل الخروج', toggleTheme:'تبديل السمة', toggleLanguage:'تبديل اللغة',
         autoLayout:'تلقائي', autoPlaceholder:'تلقائي', emptyDash:'—',
         printIncomingTitle:'طباعة الواردة',
         printCurrentTitle:'طباعة العهدة الحالية',
@@ -564,6 +564,7 @@ function toggleLanguage() {
     currentLang = currentLang === 'en' ? 'ar' : 'en';
     localStorage.setItem('lang', currentLang);
     applyLanguage();
+    updatePageTitle();
     // Re-render any page whose contents are produced by JS so dynamic strings
     // (table headers, status chips, list rows, button titles, etc.) refresh too.
     if (currentPage === 'home') loadHomeCounts();
@@ -622,7 +623,93 @@ function persistNavState() {
     } catch (e) {}
 }
 
+// Cards animate in when a page opens, not each time its data is refreshed.
+var _quietTimer = null;
+var _deptTabFor = null;
+
+function updatePageTitle() {
+    var key = { 'dept-detail': 'departments', 'emp-detail': 'employees' }[currentPage] || currentPage;
+    var el = document.getElementById('pageTitle');
+    if (el) el.textContent = t(key);
+    document.title = (key === 'home' ? '' : t(key) + ' · ') + 'FABY Keeper';
+}
+
+// Placeholder cards, only when there is nothing cached to show yet.
+function showSkeleton(el, url, count) {
+    if (!el || API.has(url)) return;
+    el.innerHTML = '<div class="skeleton-card" aria-hidden="true"><span class="skeleton"></span><span class="skeleton"></span><span class="skeleton"></span></div>'.repeat(count || 8);
+}
+
+// ---- Background refresh ----
+// API.onFresh fires when the server's answer differs from what is on screen.
+var _staleViews = {};
+
+function _isEditing() {
+    var el = document.activeElement;
+    return !!el && /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName) && !el.closest('.sidebar-search,.page-search-box');
+}
+
+async function _redrawFor(url) {
+    document.body.classList.add('quiet');
+    if (url === '/alerts/summary') return updateAlertBadge();
+    if (currentPage === 'home') return loadHomeCounts();
+    if (url === '/lockers' && currentPage === 'lockers') return renderGrid();
+    if (url === '/lockers/' + currentLockerId) {
+        currentLockerData = await API.getLocker(currentLockerId);
+        return renderItems();
+    }
+    if (currentPage === 'warehouse' && (url === '/warehouse' ? currentZoneId === null : url === '/warehouse/' + currentZoneId)) {
+        await renderWarehouse();
+        var area = currentAreaId && currentZoneData && (currentZoneData.areas || []).find(function(a) { return a.id === currentAreaId; });
+        if (area) openAreaItems(area.id, area.name);
+        return;
+    }
+    if (url === '/departments' && currentPage === 'departments') return renderDepartments();
+    if (url === '/departments/' + currentDeptId && currentPage === 'dept-detail') return renderDeptDetail();
+    if (url === '/employees' && currentPage === 'employees') return renderEmployees();
+    if (url === '/employees/' + currentEmpId && currentPage === 'emp-detail') return renderEmpDetail();
+    if (url === '/users' && currentPage === 'users') return renderUsers();
+}
+
+API.onFresh = function(url) {
+    // Never redraw under someone's fingers; wait until they leave the field.
+    if (_isEditing()) { _staleViews[url] = true; return; }
+    _redrawFor(url);
+};
+document.addEventListener('focusout', function() {
+    setTimeout(function() {
+        if (_isEditing()) return;
+        var urls = Object.keys(_staleViews);
+        _staleViews = {};
+        urls.forEach(_redrawFor);
+    }, 150);
+});
+
+function currentViewUrls() {
+    if (currentPage === 'home') return ['/lockers', '/warehouse', '/departments', '/employees'];
+    if (currentPage === 'lockers') return currentLockerId ? ['/lockers', '/lockers/' + currentLockerId] : ['/lockers'];
+    if (currentPage === 'warehouse') return ['/warehouse' + (currentZoneId ? '/' + currentZoneId : '')];
+    if (currentPage === 'dept-detail') return ['/departments/' + currentDeptId];
+    if (currentPage === 'emp-detail') return ['/employees/' + currentEmpId];
+    return ['/' + currentPage];
+}
+document.addEventListener('visibilitychange', function() {
+    if (!document.hidden) currentViewUrls().concat('/alerts/summary').forEach(function(u) { API.prefetch(u); });
+});
+
+// Hovering or touching a card or menu entry loads its data before the click.
+var _hoverTimer = null;
+document.addEventListener('pointerover', function(e) {
+    var el = e.target.closest && e.target.closest('[data-prefetch]');
+    clearTimeout(_hoverTimer);
+    if (el) _hoverTimer = setTimeout(function() { API.prefetch(el.dataset.prefetch); }, e.pointerType === 'mouse' ? 50 : 0);
+}, { passive: true });
+
 function navigateTo(page) {
+    document.body.classList.remove('quiet');
+    clearTimeout(_quietTimer);
+    _quietTimer = setTimeout(function() { document.body.classList.add('quiet'); }, 900);
+    if (page === 'dept-detail') _deptTabFor = null;
     document.querySelectorAll('.page').forEach(function(p) { p.classList.remove('active'); });
     var pageEl = document.getElementById('page-' + page);
     if (pageEl) pageEl.classList.add('active');
@@ -671,26 +758,28 @@ function navigateTo(page) {
         renderUsers();
     }
 
-    // Update page title
-    var titles = {
-        home: 'FABY Keeper',
-        lockers: t('lockers'),
-        warehouse: t('warehouse'),
-        departments: t('departments'),
-        employees: t('employees'),
-        'dept-detail': t('departments'),
-        'emp-detail': t('employees'),
-        users: 'Users'
-    };
-    var pageTitleEl = document.getElementById('pageTitle');
-    if (pageTitleEl) pageTitleEl.textContent = titles[page] || 'FABY Keeper';
-
-    applyLanguage();
+    updatePageTitle();
 
     // Close mobile drawer on navigate
     document.getElementById('sidebar').classList.remove('open');
     document.getElementById('sidebarOverlay').classList.remove('open');
+    document.dispatchEvent(new Event('pagechange'));
 }
+
+// "/" or Ctrl+K jumps to the search box from anywhere.
+function focusSearch() {
+    var sb = document.getElementById('sidebar');
+    if (window.innerWidth <= 1024 ? !sb.classList.contains('open') : sb.classList.contains('hidden')) setTimeout(toggleSidebar, 0);
+    setTimeout(function() { document.getElementById('sidebarSearch').focus(); }, 60);
+}
+document.addEventListener('keydown', function(e) {
+    var slash = e.key === '/' && !_isTyping(e.target);
+    var ctrlK = (e.ctrlKey || e.metaKey) && e.code === 'KeyK';
+    if ((!slash && !ctrlK) || document.querySelector('.modal-overlay.active')) return;
+    e.preventDefault();
+    focusSearch();
+});
+function _isTyping(el) { return /^(INPUT|SELECT|TEXTAREA)$/.test(el.tagName); }
 
 function handleAddBtn() {
     if (currentPage === 'lockers') openAddLockerModal();
@@ -700,15 +789,30 @@ function handleAddBtn() {
 }
 
 async function loadHomeCounts() {
-    try {
-        var results = await Promise.all([API.getLockers(), API.getZones(), API.getDepartments(), API.getEmployees()]);
-        var lockers = results[0], zones = results[1], depts = results[2], emps = results[3];
-        document.getElementById('homeLockerCount').textContent = lockers.length + ' ' + t('lockers');
-        document.getElementById('homeWarehouseCount').textContent = zones.length + ' ' + t('zones');
-        document.getElementById('homeDeptCount').textContent = depts.length + ' ' + t('departments');
-        document.getElementById('homeEmpCount').textContent = emps.length + ' ' + t('employees');
-    } catch (e) { /* ignore */ }
+    // Each number appears as soon as its own list arrives.
+    await Promise.all([
+        ['homeLockerCount', API.getLockers(), 'lockers'], ['homeWarehouseCount', API.getZones(), 'zones'],
+        ['homeDeptCount', API.getDepartments(), 'departments'], ['homeEmpCount', API.getEmployees(), 'employees']
+    ].map(async function(c) {
+        try {
+            var n = (await c[1]).length, el = document.getElementById(c[0]);
+            el.innerHTML = '<b></b> <span>' + t(c[2]) + '</span>';
+            FX.countUp(el.firstChild, n);
+        } catch (e) { /* the card still works without its number */ }
+    }));
 }
+
+// Smaller copies for cards; the viewer opens the original.
+function thumb(url, width) {
+    return escapeHtml(String(url).replace(/^(https:\/\/res\.cloudinary\.com\/[^/]+\/image\/upload\/)(?=v\d+\/)/, '$1f_auto,q_auto,c_limit,w_' + (width || 480) + '/'));
+}
+// If a resized copy cannot be made, fall back to the original picture.
+document.addEventListener('error', function(e) {
+    var el = e.target;
+    if (el.tagName !== 'IMG' || !/\/f_auto,q_auto,c_limit,w_\d+\//.test(el.src)) return;
+    e.stopPropagation();
+    el.src = el.src.replace(/f_auto,q_auto,c_limit,w_\d+\//, '');
+}, true);
 
 // ============ Image Viewer ============
 function openImageViewer(src) {
@@ -758,7 +862,7 @@ function handleGlobalSearch(value) {
     if (!value.trim()) { _renderSearchEmpty(results); return; }
     searchTimeout = setTimeout(function() {
         _runSearch(value, results, function(c, data) { renderSearchResults(c, data, true); });
-    }, 300);
+    }, 160);
 }
 
 // ============ Page-specific searches ============
@@ -768,7 +872,7 @@ function handleLockerSearch(value) {
     if (!value.trim()) { _renderSearchEmpty(results); return; }
     searchTimeout = setTimeout(function() {
         _runSearch(value, results, function(c, data) { renderSearchResults(c, { lockers: data.lockers, items: data.items }, false); });
-    }, 300);
+    }, 160);
 }
 
 function handleWarehouseSearch(value) {
@@ -779,7 +883,7 @@ function handleWarehouseSearch(value) {
         _runSearch(value, results, function(c, data) {
             renderSearchResults(c, { zones: data.zones, areas: data.areas, warehouse_items: data.warehouse_items }, false);
         });
-    }, 300);
+    }, 160);
 }
 
 function handleDeptSearch(value) {
@@ -788,7 +892,7 @@ function handleDeptSearch(value) {
     if (!value.trim()) { _renderSearchEmpty(results); return; }
     searchTimeout = setTimeout(function() {
         _runSearch(value, results, function(c, data) { renderSearchResults(c, { departments: data.departments }, false); });
-    }, 300);
+    }, 160);
 }
 
 function handleEmpSearch(value) {
@@ -797,79 +901,69 @@ function handleEmpSearch(value) {
     if (!value.trim()) { _renderSearchEmpty(results); return; }
     searchTimeout = setTimeout(function() {
         _runSearch(value, results, function(c, data) { renderSearchResults(c, { employees: data.employees }, false); });
-    }, 300);
+    }, 160);
 }
 
 function renderSearchResults(container, data, isGlobal) {
-    container.innerHTML = '';
-    var hasResults = false;
+    var html = '';
 
     if (data.lockers && data.lockers.length > 0) {
-        hasResults = true;
-        container.innerHTML += '<div class="search-section-title">' + t('lockers') + '</div>';
+        html += '<div class="search-section-title">' + t('lockers') + '</div>';
         data.lockers.forEach(function(l) {
-            container.innerHTML += '<div class="search-item" onclick="pickSearchResult(this);navigateTo(\'lockers\');setTimeout(function(){openLockerModal(' + l.id + ')},200)"><i class="fas fa-box-open"></i><div class="search-item-text"><div class="search-item-name">' + t('locker') + ' ' + l.id + (l.name ? ' - ' + escapeHtml(l.name) : '') + '</div><div class="search-item-sub">' + Number(l.item_count || 0) + ' ' + t('items') + '</div></div></div>';
+            html += '<div class="search-item" onclick="pickSearchResult(this);navigateTo(\'lockers\');openLockerModal(' + l.id + ')"><i class="fas fa-box-open"></i><div class="search-item-text"><div class="search-item-name">' + t('locker') + ' ' + l.id + (l.name ? ' - ' + escapeHtml(l.name) : '') + '</div><div class="search-item-sub">' + Number(l.item_count || 0) + ' ' + t('items') + '</div></div></div>';
         });
     }
     if (data.items && data.items.length > 0) {
-        hasResults = true;
-        container.innerHTML += '<div class="search-section-title">' + t('allItems') + '</div>';
+        html += '<div class="search-section-title">' + t('allItems') + '</div>';
         data.items.forEach(function(item) {
-            container.innerHTML += '<div class="search-item" onclick="pickSearchResult(this);highlightItemId=' + item.id + ';navigateTo(\'lockers\');setTimeout(function(){openLockerModal(' + item.locker_id + ')},200)"><i class="fas fa-cube"></i><div class="search-item-text"><div class="search-item-name">' + escapeHtml(item.name) + '</div><div class="search-item-sub">' + t('locker') + ' ' + item.locker_id + ' &middot; ' + t('qty') + ': ' + Number(item.qty) + '</div></div></div>';
+            html += '<div class="search-item" onclick="pickSearchResult(this);highlightItemId=' + item.id + ';navigateTo(\'lockers\');openLockerModal(' + item.locker_id + ')"><i class="fas fa-cube"></i><div class="search-item-text"><div class="search-item-name">' + escapeHtml(item.name) + '</div><div class="search-item-sub">' + t('locker') + ' ' + item.locker_id + ' &middot; ' + t('qty') + ': ' + Number(item.qty) + '</div></div></div>';
         });
     }
     if (data.zones && data.zones.length > 0) {
-        hasResults = true;
-        container.innerHTML += '<div class="search-section-title">' + t('zones') + '</div>';
+        html += '<div class="search-section-title">' + t('zones') + '</div>';
         data.zones.forEach(function(z) {
-            container.innerHTML += '<div class="search-item" onclick="pickSearchResult(this);openZoneFromSearch(' + z.id + ')">' +
-                '<svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>' +
+            html += '<div class="search-item" onclick="pickSearchResult(this);openZoneFromSearch(' + z.id + ')">' +
+                '<svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 256 256" aria-hidden="true"><path d="M184,128v64H72V128Z" opacity=".35"/><path d="M240,184h-8V57.9l9.67-2.08a8,8,0,1,0-3.35-15.64l-224,48A8,8,0,0,0,16,104a8.16,8.16,0,0,0,1.69-.18L24,102.47V184H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM40,99,216,61.33V184H192V128a8,8,0,0,0-8-8H72a8,8,0,0,0-8,8v56H40Zm136,53H80V136h96ZM80,168h96v16H80Z"/></svg>' +
                 '<div class="search-item-text"><div class="search-item-name">' + escapeHtml(z.name) +
                 ' <span class="search-level-badge level-warehouse">' + t('zone') + '</span></div>' +
                 '<div class="search-item-sub">' + escapeHtml(z.location || z.description || '') + '</div></div></div>';
         });
     }
     if (data.areas && data.areas.length > 0) {
-        hasResults = true;
-        container.innerHTML += '<div class="search-section-title">' + t('areas') + '</div>';
+        html += '<div class="search-section-title">' + t('areas') + '</div>';
         data.areas.forEach(function(a) {
-            container.innerHTML += '<div class="search-item" onclick="pickSearchResult(this);openAreaFromSearch(' + a.zone_id + ',' + a.id + ',\'' + escapeHtml(a.name).replace(/\'/g, "\\\'") + '\')">' +
-                '<svg class="wh-svg-icon wh-svg-area" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>' +
+            html += '<div class="search-item" onclick="pickSearchResult(this);openAreaFromSearch(' + a.zone_id + ',' + a.id + ',\'' + escapeHtml(a.name).replace(/\'/g, "\\\'") + '\')">' +
+                '<svg class="wh-svg-icon wh-svg-area" viewBox="0 0 256 256" aria-hidden="true"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity=".35"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></svg>' +
                 '<div class="search-item-text"><div class="search-item-name">' + escapeHtml(a.name) +
                 ' <span class="search-level-badge level-area">' + t('area') + '</span></div>' +
                 '<div class="search-item-sub">' + escapeHtml(a.zone_name || '') + ' &rsaquo; ' + escapeHtml(a.name) + '</div></div></div>';
         });
     }
     if (data.warehouse_items && data.warehouse_items.length > 0) {
-        hasResults = true;
-        container.innerHTML += '<div class="search-section-title">' + t('items') + '</div>';
+        html += '<div class="search-section-title">' + t('items') + '</div>';
         data.warehouse_items.forEach(function(wi) {
             var path = escapeHtml(wi.zone_name || '') + (wi.area_name ? ' &rsaquo; ' + escapeHtml(wi.area_name) : '') + ' &rsaquo; ' + escapeHtml(wi.name);
-            container.innerHTML += '<div class="search-item" onclick="pickSearchResult(this);highlightWarehouseItemId=' + wi.id + ';openWarehouseItemFromSearch(' + wi.zone_id + ',' + (wi.area_id || 'null') + ',\'' + escapeHtml(wi.area_name || '').replace(/\'/g, "\\\'") + '\')">' +
-                '<svg class="wh-svg-icon wh-svg-item" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 4.2L5 8v8l7 3.8 7-3.8V8z"/><path d="M12 8.5l3.5 1.9v3.2L12 15.5l-3.5-1.9V10.4z"/></svg>' +
+            html += '<div class="search-item" onclick="pickSearchResult(this);highlightWarehouseItemId=' + wi.id + ';openWarehouseItemFromSearch(' + wi.zone_id + ',' + (wi.area_id || 'null') + ',\'' + escapeHtml(wi.area_name || '').replace(/\'/g, "\\\'") + '\')">' +
+                '<svg class="wh-svg-icon wh-svg-item" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.16a8,8,0,0,1-4.16-7V80.2a8,8,0,0,1,.7-3.27Z" opacity=".35"/><path d="M223.68,66.15,135.68,18h0a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32h0l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>' +
                 '<div class="search-item-text"><div class="search-item-name">' + escapeHtml(wi.name) +
                 ' <span class="search-level-badge level-item">' + t('itemName') + '</span></div>' +
                 '<div class="search-item-sub">' + path + ' &middot; ' + t('qty') + ': ' + Number(wi.qty) + '</div></div></div>';
         });
     }
     if (data.employees && data.employees.length > 0) {
-        hasResults = true;
-        container.innerHTML += '<div class="search-section-title">' + t('employees') + '</div>';
+        html += '<div class="search-section-title">' + t('employees') + '</div>';
         data.employees.forEach(function(emp) {
-            container.innerHTML += '<div class="search-item" onclick="pickSearchResult(this);currentEmpId=' + emp.id + ';navigateTo(\'emp-detail\')"><i class="fas fa-user-tie"></i><div class="search-item-text"><div class="search-item-name">' + escapeHtml(emp.name) + '</div><div class="search-item-sub">' + escapeHtml(emp.job_title || '') + (emp.department_name ? ' &middot; ' + escapeHtml(emp.department_name) : '') + '</div></div></div>';
+            html += '<div class="search-item" onclick="pickSearchResult(this);currentEmpId=' + emp.id + ';navigateTo(\'emp-detail\')"><i class="fas fa-user-tie"></i><div class="search-item-text"><div class="search-item-name">' + escapeHtml(emp.name) + '</div><div class="search-item-sub">' + escapeHtml(emp.job_title || '') + (emp.department_name ? ' &middot; ' + escapeHtml(emp.department_name) : '') + '</div></div></div>';
         });
     }
     if (data.departments && data.departments.length > 0) {
-        hasResults = true;
-        container.innerHTML += '<div class="search-section-title">' + t('departments') + '</div>';
+        html += '<div class="search-section-title">' + t('departments') + '</div>';
         data.departments.forEach(function(d) {
-            container.innerHTML += '<div class="search-item" onclick="pickSearchResult(this);currentDeptId=' + d.id + ';navigateTo(\'dept-detail\')"><i class="fas fa-building"></i><div class="search-item-text"><div class="search-item-name">' + escapeHtml(d.name) + '</div><div class="search-item-sub">' + (d.manager ? escapeHtml(d.manager) : '') + '</div></div></div>';
+            html += '<div class="search-item" onclick="pickSearchResult(this);currentDeptId=' + d.id + ';navigateTo(\'dept-detail\')"><i class="fas fa-building"></i><div class="search-item-text"><div class="search-item-name">' + escapeHtml(d.name) + '</div><div class="search-item-sub">' + (d.manager ? escapeHtml(d.manager) : '') + '</div></div></div>';
         });
     }
 
-    if (!hasResults) {
-        container.innerHTML = '<div class="search-empty">' + t('noResults') + '</div>';
-    }
+    container.innerHTML = html || '<div class="search-empty">' + t('noResults') + '</div>';
     container.style.display = 'block';
 }
 
@@ -944,6 +1038,7 @@ function resetLockerLayout() {
 
 async function renderGrid() {
     var grid = document.getElementById('lockerGrid');
+    showSkeleton(grid, '/lockers', 12);
     try {
         var lockers = await API.getLockers();
         grid.innerHTML = '';
@@ -959,8 +1054,9 @@ async function renderGrid() {
             var card = document.createElement('div');
             card.className = 'locker-card' + (hasAlert ? ' has-alert' : '') + (locker.image ? ' has-image' : '');
             card.onclick = function() { openLockerModal(locker.id); };
+            card.dataset.prefetch = '/lockers/' + locker.id;
             var visualInner = locker.image
-                ? '<div class="locker-img-wrap"><img src="' + escapeHtml(locker.image) + '" alt="" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-box-open\\\'></i>\'"></div>'
+                ? '<div class="locker-img-wrap"><img src="' + thumb(locker.image) + '" loading="lazy" decoding="async" alt="" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-box-open\\\'></i>\'"></div>'
                 : '<div class="locker-number">' + locker.id + '</div>';
             var displayName = locker.name ? (locker.name + ' #' + locker.id) : (t('locker') + ' #' + locker.id);
             card.innerHTML = '<button class="btn-icon locker-delete-btn" onclick="event.stopPropagation();deleteLocker(' + locker.id + ')" title="' + t('deleteBtn') + '" aria-label="' + t('deleteBtn') + '"><i class="fas fa-trash-alt"></i></button>' +
@@ -999,7 +1095,9 @@ function dismissAlertBanner() { document.getElementById('alertBanner').style.dis
 async function openLockerModal(id) {
     currentLockerId = id;
     try {
-        currentLockerData = await API.getLocker(id);
+        var locker = await API.getLocker(id);
+        if (currentLockerId !== id) return;
+        currentLockerData = locker;
         document.getElementById('modalLockerName').textContent = currentLockerData.name || t('locker') + ' ' + currentLockerData.id;
         renderItems();
         document.getElementById('lockerModal').classList.add('active');
@@ -1046,7 +1144,7 @@ function renderItems() {
             card.innerHTML =
                 '<div class="lk-item-color-bar ' + status.qcls + '"></div>' +
                 '<div class="lk-item-img"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
-                    (item.image ? '<img src="' + escapeHtml(item.image) + '" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
+                    (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
                 '</div>' +
                 '<div class="lk-item-body">' +
                     '<div class="lk-item-top-row">' +
@@ -1098,7 +1196,7 @@ function renderItems() {
                     '<button class="item-v2-tool item-v2-tool-delete" onclick="removeItem(' + item.id + ')"><i class="fas fa-trash-alt"></i></button>' +
                 '</div>' +
                 '<div class="item-v2-visual"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
-                    (item.image ? '<img src="' + escapeHtml(item.image) + '" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
+                    (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
                     '<div class="item-v2-status-dot ' + status.qcls + '"></div>' +
                 '</div>' +
                 '<input type="text" class="item-v2-name" value="' + escapeHtml(item.name) + '" onchange="updateItem(' + item.id + ',{name:this.value})">' +
@@ -1267,7 +1365,7 @@ async function openEditLockerModal(id) {
         document.getElementById('editLockerDesc').value = locker.description || '';
         var img = document.getElementById('editLockerImage');
         img.innerHTML = locker.image
-            ? '<img src="' + escapeHtml(locker.image) + '" alt="">'
+            ? '<img src="' + thumb(locker.image) + '" loading="lazy" decoding="async" alt="">'
             : '<i class="fas fa-box-open"></i>';
         var fi = document.getElementById('editLockerFile'); if (fi) fi.value = '';
         document.getElementById('editLockerModal').classList.add('active');
@@ -1324,7 +1422,7 @@ async function openMoveItemModal(itemId, itemName) {
             var cell = document.createElement('div');
             cell.className = 'move-locker-cell' + (disabled ? ' disabled' : '');
             cell.innerHTML = (l.image
-                ? '<div class="move-locker-img"><img src="' + escapeHtml(l.image) + '" alt=""></div>'
+                ? '<div class="move-locker-img"><img src="' + thumb(l.image) + '" loading="lazy" decoding="async" alt=""></div>'
                 : '<div class="move-locker-num">' + l.id + '</div>') +
                 '<div class="move-locker-name">' + escapeHtml(l.name || (t('locker') + ' ' + l.id)) + '</div>';
             if (!disabled) {
@@ -1391,7 +1489,7 @@ async function showAllCabinetItems() {
             g.items.forEach(function(it) {
                 var q = Number(it.qty), ms = Number(it.min_stock), st = getStatus(q, ms);
                 inner += '<div class="all-cab-item ' + st.qcls + '" onclick="closeModal(\'allCabinetItemsModal\');highlightItemId=' + it.id + ';openLockerModal(' + it.locker_id + ')">' +
-                    (it.image ? '<img src="' + escapeHtml(it.image) + '" alt="">' : '<div class="all-cab-item-icon"><i class="fas fa-cube"></i></div>') +
+                    (it.image ? '<img src="' + thumb(it.image) + '" loading="lazy" decoding="async" alt="">' : '<div class="all-cab-item-icon"><i class="fas fa-cube"></i></div>') +
                     '<div class="all-cab-item-info">' +
                     '<div class="all-cab-item-name">' + escapeHtml(it.name) + '</div>' +
                     '<div class="all-cab-item-meta">' + t('qty') + ': ' + q + ' · ' + st.label + '</div>' +
@@ -1427,10 +1525,7 @@ async function showAllAreas() {
         body.innerHTML = '';
         // Collect all areas across all zones
         var zoneList = [];
-        for (var i = 0; i < zones.length; i++) {
-            var zoneDetail = await API.getZone(zones[i].id);
-            zoneList.push(zoneDetail);
-        }
+        zoneList = await Promise.all(zones.map(function(z) { return API.getZone(z.id); }));
 
         var totalAreas = zoneList.reduce(function(sum, z) { return sum + (z.areas ? z.areas.length : 0); }, 0);
         if (totalAreas === 0) {
@@ -1451,7 +1546,7 @@ async function showAllAreas() {
                 '</div><div class="all-areas-cards">';
             areas.forEach(function(area) {
                 var spaceCount = (area.items || []).length;
-                html += '<div class="all-area-card" onclick="closeModal(\'allAreasPanel\');navigateTo(\'warehouse\');setTimeout(function(){selectZone(' + zone.id + ');setTimeout(function(){openAreaItems(' + area.id + ',\'' + escapeHtml(area.name).replace(/'/g, "\\'") + '\');},200);},200)">' +
+                html += '<div class="all-area-card" onclick="closeModal(\'allAreasPanel\');openAreaFromSearch(' + zone.id + ',' + area.id + ',\'' + escapeHtml(area.name).replace(/'/g, "\\'") + '\')">' +
                     '<div class="all-area-icon" style="background:' + color + '"><i class="fas fa-th-large"></i></div>' +
                     '<div class="all-area-name">' + escapeHtml(area.name) + '</div>' +
                     '<div class="all-area-count"><i class="fas fa-cube"></i> ' + spaceCount + ' ' + t('spaces') + '</div>' +
@@ -1552,6 +1647,7 @@ async function renderWarehouse() {
             var btn = document.createElement('div');
             btn.className = 'zone-icon-btn' + (currentZoneId === z.id ? ' active' : '');
             btn.onclick = function() { selectZone(z.id); };
+            btn.dataset.prefetch = '/warehouse/' + z.id;
             btn.innerHTML = '<i class="fas fa-warehouse"></i><span>' + escapeHtml(z.name) + '</span>';
             zoneBar.appendChild(btn);
         });
@@ -1572,28 +1668,30 @@ function selectZone(id) {
     currentZoneId = id;
     currentZoneData = null;
     persistNavState();
-    renderWarehouse();
+    if (id) API.prefetch('/warehouse/' + id);
+    return renderWarehouse();
 }
 
 // Search-result navigation: jump straight to the matched warehouse level.
-function openZoneFromSearch(zoneId) {
-    selectZone(zoneId);
-    if (currentPage !== 'warehouse') navigateTo('warehouse');
+async function openZoneFromSearch(zoneId) {
+    if (currentPage !== 'warehouse') { currentZoneId = zoneId; navigateTo('warehouse'); }
+    else await selectZone(zoneId);
 }
-function openAreaFromSearch(zoneId, areaId, areaName) {
-    selectZone(zoneId);
-    if (currentPage !== 'warehouse') navigateTo('warehouse');
-    setTimeout(function() { openAreaItems(areaId, areaName); }, 250);
+async function openAreaFromSearch(zoneId, areaId, areaName) {
+    openZoneFromSearch(zoneId);
+    try { currentZoneData = await API.getZone(zoneId); }
+    catch (e) { showToast(e.message, 'error'); return; }
+    openAreaItems(areaId, areaName);
 }
 function openWarehouseItemFromSearch(zoneId, areaId, areaName) {
-    selectZone(zoneId);
-    if (currentPage !== 'warehouse') navigateTo('warehouse');
-    if (areaId) setTimeout(function() { openAreaItems(areaId, areaName); }, 250);
+    if (areaId) openAreaFromSearch(zoneId, areaId, areaName);
+    else openZoneFromSearch(zoneId);
 }
 
 function renderZoneGrid(zones) {
     var content = document.getElementById('warehouseContent');
     content.innerHTML = '';
+    delete content.dataset.zone;
 
     if (zones.length === 0) {
         content.innerHTML = '<div class="empty-state" style="grid-column:1/-1"><i class="fas fa-warehouse"></i><p>' + t('noZones') + '</p></div>';
@@ -1610,6 +1708,7 @@ function renderZoneGrid(zones) {
         card.className = 'zone-card' + (z.image ? ' zone-card-with-image' : '');
         card.style.animationDelay = (idx * 0.08) + 's';
         card.onclick = function() { selectZone(z.id); };
+        card.dataset.prefetch = '/warehouse/' + z.id;
 
         // Cover hero strip — when an image is uploaded, show it as a proper banner
         // across the top of the card. Without an image, render a tinted placeholder
@@ -1618,10 +1717,10 @@ function renderZoneGrid(zones) {
         // the on-error fallback share one CSS-driven gradient.
         var coverAlt = (t('warehouseImageAlt') || 'Cover image of {name}').replace('{name}', escapeHtml(z.name));
         var coverStyle = ' style="--zone-color:' + color + '"';
-        var fallbackGlyph = '<svg class="wh-svg-icon wh-svg-zone zone-card-cover-glyph" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>';
+        var fallbackGlyph = '<svg class="wh-svg-icon wh-svg-zone zone-card-cover-glyph" viewBox="0 0 256 256" aria-hidden="true"><path d="M184,128v64H72V128Z" opacity=".35"/><path d="M240,184h-8V57.9l9.67-2.08a8,8,0,1,0-3.35-15.64l-224,48A8,8,0,0,0,16,104a8.16,8.16,0,0,0,1.69-.18L24,102.47V184H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM40,99,216,61.33V184H192V128a8,8,0,0,0-8-8H72a8,8,0,0,0-8,8v56H40Zm136,53H80V136h96ZM80,168h96v16H80Z"/></svg>';
         var cover = z.image
             ? '<div class="zone-card-cover"' + coverStyle + '>' +
-                '<img src="' + escapeHtml(z.image) + '" alt="' + coverAlt + '" loading="lazy" decoding="async"' +
+                '<img src="' + thumb(z.image) + '" loading="lazy" decoding="async" alt="' + coverAlt + '"' +
                 ' onload="this.classList.add(\'is-loaded\')"' +
                 ' onerror="this.parentNode.classList.add(\'cover-fallback\');this.remove();">' +
                 fallbackGlyph +
@@ -1635,8 +1734,8 @@ function renderZoneGrid(zones) {
         // Small badge icon stays for color/level consistency. When the cover already
         // shows the photo, the badge falls back to the zone glyph (or alert chevron).
         var iconInner = hasAlert
-            ? '<svg class="wh-svg-icon wh-svg-alert" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2L1 21h22L12 2zm0 6l7.53 13H4.47L12 8zm-1 5h2v4h-2zm0 5h2v2h-2z"/></svg>'
-            : '<svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>';
+            ? '<svg class="wh-svg-icon wh-svg-alert" viewBox="0 0 256 256" aria-hidden="true"><path d="M215.46,216H40.54C27.92,216,20,202.79,26.13,192.09L113.59,40.22c6.3-11,22.52-11,28.82,0l87.46,151.87C236,202.79,228.08,216,215.46,216Z" opacity=".35"/><path d="M236.8,188.09,149.35,36.22h0a24.76,24.76,0,0,0-42.7,0L19.2,188.09a23.51,23.51,0,0,0,0,23.72A24.35,24.35,0,0,0,40.55,224h174.9a24.35,24.35,0,0,0,21.33-12.19A23.51,23.51,0,0,0,236.8,188.09ZM222.93,203.8a8.5,8.5,0,0,1-7.48,4.2H40.55a8.5,8.5,0,0,1-7.48-4.2,7.59,7.59,0,0,1,0-7.72L120.52,44.21a8.75,8.75,0,0,1,15,0l87.45,151.87A7.59,7.59,0,0,1,222.93,203.8ZM120,144V104a8,8,0,0,1,16,0v40a8,8,0,0,1-16,0Zm20,36a12,12,0,1,1-12-12A12,12,0,0,1,140,180Z"/></svg>'
+            : '<svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 256 256" aria-hidden="true"><path d="M184,128v64H72V128Z" opacity=".35"/><path d="M240,184h-8V57.9l9.67-2.08a8,8,0,1,0-3.35-15.64l-224,48A8,8,0,0,0,16,104a8.16,8.16,0,0,0,1.69-.18L24,102.47V184H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM40,99,216,61.33V184H192V128a8,8,0,0,0-8-8H72a8,8,0,0,0-8,8v56H40Zm136,53H80V136h96ZM80,168h96v16H80Z"/></svg>';
 
         card.innerHTML = '<button class="btn-icon zone-card-print" onclick="event.stopPropagation();printZone(' + z.id + ')" title="' + t('print') + '" aria-label="' + t('print') + '"><i class="fas fa-print"></i></button>' +
             '<button class="btn-icon zone-card-delete" onclick="event.stopPropagation();deleteZone(' + z.id + ')" aria-label="' + t('delete') + '"><i class="fas fa-trash-alt" style="color:var(--danger)"></i></button>' +
@@ -1661,10 +1760,17 @@ function renderZoneGrid(zones) {
 
 async function renderZoneDetail() {
     var content = document.getElementById('warehouseContent');
-    content.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> ' + t('loading') + '</div>';
+    var zoneId = currentZoneId;
+    // Keep the zone on screen while it reloads after a change.
+    if (content.dataset.zone !== String(zoneId) && !API.has('/warehouse/' + zoneId)) {
+        content.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> ' + t('loading') + '</div>';
+    }
 
     try {
-        currentZoneData = await API.getZone(currentZoneId);
+        var loaded = await API.getZone(zoneId);
+        if (currentZoneId !== zoneId) return; // another zone was opened meanwhile
+        currentZoneData = loaded;
+        content.dataset.zone = zoneId;
         var zone = currentZoneData;
         var areas = zone.areas || [];
         var color = zone.color || '#7b2ff7';
@@ -1673,8 +1779,8 @@ async function renderZoneDetail() {
         // Zone header
         html += '<div class="zone-detail-header" style="border-color:' + color + '">';
         var headIcon = zone.image
-            ? '<img src="' + escapeHtml(zone.image) + '" alt="" loading="lazy" decoding="async">'
-            : '<svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11.5L12 4l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>';
+            ? '<img src="' + thumb(zone.image) + '" loading="lazy" decoding="async" alt="">'
+            : '<svg class="wh-svg-icon wh-svg-zone" viewBox="0 0 256 256" aria-hidden="true"><path d="M184,128v64H72V128Z" opacity=".35"/><path d="M240,184h-8V57.9l9.67-2.08a8,8,0,1,0-3.35-15.64l-224,48A8,8,0,0,0,16,104a8.16,8.16,0,0,0,1.69-.18L24,102.47V184H16a8,8,0,0,0,0,16H240a8,8,0,0,0,0-16ZM40,99,216,61.33V184H192V128a8,8,0,0,0-8-8H72a8,8,0,0,0-8,8v56H40Zm136,53H80V136h96ZM80,168h96v16H80Z"/></svg>';
         html += '<div class="zone-detail-head-icon zone-card-icon-fancy" style="background:' + color + '" aria-label="' + t('zone') + '">' + headIcon + '</div>';
         html += '<div class="zone-detail-head-info"><h2>' + escapeHtml(zone.name) + '</h2>';
         if (zone.location) html += '<div class="zone-detail-location"><i class="fas fa-map-marker-alt"></i> ' + escapeHtml(zone.location) + '</div>';
@@ -1697,8 +1803,8 @@ async function renderZoneDetail() {
             areas.forEach(function(area) {
                 var areaItemCount = (area.items || []).length;
                 var areaIcon = area.image
-                    ? '<img src="' + escapeHtml(area.image) + '" alt="" loading="lazy" decoding="async">'
-                    : '<svg class="wh-svg-icon wh-svg-area" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg>';
+                    ? '<img src="' + thumb(area.image) + '" loading="lazy" decoding="async" alt="">'
+                    : '<svg class="wh-svg-icon wh-svg-area" viewBox="0 0 256 256" aria-hidden="true"><path d="M112,56v48a8,8,0,0,1-8,8H56a8,8,0,0,1-8-8V56a8,8,0,0,1,8-8h48A8,8,0,0,1,112,56Zm88-8H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V56A8,8,0,0,0,200,48Zm-96,96H56a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,104,144Zm96,0H152a8,8,0,0,0-8,8v48a8,8,0,0,0,8,8h48a8,8,0,0,0,8-8V152A8,8,0,0,0,200,144Z" opacity=".35"/><path d="M200,136H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48ZM104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Z"/></svg>';
                 html += '<div class="zone-area-card' + (area.image ? ' has-image' : '') + '" onclick="openAreaItems(' + area.id + ',\'' + escapeHtml(area.name).replace(/'/g, "\\'") + '\')" tabindex="0" role="button" aria-label="' + escapeHtml(area.name) + '">';
                 html += '<button class="zone-area-edit" onclick="event.stopPropagation();openEditAreaModal(' + area.id + ',\'' + escapeHtml(area.name).replace(/'/g, "\\'") + '\',\'' + escapeHtml(area.description || '').replace(/'/g, "\\'") + '\')" title="' + t('editBtn') + '" aria-label="' + t('editBtn') + '"><i class="fas fa-pen"></i></button>';
                 html += '<button class="zone-area-transfer" onclick="event.stopPropagation();openWhAreaTransfer(' + area.id + ')" title="' + t('transferSpace') + '" aria-label="' + t('transferSpace') + '"><i class="fas fa-arrow-right-arrow-left"></i></button>';
@@ -1757,8 +1863,8 @@ function openAreaItems(areaId, areaName) {
                 '</div>' +
                 '<div class="area-item-image" ' + (item.image ? 'onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
                     (item.image
-                        ? '<img src="' + escapeHtml(item.image) + '" alt="' + escapeHtml(item.name) + '" loading="lazy" decoding="async" onerror="this.outerHTML=\'<svg class=&quot;wh-svg-icon wh-svg-item&quot; viewBox=&quot;0 0 24 24&quot; aria-hidden=&quot;true&quot;><path d=&quot;M12 2l9 5v10l-9 5-9-5V7zM12 4.2L5 8v8l7 3.8 7-3.8V8z&quot;/></svg>\'">'
-                        : '<svg class="wh-svg-icon wh-svg-item area-item-svg-placeholder" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l9 5v10l-9 5-9-5V7zM12 4.2L5 8v8l7 3.8 7-3.8V8z"/></svg>') +
+                        ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" alt="' + escapeHtml(item.name) + '" onerror="this.outerHTML=\'<svg class=&quot;wh-svg-icon wh-svg-item&quot; viewBox=&quot;0 0 256 256&quot; aria-hidden=&quot;true&quot;><path d=&quot;M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.16a8,8,0,0,1-4.16-7V80.2a8,8,0,0,1,.7-3.27Z&quot; opacity=&quot;.35&quot;/><path d=&quot;M223.68,66.15,135.68,18h0a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32h0l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z&quot;/></svg>\'">'
+                        : '<svg class="wh-svg-icon wh-svg-item area-item-svg-placeholder" viewBox="0 0 256 256" aria-hidden="true"><path d="M128,129.09V232a8,8,0,0,1-3.84-1l-88-48.16a8,8,0,0,1-4.16-7V80.2a8,8,0,0,1,.7-3.27Z" opacity=".35"/><path d="M223.68,66.15,135.68,18h0a15.88,15.88,0,0,0-15.36,0l-88,48.17a16,16,0,0,0-8.32,14v95.64a16,16,0,0,0,8.32,14l88,48.17a15.88,15.88,0,0,0,15.36,0l88-48.17a16,16,0,0,0,8.32-14V80.18A16,16,0,0,0,223.68,66.15ZM128,32h0l80.34,44L128,120,47.66,76ZM40,90l80,43.78v85.79L40,175.82Zm96,129.57V133.82L216,90v85.78Z"/></svg>') +
                     '<label class="area-item-upload-overlay" title="' + t('chooseImage') + '" aria-label="' + t('chooseImage') + '">' +
                         '<i class="fas fa-camera"></i>' +
                         '<input type="file" accept="image/jpeg,image/jpg,image/png,image/webp" style="display:none" onchange="uploadZoneItemImg(' + item.id + ',this.files[0])">' +
@@ -2223,6 +2329,9 @@ function _kindAllowsDestination(kind, destType) {
     if (kind === 'wh-zone' || kind === 'wh-area') {
         return destType === 'department' || destType === 'warehouse';
     }
+    // An employee account can only work inside its own department.
+    var ownDeptOnly = window.CURRENT_USER && window.CURRENT_USER.role === 'employee';
+    if (ownDeptOnly && destType !== 'swap-list') return false;
     // Department-side sources: another dept (same list type) OR swap list type.
     if (kind === 'dept-item' || kind === 'dept-equipment') {
         return destType === 'department' || destType === 'swap-list';
@@ -2491,6 +2600,7 @@ function switchDeptTab(tab) {
 // ============ Departments ============
 async function renderDepartments() {
     var grid = document.getElementById('deptGrid');
+    showSkeleton(grid, '/departments', 6);
     try {
         var depts = await API.getDepartments();
         grid.innerHTML = '';
@@ -2510,6 +2620,7 @@ async function renderDepartments() {
             var card = document.createElement('div');
             card.className = 'dept-card';
             card.onclick = function() { currentDeptId = d.id; navigateTo('dept-detail'); };
+            card.dataset.prefetch = '/departments/' + d.id;
             card.innerHTML =
                 '<div class="dept-card-actions">' +
                     '<button class="dept-card-action dept-card-action-edit" onclick="event.stopPropagation();openEditDeptModal(' + d.id + ')" title="' + t('editDepartment') + '" aria-label="' + t('editDepartment') + '"><i class="fas fa-pen"></i></button>' +
@@ -2656,7 +2767,7 @@ function _renderReassignList(emps) {
     list.innerHTML = emps.map(function(e) {
         var safe = escapeHtml(e.name).replace(/'/g, "\\'");
         return '<button type="button" class="reassign-emp-row" onclick="pickReassignManager(\'' + safe + '\')">' +
-            (e.photo ? '<img src="' + escapeHtml(e.photo) + '" alt="">' : '<span class="reassign-emp-avatar"><i class="fas fa-user"></i></span>') +
+            (e.photo ? '<img src="' + thumb(e.photo) + '" loading="lazy" decoding="async" alt="">' : '<span class="reassign-emp-avatar"><i class="fas fa-user"></i></span>') +
             '<span class="reassign-emp-info">' +
                 '<span class="reassign-emp-name">' + escapeHtml(e.name) + '</span>' +
                 (e.job_title ? '<span class="reassign-emp-title">' + escapeHtml(e.job_title) + '</span>' : '') +
@@ -2698,16 +2809,7 @@ async function showAllDeptEquipment() {
     body.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> ' + t('loading') + '</div>';
     document.getElementById('allDeptEquipPanel').classList.add('active');
     try {
-        var depts = await API.getDepartments();
-        var allItems = [];
-        for (var i = 0; i < depts.length; i++) {
-            var detail = await API.getDepartment(depts[i].id);
-            (detail.items || []).forEach(function(item) {
-                item._deptName = detail.name;
-                item._deptId = detail.id;
-                allItems.push(item);
-            });
-        }
+        var allItems = await API.getAllDeptItems();
         body.innerHTML = '';
         if (allItems.length === 0) {
             body.innerHTML = '<div class="empty-state"><i class="fas fa-tools"></i><p>' + t('noItems') + '</p></div>';
@@ -2716,14 +2818,14 @@ async function showAllDeptEquipment() {
         allItems.forEach(function(item) {
             var card = document.createElement('div');
             card.className = 'all-equip-card';
-            card.onclick = function() { closeModal('allDeptEquipPanel'); currentDeptId = item._deptId; navigateTo('dept-detail'); };
+            card.onclick = function() { closeModal('allDeptEquipPanel'); currentDeptId = item.department_id; navigateTo('dept-detail'); };
             card.innerHTML =
                 '<div class="all-equip-card-img">' +
-                    (item.image ? '<img src="' + escapeHtml(item.image) + '" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
+                    (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
                 '</div>' +
                 '<div class="all-equip-card-info">' +
                     '<div class="all-equip-card-name">' + escapeHtml(item.name) + '</div>' +
-                    '<div class="all-equip-card-meta"><i class="fas fa-building"></i> ' + escapeHtml(item._deptName) + '</div>' +
+                    '<div class="all-equip-card-meta"><i class="fas fa-building"></i> ' + escapeHtml(item.department_name) + '</div>' +
                     '<div class="all-equip-card-meta"><i class="fas fa-sort-numeric-up"></i> x' + Number(item.qty) + '</div>' +
                     (item.employee_name ? '<div class="all-equip-card-meta"><i class="fas fa-user"></i> ' + escapeHtml(item.employee_name) + '</div>' : '') +
                 '</div>';
@@ -2747,17 +2849,7 @@ async function showAllCustodyItems() {
     body.innerHTML = '<div class="loading-spinner"><i class="fas fa-spinner fa-spin"></i> ' + t('loading') + '</div>';
     document.getElementById('allCustodyPanel').classList.add('active');
     try {
-        var employees = await API.getEmployees();
-        var allItems = [];
-        for (var i = 0; i < employees.length; i++) {
-            var detail = await API.getEmployee(employees[i].id);
-            (detail.items || []).forEach(function(item) {
-                item._empName = detail.name;
-                item._empId = detail.id;
-                item._empPhoto = detail.photo;
-                allItems.push(item);
-            });
-        }
+        var allItems = await API.getAllCustodyItems();
         _allCustodyCache = allItems;
         body.innerHTML = '';
         if (allItems.length === 0) {
@@ -2781,14 +2873,14 @@ async function showAllCustodyItems() {
 
             var card = document.createElement('div');
             card.className = 'all-custody-card';
-            card.onclick = function() { closeModal('allCustodyPanel'); currentEmpId = item._empId; navigateTo('emp-detail'); };
+            card.onclick = function() { closeModal('allCustodyPanel'); currentEmpId = item.employee_id; navigateTo('emp-detail'); };
             card.innerHTML =
                 '<div class="all-custody-card-img">' +
-                    (item.image ? '<img src="' + escapeHtml(item.image) + '" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-box\\\'></i>\'">' : '<i class="fas fa-box"></i>') +
+                    (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-box\\\'></i>\'">' : '<i class="fas fa-box"></i>') +
                 '</div>' +
                 '<div class="all-custody-card-info">' +
                     '<div class="all-equip-card-name">' + escapeHtml(item.name) + '</div>' +
-                    '<div class="all-equip-card-meta"><i class="fas fa-user"></i> ' + escapeHtml(item._empName) + '</div>' +
+                    '<div class="all-equip-card-meta"><i class="fas fa-user"></i> ' + escapeHtml(item.holder_name) + '</div>' +
                     (durationText ? '<div class="all-equip-card-meta"><i class="fas fa-clock"></i> ' + durationText + '</div>' : '') +
                     '<div class="all-equip-card-meta"><span class="history-status-badge ' + statusCls + '">' + escapeHtml(statusLabel) + '</span></div>' +
                 '</div>';
@@ -2805,7 +2897,7 @@ function printAllCustodyItems() {
         title: t('allCustodyReportTitle'),
         orientation: 'landscape',
         columns: [
-            { label: t('employeeName'), value: function(r){ return r._empName || ''; } },
+            { label: t('employeeName'), value: function(r){ return r.holder_name || ''; } },
             { label: t('itemName'), value: function(r){ return r.name || ''; } },
             { label: t('category'), value: function(r){ return r.entity_type === 'equipment' ? t('equipment') : t('items'); } },
             { label: t('qty'), value: function(r){ return r.qty; } },
@@ -2829,6 +2921,7 @@ function printAllCustodyItems() {
 // ============ Employees ============
 async function renderEmployees() {
     var grid = document.getElementById('empGrid');
+    showSkeleton(grid, '/employees', 9);
     try {
         var employees = await API.getEmployees();
         grid.innerHTML = '';
@@ -2846,12 +2939,13 @@ async function renderEmployees() {
             var card = document.createElement('div');
             card.className = 'emp-card';
             card.onclick = function() { currentEmpId = emp.id; navigateTo('emp-detail'); };
+            card.dataset.prefetch = '/employees/' + emp.id;
             card.innerHTML = '<button class="btn-icon emp-card-delete" onclick="event.stopPropagation();deleteEmployee(' + emp.id + ')"><i class="fas fa-trash-alt" style="color:var(--danger)"></i></button>' +
                 '<div class="emp-card-top">' +
-                '<div class="emp-avatar">' + (emp.photo ? '<img src="' + escapeHtml(emp.photo) + '" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-user\\\'></i>\'">' : '<i class="fas fa-user"></i>') + '</div>' +
+                '<div class="emp-avatar">' + (emp.photo ? '<img src="' + thumb(emp.photo) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-user\\\'></i>\'">' : '<i class="fas fa-user"></i>') + '</div>' +
                 '<div>' +
                 '<div class="emp-card-name">' + escapeHtml(emp.name) + '</div>' +
-                '<div class="emp-card-title"><i class="fas fa-briefcase" style="font-size:10px;opacity:0.6;margin-right:4px"></i>' + escapeHtml(emp.job_title || '') + '</div>' +
+                '<div class="emp-card-title"><i class="fas fa-briefcase" style="font-size:11px;opacity:0.7;margin-inline-end:4px"></i>' + escapeHtml(emp.job_title || '') + '</div>' +
                 (emp.department_name ? '<div class="emp-card-dept" onclick="event.stopPropagation();currentDeptId=' + (emp.department_id || 0) + ';navigateTo(\'dept-detail\')"><i class="fas fa-building"></i> ' + escapeHtml(emp.department_name) + '</div>' : '') +
                 '</div></div>' +
                 '<div class="emp-card-footer">' +
@@ -2921,8 +3015,13 @@ async function renderDeptDetail() {
     if (!currentDeptId) return;
 
     try {
-        currentDeptData = await API.getDepartment(currentDeptId);
-        var dept = currentDeptData;
+        var deptId = currentDeptId;
+        // Never show the previous department under the new one's page.
+        document.getElementById('page-dept-detail').classList.toggle('is-loading', _deptTabFor !== deptId && !API.has('/departments/' + deptId));
+        var dept = await API.getDepartment(deptId);
+        if (currentDeptId !== deptId) return;
+        currentDeptData = dept;
+        document.getElementById('page-dept-detail').classList.remove('is-loading');
 
         // Render header
         var nameEl = header.querySelector('.dept-detail-name');
@@ -2930,18 +3029,20 @@ async function renderDeptDetail() {
         var imgEl = header.querySelector('.dept-detail-image');
         if (imgEl) {
             imgEl.innerHTML = dept.image
-                ? '<img src="' + escapeHtml(dept.image) + '" onclick="openImageViewer(\'' + escapeHtml(dept.image) + '\')" style="cursor:pointer">'
+                ? '<img src="' + thumb(dept.image) + '" loading="lazy" decoding="async" onclick="openImageViewer(\'' + escapeHtml(dept.image) + '\')" style="cursor:pointer">'
                 : '<i class="fas fa-building" style="font-size:32px;color:var(--text-muted)"></i>';
         }
 
         // Default landing tab is Items (per the new order: Items → Equipment → Incoming → Record).
         // We toggle by id so reordering the buttons or content divs in HTML can't drift them apart.
-        switchDeptDetailTab('items');
+        // Only when the page is opened: a refresh keeps the tab the user is on.
+        if (_deptTabFor !== deptId) switchDeptDetailTab('items');
+        _deptTabFor = deptId;
 
-        await renderEquipmentTab();
-        await renderHistoryTab();
-        await renderItemsTab();
+        renderItemsTab();
+        renderEquipmentTab();
         renderIncomingTab();
+        renderHistoryTab();
 
     } catch (e) {
         showToast(t('failedLoad'), 'error');
@@ -2994,7 +3095,7 @@ function renderIncomingTab() {
                 '<div class="incoming-card-banner" style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(245,158,11,0.05));color:#f59e0b;border-bottom:1px solid rgba(245,158,11,0.2)"><i class="fas fa-inbox"></i> ' + (t('underTempCustody') || 'Temp Custody') + '</div>' +
                 '<div class="incoming-card-body">' +
                     '<div class="incoming-card-visual">' +
-                        (it.item_image ? '<img src="' + escapeHtml(it.item_image) + '">' : '<i class="fas ' + storageIcon + '"></i>') +
+                        (it.item_image ? '<img src="' + thumb(it.item_image) + '" loading="lazy" decoding="async">' : '<i class="fas ' + storageIcon + '"></i>') +
                     '</div>' +
                     '<div class="incoming-card-info">' +
                         '<div class="incoming-card-name">' + escapeHtml(it.item_name || '') + '</div>' +
@@ -3015,7 +3116,7 @@ function renderIncomingTab() {
                 '<div class="incoming-card-banner"><i class="fas fa-inbox"></i> ' + t('underTempCustody') + '</div>' +
                 '<div class="incoming-card-body">' +
                     '<div class="incoming-card-visual">' +
-                        (it.image ? '<img src="' + escapeHtml(it.image) + '">' : '<i class="fas ' + typeIcon + '"></i>') +
+                        (it.image ? '<img src="' + thumb(it.image) + '" loading="lazy" decoding="async">' : '<i class="fas ' + typeIcon + '"></i>') +
                     '</div>' +
                     '<div class="incoming-card-info">' +
                         '<div class="incoming-card-name">' + escapeHtml(it.name || '') + '</div>' +
@@ -3158,14 +3259,13 @@ async function renderEquipmentTab() {
             (isOut ? '<div class="equip-out-banner"><i class="fas fa-user-clock"></i> ' + t('outOfDeptCustody') + '</div>' : '') +
             '<div class="equip-card-top">' +
                 '<div class="equip-card-visual"' + (item.image ? ' onclick="event.stopPropagation();openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
-                    (item.image ? '<img src="' + escapeHtml(item.image) + '" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cog equip-spin-icon\\\'></i>\'">' : '<i class="fas fa-cog equip-spin-icon"></i>') +
+                    (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cog equip-spin-icon\\\'></i>\'">' : '<i class="fas fa-cog equip-spin-icon"></i>') +
                     '<span class="equip-card-qty">x' + Number(item.qty || 0) + '</span>' +
-                    conditionBadgeHtml(cond) +
                 '</div>' +
                 '<div class="equip-card-head">' +
                     '<div class="equip-card-name" title="' + escapeHtml(item.name || '') + '">' + escapeHtml(item.name || '') + '</div>' +
                     (item.description ? '<div class="equip-card-desc">' + escapeHtml(item.description) + '</div>' : '') +
-                    '<div class="equip-card-status-wrap">' +
+                    '<div class="equip-card-status-wrap">' + conditionBadgeHtml(cond) +
                         '<span class="equip-status-pill ' + statusCls + '"><i class="fas ' + (isOut ? 'fa-user-clock' : 'fa-check-circle') + '"></i> ' + escapeHtml(statusLabel) + '</span>' +
                         (custodian ? '<span class="equip-custodian-pill" onclick="event.stopPropagation();if(' + ((active && active.to_employee_id) || item.employee_id || 0) + '){currentEmpId=' + ((active && active.to_employee_id) || item.employee_id || 0) + ';navigateTo(\'emp-detail\')}"><i class="fas fa-user"></i> ' + escapeHtml(custodian) + '</span>' : '') +
                     '</div>' +
@@ -3256,12 +3356,11 @@ async function renderHistoryTab() {
     // Populate employee dropdown
     var empSelect = document.getElementById('historyEmpSelect');
     empSelect.innerHTML = '<option value="">' + t('responsibleEmployee') + '</option>';
-    try {
-        var allEmps = await API.getEmployees();
-        allEmps.forEach(function(e) {
-            empSelect.innerHTML += '<option value="' + e.id + '">' + escapeHtml(e.name) + '</option>';
-        });
-    } catch (e) { /* ignore */ }
+    API.getEmployees().then(function(allEmps) {
+        empSelect.innerHTML = '<option value="">' + t('responsibleEmployee') + '</option>' + allEmps.map(function(e) {
+            return '<option value="' + e.id + '">' + escapeHtml(e.name) + '</option>';
+        }).join('');
+    }).catch(function() { /* the list stays empty */ });
 
     timeline.innerHTML = '';
     if (history.length === 0) {
@@ -3275,7 +3374,7 @@ async function renderHistoryTab() {
                 '<button class="btn-icon" onclick="deleteHistory(' + h.id + ')" title="' + t('delete') + '"><i class="fas fa-trash-alt" style="font-size:11px;color:var(--danger)"></i></button>' +
                 '</div>' +
                 '<div style="display:flex;align-items:center;gap:10px">' +
-                (h.employee_photo ? '<img src="' + escapeHtml(h.employee_photo) + '" style="width:32px;height:32px;border-radius:8px;object-fit:cover">' : '') +
+                (h.employee_photo ? '<img src="' + thumb(h.employee_photo) + '" loading="lazy" decoding="async" style="width:32px;height:32px;border-radius:8px;object-fit:cover">' : '') +
                 '<div>' +
                 '<div class="history-entry-name" onclick="currentEmpId=' + (h.employee_id || 0) + ';navigateTo(\'emp-detail\')" style="cursor:pointer">' + escapeHtml(h.employee_name || t('unknown')) + '</div>' +
                 '<div class="history-entry-title">' + escapeHtml(h.job_title || '') + '</div>' +
@@ -3330,14 +3429,13 @@ async function renderItemsTab() {
         card.innerHTML =
             (isOut ? '<div class="out-custody-banner"><i class="fas fa-user-clock"></i> ' + t('outOfDeptCustody') + '</div>' : '') +
             '<div class="dept-item-v2-visual"' + (item.image ? ' onclick="event.stopPropagation();openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
-                (item.image ? '<img src="' + escapeHtml(item.image) + '" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
+                (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-cube\\\'></i>\'">' : '<i class="fas fa-cube"></i>') +
                 '<div class="dept-item-v2-qty"><span>x' + Number(item.qty) + '</span></div>' +
-                conditionBadgeHtml(cond) +
             '</div>' +
             '<div class="dept-item-v2-body">' +
                 '<div class="dept-item-v2-name">' + escapeHtml(item.name) + '</div>' +
                 (item.description ? '<div class="dept-item-v2-desc">' + escapeHtml(item.description) + '</div>' : '') +
-                '<div class="dept-item-v2-meta">' +
+                '<div class="dept-item-v2-meta">' + conditionBadgeHtml(cond) +
                     (custodianName ? '<span class="dept-item-v2-tag tag-custodian" onclick="event.stopPropagation();if(' + (active.to_employee_id || 0) + '){currentEmpId=' + (active.to_employee_id || 0) + ';navigateTo(\'emp-detail\')}" style="cursor:pointer"><i class="fas fa-user"></i> ' + escapeHtml(custodianName) + '</span>' :
                      (item.employee_name ? '<span class="dept-item-v2-tag" onclick="event.stopPropagation();if(' + (item.employee_id || 0) + '){currentEmpId=' + (item.employee_id || 0) + ';navigateTo(\'emp-detail\')}" style="cursor:pointer"><i class="fas fa-user"></i> ' + escapeHtml(item.employee_name) + '</span>' : '')) +
                     (custodyDates ? '<span class="dept-item-v2-tag tag-period"><i class="fas fa-calendar-alt"></i> ' + escapeHtml(custodyDates) + '</span>' :
@@ -3693,6 +3791,11 @@ function setTransferMode(mode) {
 }
 
 async function openCovenantModal(item) {
+    // Ask for everything at once; the lists below then only wait for the slowest.
+    var historyLoad = item.entity_type === 'equipment' ? API.getEquipmentCovenant(item.id) : API.getCovenantHistory(item.id);
+    historyLoad.catch(function() {});
+    API.prefetch('/employees');
+    API.prefetch('/departments');
     currentCovenantItemId = item.id;
     currentCovenantEntity = item.entity_type === 'equipment' ? 'equipment' : 'item';
     setTransferMode('employee');
@@ -3742,9 +3845,8 @@ async function openCovenantModal(item) {
 
     // Load covenant history (entity-aware)
     try {
-        var history = currentCovenantEntity === 'equipment'
-            ? await API.getEquipmentCovenant(item.id)
-            : await API.getCovenantHistory(item.id);
+        var history = await historyLoad;
+        if (currentCovenantItemId !== item.id) return;
         timeline.innerHTML = '';
         var active = null;
         if (history && history.length) {
@@ -3784,7 +3886,7 @@ async function openCovenantModal(item) {
                     '<button class="btn-icon" onclick="deleteCovenantEntry(' + h.id + ')"><i class="fas fa-trash-alt" style="font-size:11px;color:var(--danger)"></i></button>' +
                     '</div>' +
                     '<div style="display:flex;align-items:center;gap:10px">' +
-                    (h.employee_photo ? '<img src="' + escapeHtml(h.employee_photo) + '" style="width:32px;height:32px;border-radius:8px;object-fit:cover">' : '<i class="fas ' + recipientIcon + '" style="font-size:18px;color:var(--text-muted);width:32px;text-align:center"></i>') +
+                    (h.employee_photo ? '<img src="' + thumb(h.employee_photo) + '" loading="lazy" decoding="async" style="width:32px;height:32px;border-radius:8px;object-fit:cover">' : '<i class="fas ' + recipientIcon + '" style="font-size:18px;color:var(--text-muted);width:32px;text-align:center"></i>') +
                     '<div>' +
                     '<div class="history-entry-name">' + escapeHtml(recipientName) + '</div>' +
                     '<div class="history-entry-title">' + escapeHtml(h.job_title || '') + condText + '</div>' +
@@ -4030,14 +4132,18 @@ async function renderEmpDetail() {
     if (!currentEmpId) return;
 
     try {
-        currentEmpData = await API.getEmployee(currentEmpId);
-        var emp = currentEmpData;
+        var empId = currentEmpId, page = document.getElementById('page-emp-detail');
+        page.classList.toggle('is-loading', !(currentEmpData && currentEmpData.id === empId) && !API.has('/employees/' + empId));
+        var emp = await API.getEmployee(empId);
+        if (currentEmpId !== empId) return;
+        currentEmpData = emp;
+        page.classList.remove('is-loading');
 
         // Header
         var header = document.getElementById('empDetailHeader');
         var avatarEl = header.querySelector('.emp-detail-avatar');
         if (avatarEl) {
-            avatarEl.innerHTML = (emp.photo ? '<img src="' + escapeHtml(emp.photo) + '" onclick="openImageViewer(\'' + escapeHtml(emp.photo) + '\')" style="cursor:pointer">' : '<i class="fas fa-user" style="font-size:40px;color:var(--text-muted)"></i>') +
+            avatarEl.innerHTML = (emp.photo ? '<img src="' + thumb(emp.photo) + '" loading="lazy" decoding="async" onclick="openImageViewer(\'' + escapeHtml(emp.photo) + '\')" style="cursor:pointer">' : '<i class="fas fa-user" style="font-size:40px;color:var(--text-muted)"></i>') +
                 '<label class="btn-icon emp-avatar-upload" style="cursor:pointer;position:absolute;bottom:0;right:0"><i class="fas fa-camera" style="font-size:12px"></i><input type="file" accept="image/*" style="display:none" onchange="uploadEmployeePhoto(' + emp.id + ',this.files[0])"></label>';
         }
         var nameEl = header.querySelector('.emp-detail-name');
@@ -4150,7 +4256,7 @@ function renderEmpHistoryList() {
         card.innerHTML =
             '<div class="emp-history-card-strip ' + statusCls + '"></div>' +
             '<div class="emp-history-card-head">' +
-                '<div class="emp-history-card-icon"' + (h.item_image ? ' style="background-image:url(\'' + escapeHtml(h.item_image) + '\');background-size:cover;background-position:center"' : '') + '>' +
+                '<div class="emp-history-card-icon"' + (h.item_image ? ' style="background-image:url(\'' + thumb(h.item_image) + '\');background-size:cover;background-position:center"' : '') + '>' +
                     (h.item_image ? '' : '<i class="fas fa-box"></i>') +
                 '</div>' +
                 '<div class="emp-history-card-titles">' +
@@ -4214,7 +4320,7 @@ async function renderEmpItems() {
                 '<div class="custody-v2-status-strip ' + statusCls + '"></div>' +
                 '<div class="custody-v2-top">' +
                     '<div class="custody-v2-img"' + (item.image ? ' onclick="openImageViewer(\'' + escapeHtml(item.image) + '\')" style="cursor:pointer"' : '') + '>' +
-                        (item.image ? '<img src="' + escapeHtml(item.image) + '" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-box\\\'></i>\'">' : '<i class="fas fa-box"></i>') +
+                        (item.image ? '<img src="' + thumb(item.image) + '" loading="lazy" decoding="async" onerror="this.parentElement.innerHTML=\'<i class=\\\'fas fa-box\\\'></i>\'">' : '<i class="fas fa-box"></i>') +
                         '<div class="custody-v2-qty-badge">x' + Number(item.qty) + '</div>' +
                     '</div>' +
                     '<div class="custody-v2-info">' +
@@ -4264,7 +4370,7 @@ async function renderEmpItems() {
                 var safeName = escapeHtml(item.item_name || '').replace(/'/g, "\\'");
                 card.innerHTML =
                     '<div class="incoming-card-banner" style="background:linear-gradient(135deg,rgba(245,158,11,0.2),rgba(245,158,11,0.05));color:#f59e0b;border-bottom:1px solid rgba(245,158,11,0.2);padding:6px 10px;font-size:11px;font-weight:600;display:flex;align-items:center;gap:6px"><i class="fas fa-inbox"></i> ' + (t('underTempCustody') || 'Temp Custody') + '</div>' +
-                    '<div class="equip-card-img">' + (item.item_image ? '<img src="' + escapeHtml(item.item_image) + '">' : '<i class="fas ' + (item.entity_type === 'locker_item' ? 'fa-box-open' : 'fa-warehouse') + '"></i>') + (item.qty != null ? '<div class="custody-v2-qty-badge">x' + Number(item.qty) + '</div>' : '') + '</div>' +
+                    '<div class="equip-card-img">' + (item.item_image ? '<img src="' + thumb(item.item_image) + '" loading="lazy" decoding="async">' : '<i class="fas ' + (item.entity_type === 'locker_item' ? 'fa-box-open' : 'fa-warehouse') + '"></i>') + (item.qty != null ? '<div class="custody-v2-qty-badge">x' + Number(item.qty) + '</div>' : '') + '</div>' +
                     '<div class="equip-card-body">' +
                         '<div class="equip-card-name">' + escapeHtml(item.item_name || '') + '</div>' +
                         '<div class="equip-card-meta"><i class="fas ' + (item.entity_type === 'locker_item' ? 'fa-box-open' : 'fa-warehouse') + '"></i> ' + escapeHtml(item.locker_name || item.zone_name || '') + '</div>' +
@@ -4761,7 +4867,8 @@ function updateAddBtnVisibility() {
 
 (async function bootAuth() {
     try {
-        var res = await API.me();
+        // The server writes the signed-in user into the page; ask only if it did not.
+        var res = window.__ME__ ? { user: window.__ME__ } : await API.me();
         window.CURRENT_USER = res.user || res;
         applyRoleClass();
         renderUserBadge();
@@ -5294,6 +5401,9 @@ applyTheme();
 applyLanguage();
 
 (function restoreNavState() {
+    // The home page opens without navigateTo, so give it its title and alert count.
+    updatePageTitle();
+    updateAlertBadge();
     var raw;
     try { raw = localStorage.getItem('navState'); } catch (e) {}
     if (!raw) { loadHomeCounts(); return; }
