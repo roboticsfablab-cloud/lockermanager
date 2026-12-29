@@ -5,18 +5,24 @@ const client = createClient({
     authToken: process.env.TURSO_AUTH_TOKEN,
 });
 
-let initialized = false;
+let ready = null;
 
 const SCHEMA_VERSION = 9;
 
-async function ensureTables() {
-    if (initialized) return;
+// Runs once per process; requests arriving meanwhile share the same check.
+function ensureTables() {
+    if (!ready) ready = migrate().catch(err => { ready = null; throw err; });
+    return ready;
+}
 
-    await client.execute(`CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP)`);
-    const verRes = await client.execute(`SELECT COALESCE(MAX(version), 0) AS v FROM schema_version`);
-    if (Number(verRes.rows[0].v) >= SCHEMA_VERSION) {
-        initialized = true;
-        return;
+async function migrate() {
+    // One round trip in the normal case (the table exists and is current).
+    try {
+        const v = await client.execute('SELECT COALESCE(MAX(version), 0) AS v FROM schema_version');
+        if (Number(v.rows[0].v) >= SCHEMA_VERSION) return;
+    } catch (e) {
+        if (!/no such table/i.test(e.message)) throw e;
+        await client.execute('CREATE TABLE IF NOT EXISTS schema_version (version INTEGER PRIMARY KEY, applied_at DATETIME DEFAULT CURRENT_TIMESTAMP)');
     }
 
     await client.batch([
@@ -333,7 +339,6 @@ async function ensureTables() {
     ], 'write');
 
     await client.execute({ sql: `INSERT OR IGNORE INTO schema_version (version) VALUES (?)`, args: [SCHEMA_VERSION] });
-    initialized = true;
 }
 
 module.exports = { client, ensureTables };

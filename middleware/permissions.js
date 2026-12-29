@@ -48,7 +48,9 @@ async function resolveDeptFromReq(db, req) {
         const r = await db.execute({ sql: 'SELECT item_id, entity_type FROM covenant_history WHERE id = ?', args: [Number(covId)] });
         if (!r.rows.length) return null;
         const itemId = Number(r.rows[0].item_id);
-        const table = r.rows[0].entity_type === 'equipment' ? 'department_equipment' : 'department_items';
+        // Custody on locker / warehouse stock belongs to no department.
+        const table = { item: 'department_items', equipment: 'department_equipment' }[r.rows[0].entity_type];
+        if (!table) return null;
         const r2 = await db.execute({ sql: `SELECT department_id FROM ${table} WHERE id = ?`, args: [itemId] });
         return r2.rows.length ? Number(r2.rows[0].department_id) : null;
     }
@@ -61,6 +63,22 @@ async function resolveDeptFromReq(db, req) {
     }
 
     return null;
+}
+
+// The guards below check where a request's item comes FROM; this checks where it is
+// going. Employee accounts may not send stock into storage or to anyone outside
+// their department. Answers the request and returns true when refused.
+async function outsideOwnDepartment(db, req, res, { storage, department_id, employee_id }) {
+    if (!isEmployee(req.user)) return false;
+    const own = Number(req.user.department_id);
+    let ok = !storage && (department_id === undefined || department_id === null || Number(department_id) === own);
+    if (ok && employee_id) {
+        const r = await db.execute({ sql: 'SELECT department_id FROM employees WHERE id = ?', args: [employee_id] });
+        ok = r.rows.length > 0 && Number(r.rows[0].department_id) === own;
+    }
+    if (ok) return false;
+    res.status(403).json({ error: 'You can only do this within your own department', code: 'OUTSIDE_DEPARTMENT' });
+    return true;
 }
 
 function makeDepartmentsGuard(db) {
@@ -76,7 +94,7 @@ function makeDepartmentsGuard(db) {
                 return res.status(403).json({ error: 'No department is assigned to your account. Ask a manager to link it.' });
             }
 
-            if (req.method === 'GET' && (req.path === '/' || req.path === '')) {
+            if (req.method === 'GET' && ['', '/', '/all-items'].includes(req.path)) {
                 return next(); // handler filters to own dept
             }
 
@@ -113,7 +131,7 @@ function makeEmployeesGuard(db) {
 
             // List + POST (create) flow through; handler filters GET to own dept,
             // and for POST we check the supplied department_id matches.
-            if (req.method === 'GET' && (req.path === '/' || req.path === '')) return next();
+            if (req.method === 'GET' && ['', '/', '/custody-items'].includes(req.path)) return next();
 
             if (req.method === 'POST' && (req.path === '/' || req.path === '')) {
                 const bodyDeptId = req.body && req.body.department_id;
@@ -153,6 +171,7 @@ module.exports = {
     isEmployee,
     managerOnly,
     readOnlyForNonManager,
+    outsideOwnDepartment,
     makeDepartmentsGuard,
     makeEmployeesGuard,
 };

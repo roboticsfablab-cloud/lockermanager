@@ -1,15 +1,9 @@
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
-const cloudinary = require('cloudinary').v2;
-const { Readable } = require('stream');
+const { uploadToCloudinary } = require('../lib/upload');
+const { patchRow } = require('../lib/rows');
 const router = express.Router();
-
-cloudinary.config({
-    cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
-    api_key: process.env.CLOUDINARY_API_KEY,
-    api_secret: process.env.CLOUDINARY_API_SECRET,
-});
 
 const upload = multer({
     storage: multer.memoryStorage(),
@@ -20,16 +14,6 @@ const upload = multer({
         else cb(new Error('Only image files are allowed'));
     }
 });
-
-function uploadToCloudinary(buffer) {
-    return new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-            { folder: 'locker-manager/lockers' },
-            (error, result) => { if (error) reject(error); else resolve(result); }
-        );
-        Readable.from(buffer).pipe(stream);
-    });
-}
 
 module.exports = function (db) {
 
@@ -48,10 +32,11 @@ module.exports = function (db) {
     });
 
     router.get('/:id', async (req, res) => {
-        const lockerResult = await db.execute({ sql: 'SELECT * FROM lockers WHERE id = ?', args: [req.params.id] });
+        const [lockerResult, itemsResult] = await db.batch([
+            { sql: 'SELECT * FROM lockers WHERE id = ?', args: [req.params.id] },
+            { sql: `SELECT i.*, ch.id AS custody_id, ch.to_employee_id AS custody_emp_id, e.name AS custody_emp_name, ch.to_department_id AS custody_dept_id, d.name AS custody_dept_name, ch.start_date AS custody_start, ch.end_date AS custody_end FROM items i LEFT JOIN covenant_history ch ON ch.item_id=i.id AND ch.entity_type='locker_item' AND ch.status='active' LEFT JOIN employees e ON e.id=ch.to_employee_id LEFT JOIN departments d ON d.id=ch.to_department_id WHERE i.locker_id=? ORDER BY i.created_at, i.id`, args: [req.params.id] },
+        ], 'read');
         if (lockerResult.rows.length === 0) return res.status(404).json({ error: 'Locker not found' });
-
-        const itemsResult = await db.execute({ sql: `SELECT i.*, ch.id AS custody_id, ch.to_employee_id AS custody_emp_id, e.name AS custody_emp_name, ch.to_department_id AS custody_dept_id, d.name AS custody_dept_name, ch.start_date AS custody_start, ch.end_date AS custody_end FROM items i LEFT JOIN covenant_history ch ON ch.item_id=i.id AND ch.entity_type='locker_item' AND ch.status='active' LEFT JOIN employees e ON e.id=ch.to_employee_id LEFT JOIN departments d ON d.id=ch.to_department_id WHERE i.locker_id=? ORDER BY i.created_at`, args: [req.params.id] });
         res.json({ ...lockerResult.rows[0], items: itemsResult.rows });
     });
 
@@ -86,35 +71,27 @@ module.exports = function (db) {
             const conflict = await db.execute({ sql: 'SELECT id FROM lockers WHERE id = ?', args: [newId] });
             if (conflict.rows.length > 0) return res.status(409).json({ error: 'Locker number already in use' });
             // Move FK manually since FK is ON DELETE CASCADE (no ON UPDATE CASCADE in libsql/sqlite by default)
-            await db.execute({ sql: 'INSERT INTO lockers (id, name, min_stock, position, description, image, created_at) SELECT ?, name, min_stock, position, description, image, created_at FROM lockers WHERE id = ?', args: [newId, currentId] });
-            await db.execute({ sql: 'UPDATE items SET locker_id = ? WHERE locker_id = ?', args: [newId, currentId] });
-            await db.execute({ sql: 'DELETE FROM lockers WHERE id = ?', args: [currentId] });
+            await db.batch([
+                { sql: 'INSERT INTO lockers (id, name, min_stock, position, description, image, created_at) SELECT ?, name, min_stock, position, description, image, created_at FROM lockers WHERE id = ?', args: [newId, currentId] },
+                { sql: 'UPDATE items SET locker_id = ? WHERE locker_id = ?', args: [newId, currentId] },
+                { sql: 'DELETE FROM lockers WHERE id = ?', args: [currentId] },
+            ], 'write');
             currentId = newId;
         }
 
-        if (name !== undefined) {
-            await db.execute({ sql: 'UPDATE lockers SET name = ? WHERE id = ?', args: [name, currentId] });
-        }
-        if (description !== undefined) {
-            await db.execute({ sql: 'UPDATE lockers SET description = ? WHERE id = ?', args: [description, currentId] });
-        }
-        if (image !== undefined) {
-            await db.execute({ sql: 'UPDATE lockers SET image = ? WHERE id = ?', args: [image, currentId] });
-        }
-        if (min_stock !== undefined) {
-            await db.execute({ sql: 'UPDATE lockers SET min_stock = ? WHERE id = ?', args: [Math.max(0, parseInt(min_stock)), currentId] });
-        }
-
-        const updated = await db.execute({ sql: 'SELECT * FROM lockers WHERE id = ?', args: [currentId] });
-        res.json(updated.rows[0]);
+        res.json(await patchRow(db, 'lockers', currentId, {
+            name, description, image, min_stock: min_stock === undefined ? undefined : Math.max(0, parseInt(min_stock) || 0)
+        }));
     });
 
     router.delete('/:id', async (req, res) => {
         const locker = await db.execute({ sql: 'SELECT id FROM lockers WHERE id = ?', args: [req.params.id] });
         if (locker.rows.length === 0) return res.status(404).json({ error: 'Locker not found' });
 
-        await db.execute({ sql: 'DELETE FROM items WHERE locker_id = ?', args: [req.params.id] });
-        await db.execute({ sql: 'DELETE FROM lockers WHERE id = ?', args: [req.params.id] });
+        await db.batch([
+            { sql: 'DELETE FROM items WHERE locker_id = ?', args: [req.params.id] },
+            { sql: 'DELETE FROM lockers WHERE id = ?', args: [req.params.id] },
+        ], 'write');
         res.json({ success: true });
     });
 
@@ -124,7 +101,7 @@ module.exports = function (db) {
         const lockerResult = await db.execute({ sql: 'SELECT * FROM lockers WHERE id = ?', args: [req.params.id] });
         if (lockerResult.rows.length === 0) return res.status(404).json({ error: 'Locker not found' });
 
-        const cloudResult = await uploadToCloudinary(req.file.buffer);
+        const cloudResult = await uploadToCloudinary(req.file.buffer, 'lockers');
         await db.execute({ sql: 'UPDATE lockers SET image = ? WHERE id = ?', args: [cloudResult.secure_url, req.params.id] });
 
         const updated = await db.execute({ sql: 'SELECT * FROM lockers WHERE id = ?', args: [req.params.id] });

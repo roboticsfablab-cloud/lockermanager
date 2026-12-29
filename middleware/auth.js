@@ -30,6 +30,11 @@ function requireAuth(req, res, next) {
     }
 }
 
+// The signed-in user, or null. For pages that render either way.
+function readUser(req) {
+    try { return jwt.verify(getTokenFromReq(req), JWT_SECRET); } catch (e) { return null; }
+}
+
 function requireRole(...roles) {
     return (req, res, next) => {
         if (!req.user) return res.status(401).json({ error: 'Authentication required' });
@@ -60,4 +65,4 @@ function htmlAuthGate(req, res, next) {
     }
 }
 
-module.exports = { requireAuth, requireRole, htmlAuthGate, signToken, TOKEN_COOKIE, JWT_SECRET };
+module.exports = { requireAuth, readUser, requireRole, htmlAuthGate, signToken, TOKEN_COOKIE, JWT_SECRET };

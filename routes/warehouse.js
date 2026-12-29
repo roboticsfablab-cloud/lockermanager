@@ -1,8 +1,9 @@
 const express = require('express');
 const multer = require('multer');
 const path = require('path');
-const cloudinary = require('cloudinary').v2;
-const { Readable } = require('stream');
+const { uploadToCloudinary } = require('../lib/upload');
+const { insertRow, patchRow, trimmed } = require('../lib/rows');
+const { storageToDepartment, returnStorageCustody, refused } = require('../lib/moves');
 const { rejectQtyChange } = require('../lib/qty');
 const router = express.Router();
 
@@ -28,16 +29,6 @@ function uploadImage(req, res, next) {
     });
 }
 
-function uploadToCloudinary(buffer, folder) {
-    return new Promise((resolve, reject) => {
-        const stream = cloudinary.uploader.upload_stream(
-            { folder: 'locker-manager/' + (folder || 'warehouse') },
-            (error, result) => { if (error) reject(error); else resolve(result); }
-        );
-        Readable.from(buffer).pipe(stream);
-    });
-}
-
 module.exports = function (db) {
 
     // ========== Zones ==========
@@ -53,43 +44,61 @@ module.exports = function (db) {
         res.json(result.rows);
     });
 
+    // Everything on the zone page in one round trip; items are grouped per area here.
     router.get('/:id', async (req, res) => {
-        const zone = await db.execute({ sql: 'SELECT * FROM warehouse_zones WHERE id = ?', args: [req.params.id] });
+        const id = req.params.id;
+        const [zone, areas, items] = await db.batch([
+            { sql: 'SELECT * FROM warehouse_zones WHERE id = ?', args: [id] },
+            { sql: 'SELECT * FROM warehouse_areas WHERE zone_id = ? ORDER BY created_at, id', args: [id] },
+            {
+                sql: `SELECT wi.*, ch.id AS custody_id, ch.to_employee_id AS custody_emp_id, e.name AS custody_emp_name,
+                             ch.to_department_id AS custody_dept_id, d.name AS custody_dept_name,
+                             ch.start_date AS custody_start, ch.end_date AS custody_end
+                      FROM warehouse_items wi
+                      LEFT JOIN covenant_history ch ON ch.item_id = wi.id AND ch.entity_type = 'warehouse_item' AND ch.status = 'active'
+                      LEFT JOIN employees e ON e.id = ch.to_employee_id
+                      LEFT JOIN departments d ON d.id = ch.to_department_id
+                      WHERE wi.zone_id = ? ORDER BY wi.created_at, wi.id`,
+                args: [id]
+            },
+        ], 'read');
         if (zone.rows.length === 0) return res.status(404).json({ error: 'Zone not found' });
-        const items = await db.execute({ sql: 'SELECT * FROM warehouse_items WHERE zone_id = ? ORDER BY created_at', args: [req.params.id] });
-        const areas = await db.execute({ sql: 'SELECT * FROM warehouse_areas WHERE zone_id = ? ORDER BY created_at', args: [req.params.id] });
-        const areasWithItems = [];
-        for (const area of areas.rows) {
-            const areaItems = await db.execute({ sql: `SELECT wi.*, ch.id AS custody_id, ch.to_employee_id AS custody_emp_id, e.name AS custody_emp_name, ch.to_department_id AS custody_dept_id, d.name AS custody_dept_name, ch.start_date AS custody_start, ch.end_date AS custody_end FROM warehouse_items wi LEFT JOIN covenant_history ch ON ch.item_id=wi.id AND ch.entity_type='warehouse_item' AND ch.status='active' LEFT JOIN employees e ON e.id=ch.to_employee_id LEFT JOIN departments d ON d.id=ch.to_department_id WHERE wi.area_id=? ORDER BY wi.created_at`, args: [area.id] });
-            areasWithItems.push({ ...area, items: areaItems.rows, item_count: areaItems.rows.length, total_qty: areaItems.rows.reduce((s, i) => s + Number(i.qty), 0) });
-        }
-        const unassigned = await db.execute({ sql: `SELECT wi.*, ch.id AS custody_id, ch.to_employee_id AS custody_emp_id, e.name AS custody_emp_name, ch.to_department_id AS custody_dept_id, d.name AS custody_dept_name, ch.start_date AS custody_start, ch.end_date AS custody_end FROM warehouse_items wi LEFT JOIN covenant_history ch ON ch.item_id=wi.id AND ch.entity_type='warehouse_item' AND ch.status='active' LEFT JOIN employees e ON e.id=ch.to_employee_id LEFT JOIN departments d ON d.id=ch.to_department_id WHERE wi.zone_id=? AND (wi.area_id IS NULL OR wi.area_id=0) ORDER BY wi.created_at`, args: [req.params.id] });
-        res.json({ ...zone.rows[0], items: items.rows, areas: areasWithItems, unassigned_items: unassigned.rows });
+        const seen = new Set();
+        const unique = items.rows.filter(i => !seen.has(i.id) && seen.add(i.id)); // several open records on one item repeat it
+        res.json({
+            ...zone.rows[0],
+            items: unique,
+            areas: withItems(areas.rows, items.rows),
+            unassigned_items: items.rows.filter(i => !Number(i.area_id))
+        });
     });
+
+    function withItems(areas, items) {
+        const byArea = new Map(areas.map(a => [Number(a.id), []]));
+        for (const i of items) { const list = byArea.get(Number(i.area_id)); if (list) list.push(i); }
+        return areas.map(a => {
+            const list = byArea.get(Number(a.id));
+            return { ...a, items: list, item_count: list.length, total_qty: list.reduce((s, i) => s + Number(i.qty), 0) };
+        });
+    }
 
     router.post('/', async (req, res) => {
         const { name, location, description, color } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Zone name required' });
-        const result = await db.execute({ sql: 'INSERT INTO warehouse_zones (name, location, description, color) VALUES (?, ?, ?, ?)', args: [name.trim(), location || '', description || '', color || '#7b2ff7'] });
-        const zone = await db.execute({ sql: 'SELECT * FROM warehouse_zones WHERE id = ?', args: [Number(result.lastInsertRowid)] });
-        res.status(201).json(zone.rows[0]);
+        res.status(201).json(await insertRow(db, 'warehouse_zones', { name: name.trim(), location: location || '', description: description || '', color: color || '#7b2ff7' }));
     });
 
     router.put('/:id', async (req, res) => {
         const { name, location, description, color, image } = req.body;
-        if (name !== undefined) await db.execute({ sql: 'UPDATE warehouse_zones SET name = ? WHERE id = ?', args: [name.trim(), req.params.id] });
-        if (location !== undefined) await db.execute({ sql: 'UPDATE warehouse_zones SET location = ? WHERE id = ?', args: [location, req.params.id] });
-        if (description !== undefined) await db.execute({ sql: 'UPDATE warehouse_zones SET description = ? WHERE id = ?', args: [description, req.params.id] });
-        if (color !== undefined) await db.execute({ sql: 'UPDATE warehouse_zones SET color = ? WHERE id = ?', args: [color, req.params.id] });
-        if (image !== undefined) await db.execute({ sql: 'UPDATE warehouse_zones SET image = ? WHERE id = ?', args: [image, req.params.id] });
-        const updated = await db.execute({ sql: 'SELECT * FROM warehouse_zones WHERE id = ?', args: [req.params.id] });
-        res.json(updated.rows[0]);
+        res.json(await patchRow(db, 'warehouse_zones', req.params.id, { name: trimmed(name), location, description, color, image }));
     });
 
     router.delete('/:id', async (req, res) => {
-        await db.execute({ sql: 'DELETE FROM warehouse_items WHERE zone_id = ?', args: [req.params.id] });
-        await db.execute({ sql: 'DELETE FROM warehouse_areas WHERE zone_id = ?', args: [req.params.id] });
-        await db.execute({ sql: 'DELETE FROM warehouse_zones WHERE id = ?', args: [req.params.id] });
+        await db.batch([
+            { sql: 'DELETE FROM warehouse_items WHERE zone_id = ?', args: [req.params.id] },
+            { sql: 'DELETE FROM warehouse_areas WHERE zone_id = ?', args: [req.params.id] },
+            { sql: 'DELETE FROM warehouse_zones WHERE id = ?', args: [req.params.id] },
+        ], 'write');
         res.json({ success: true });
     });
 
@@ -104,35 +113,29 @@ module.exports = function (db) {
 
     // ========== Areas ==========
     router.get('/:zoneId/areas', async (req, res) => {
-        const areas = await db.execute({ sql: 'SELECT * FROM warehouse_areas WHERE zone_id = ? ORDER BY created_at', args: [req.params.zoneId] });
-        const result = [];
-        for (const area of areas.rows) {
-            const items = await db.execute({ sql: 'SELECT * FROM warehouse_items WHERE area_id = ? ORDER BY created_at', args: [area.id] });
-            result.push({ ...area, items: items.rows, item_count: items.rows.length, total_qty: items.rows.reduce((s, i) => s + Number(i.qty), 0) });
-        }
-        res.json(result);
+        const [areas, items] = await db.batch([
+            { sql: 'SELECT * FROM warehouse_areas WHERE zone_id = ? ORDER BY created_at, id', args: [req.params.zoneId] },
+            { sql: 'SELECT * FROM warehouse_items WHERE zone_id = ? ORDER BY created_at, id', args: [req.params.zoneId] },
+        ], 'read');
+        res.json(withItems(areas.rows, items.rows));
     });
 
     router.post('/:zoneId/areas', async (req, res) => {
         const { name, description } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Area name required' });
-        const result = await db.execute({ sql: 'INSERT INTO warehouse_areas (zone_id, name, description) VALUES (?, ?, ?)', args: [req.params.zoneId, name.trim(), description || ''] });
-        const area = await db.execute({ sql: 'SELECT * FROM warehouse_areas WHERE id = ?', args: [Number(result.lastInsertRowid)] });
-        res.status(201).json(area.rows[0]);
+        res.status(201).json(await insertRow(db, 'warehouse_areas', { zone_id: req.params.zoneId, name: name.trim(), description: description || '' }));
     });
 
     router.put('/areas/:id', async (req, res) => {
         const { name, description, image } = req.body;
-        if (name !== undefined) await db.execute({ sql: 'UPDATE warehouse_areas SET name = ? WHERE id = ?', args: [name.trim(), req.params.id] });
-        if (description !== undefined) await db.execute({ sql: 'UPDATE warehouse_areas SET description = ? WHERE id = ?', args: [description, req.params.id] });
-        if (image !== undefined) await db.execute({ sql: 'UPDATE warehouse_areas SET image = ? WHERE id = ?', args: [image, req.params.id] });
-        const updated = await db.execute({ sql: 'SELECT * FROM warehouse_areas WHERE id = ?', args: [req.params.id] });
-        res.json(updated.rows[0]);
+        res.json(await patchRow(db, 'warehouse_areas', req.params.id, { name: trimmed(name), description, image }));
     });
 
     router.delete('/areas/:id', async (req, res) => {
-        await db.execute({ sql: 'UPDATE warehouse_items SET area_id = NULL WHERE area_id = ?', args: [req.params.id] });
-        await db.execute({ sql: 'DELETE FROM warehouse_areas WHERE id = ?', args: [req.params.id] });
+        await db.batch([
+            { sql: 'UPDATE warehouse_items SET area_id = NULL WHERE area_id = ?', args: [req.params.id] },
+            { sql: 'DELETE FROM warehouse_areas WHERE id = ?', args: [req.params.id] },
+        ], 'write');
         res.json({ success: true });
     });
 
@@ -154,12 +157,10 @@ module.exports = function (db) {
     router.post('/:id/items', async (req, res) => {
         const { name, qty, description, min_stock, image, area_id, condition } = req.body;
         if (!name || !name.trim()) return res.status(400).json({ error: 'Item name required' });
-        const result = await db.execute({
-            sql: 'INSERT INTO warehouse_items (zone_id, area_id, name, qty, min_stock, image, description, condition) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            args: [req.params.id, area_id || null, name.trim(), Math.max(0, parseInt(qty) || 0), parseInt(min_stock) || 5, image || '', description || '', normalizeCondition(condition)]
-        });
-        const item = await db.execute({ sql: 'SELECT * FROM warehouse_items WHERE id = ?', args: [Number(result.lastInsertRowid)] });
-        res.status(201).json(item.rows[0]);
+        res.status(201).json(await insertRow(db, 'warehouse_items', {
+            zone_id: req.params.id, area_id: area_id || null, name: name.trim(), qty: Math.max(0, parseInt(qty) || 0), min_stock: parseInt(min_stock) || 5,
+            image: image || '', description: description || '', condition: normalizeCondition(condition)
+        }));
     });
 
     // Single-item fetch — used by the custody dialog to read a live qty
@@ -174,14 +175,11 @@ module.exports = function (db) {
     router.put('/items/:id', async (req, res) => {
         const { name, qty, description, min_stock, image, area_id, condition } = req.body;
         if (qty !== undefined && await rejectQtyChange(db, req, res, 'warehouse_item', { qty: Math.max(0, parseInt(qty)) })) return;
-        if (name !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET name = ? WHERE id = ?', args: [name.trim(), req.params.id] });
-        if (description !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET description = ? WHERE id = ?', args: [description, req.params.id] });
-        if (min_stock !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET min_stock = ? WHERE id = ?', args: [Math.max(0, parseInt(min_stock)), req.params.id] });
-        if (image !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET image = ? WHERE id = ?', args: [image, req.params.id] });
-        if (area_id !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET area_id = ? WHERE id = ?', args: [area_id, req.params.id] });
-        if (condition !== undefined) await db.execute({ sql: 'UPDATE warehouse_items SET condition = ? WHERE id = ?', args: [normalizeCondition(condition), req.params.id] });
-        const updated = await db.execute({ sql: 'SELECT * FROM warehouse_items WHERE id = ?', args: [req.params.id] });
-        res.json(updated.rows[0]);
+        res.json(await patchRow(db, 'warehouse_items', req.params.id, {
+            name: trimmed(name), description, image, area_id,
+            min_stock: min_stock === undefined ? undefined : Math.max(0, parseInt(min_stock) || 0),
+            condition: condition === undefined ? undefined : normalizeCondition(condition)
+        }));
     });
 
     router.delete('/items/:id', async (req, res) => {
@@ -261,22 +259,18 @@ module.exports = function (db) {
 
             if (items.length === 0) return { moved: 0, destination: 'department', destination_id: deptId };
 
-            // Move each warehouse item into department_items as a flat row, then
-            // delete the original. We do it inside one batch so there's no window
-            // where the items could appear in both places (or vanish from both).
-            const stmts = [];
-            for (const it of items) {
-                stmts.push({
+            // Copied by the database inside the transaction, so an item added after
+            // the read above is moved too instead of being deleted unseen.
+            const where = sourceType === 'zone' ? 'zone_id = ?' : 'area_id = ?';
+            await db.batch([
+                {
                     sql: `INSERT INTO department_items (department_id, name, description, qty, image, condition)
-                          VALUES (?, ?, ?, ?, ?, ?)`,
-                    args: [deptId, it.name, it.description || '', Number(it.qty) || 0, it.image || '', it.condition || 'new']
-                });
-            }
-            // After inserts, remove the source rows so the move is exclusive.
-            stmts.push(sourceType === 'zone'
-                ? { sql: 'DELETE FROM warehouse_items WHERE zone_id = ?', args: [sourceIdNum] }
-                : { sql: 'DELETE FROM warehouse_items WHERE area_id = ?', args: [sourceIdNum] });
-            await db.batch(stmts, 'write');
+                          SELECT ?, name, COALESCE(description, ''), COALESCE(qty, 0), COALESCE(image, ''), COALESCE(condition, 'new')
+                          FROM warehouse_items WHERE ${where} ORDER BY id`,
+                    args: [deptId, sourceIdNum]
+                },
+                { sql: `DELETE FROM warehouse_items WHERE ${where}`, args: [sourceIdNum] },
+            ], 'write');
 
             return { moved: items.length, destination: 'department', destination_id: deptId };
         }
@@ -357,83 +351,12 @@ module.exports = function (db) {
         } catch (e) { res.status(500).json({ error: e.message }); }
     });
 
-    // Custody transfer = a REAL move: the transferred quantity leaves the
-    // warehouse (qty decremented, row deleted once empty) and lands as a
-    // normal row in department_items, exactly like "add item to employee"
-    // (routes/employees.js). Two non-active ('transferred') covenant_history
-    // rows are logged purely for audit/history — they never flip the
-    // "active custody" badges since those only key off status==='active'.
+    // Custody transfer = a REAL move: the quantity leaves the warehouse (row deleted
+    // once empty) and lands as a normal row in department_items.
     router.post('/items/:id/custody', async (req, res) => {
-        try {
-            const item = await db.execute({ sql: 'SELECT * FROM warehouse_items WHERE id = ?', args: [req.params.id] });
-            if (item.rows.length === 0) return res.status(404).json({ error: 'Item not found' });
-            const wi = item.rows[0];
-            const { to_employee_id, to_department_id, transfer_date, start_date, end_date, condition, condition_notes, notes, qty } = req.body;
-            if (!to_employee_id && !to_department_id) return res.status(400).json({ error: 'Target employee or department required' });
-
-            const available = Number(wi.qty) || 0;
-            if (available < 1) return res.status(400).json({ error: 'Item has no available stock to transfer' });
-            const requested = parseInt(qty);
-            const moveQty = Math.min(available, Math.max(1, isNaN(requested) ? available : requested));
-
-            let destDeptId = null;
-            let destEmployeeId = null;
-            if (to_employee_id) {
-                const emp = await db.execute({ sql: 'SELECT id, department_id FROM employees WHERE id = ?', args: [to_employee_id] });
-                if (emp.rows.length === 0) return res.status(404).json({ error: 'Employee not found' });
-                destDeptId = emp.rows[0].department_id || null;
-                destEmployeeId = to_employee_id;
-            } else {
-                const dep = await db.execute({ sql: 'SELECT id FROM departments WHERE id = ?', args: [to_department_id] });
-                if (dep.rows.length === 0) return res.status(404).json({ error: 'Target department not found' });
-                destDeptId = to_department_id;
-            }
-
-            // Safety net for any pre-existing dangling 'active' row from before this
-            // item started actually moving on transfer (legacy data only).
-            await db.execute({ sql: "UPDATE covenant_history SET status='transferred' WHERE item_id=? AND entity_type='warehouse_item' AND status='active'", args: [wi.id] });
-
-            const today = new Date().toISOString().split('T')[0];
-            const receiptDate = start_date || transfer_date || today;
-
-            const deptItemResult = await db.execute({
-                sql: `INSERT INTO department_items (department_id, employee_id, name, description, qty, image, condition, receipt_date, purpose)
-                      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-                args: [destDeptId, destEmployeeId, wi.name, wi.description || '', moveQty, wi.image || '', wi.condition || 'new', receiptDate, notes || '']
-            });
-            const newDeptItemId = Number(deptItemResult.lastInsertRowid);
-
-            const remaining = available - moveQty;
-            if (remaining <= 0) {
-                await db.execute({ sql: 'DELETE FROM warehouse_items WHERE id = ?', args: [wi.id] });
-            } else {
-                await db.execute({ sql: 'UPDATE warehouse_items SET qty = ? WHERE id = ?', args: [remaining, wi.id] });
-            }
-
-            // Resolve zone/area names for a readable audit trail before the source row is gone.
-            let zoneName = '', areaName = '';
-            const zone = await db.execute({ sql: 'SELECT name FROM warehouse_zones WHERE id = ?', args: [wi.zone_id] });
-            if (zone.rows.length) zoneName = zone.rows[0].name || '';
-            if (wi.area_id) {
-                const area = await db.execute({ sql: 'SELECT name FROM warehouse_areas WHERE id = ?', args: [wi.area_id] });
-                if (area.rows.length) areaName = area.rows[0].name || '';
-            }
-            const destLabel = destEmployeeId ? ('employee #' + destEmployeeId) : ('department #' + destDeptId);
-
-            await db.execute({
-                sql: `INSERT INTO covenant_history (entity_type, item_id, to_employee_id, to_department_id, transfer_date, start_date, end_date, status, condition, condition_notes, notes)
-                      VALUES ('warehouse_item', ?, ?, ?, ?, ?, ?, 'transferred', ?, ?, ?)`,
-                args: [wi.id, destEmployeeId, destEmployeeId ? null : destDeptId, transfer_date || today, receiptDate, end_date || '', condition || '', condition_notes || '', 'Transferred to ' + destLabel + ' · qty ' + moveQty + (notes ? ' — ' + notes : '')]
-            });
-            await db.execute({
-                sql: `INSERT INTO covenant_history (entity_type, item_id, to_employee_id, to_department_id, transfer_date, start_date, end_date, status, condition, condition_notes, notes)
-                      VALUES ('item', ?, ?, ?, ?, ?, ?, 'transferred', ?, ?, ?)`,
-                args: [newDeptItemId, destEmployeeId, destEmployeeId ? null : destDeptId, transfer_date || today, receiptDate, end_date || '', condition || '', condition_notes || '', 'Received from Warehouse: ' + zoneName + (areaName ? ' / ' + areaName : '') + ' · qty ' + moveQty]
-            });
-
-            const created = await db.execute({ sql: 'SELECT * FROM department_items WHERE id = ?', args: [newDeptItemId] });
-            res.status(201).json({ ...created.rows[0], warehouse_item_deleted: remaining <= 0, warehouse_item_remaining_qty: Math.max(0, remaining) });
-        } catch (e) { res.status(500).json({ error: e.message }); }
+        const r = await storageToDepartment(db, 'warehouse_item', req.params.id, req.body);
+        if (refused(res, r)) return;
+        res.status(201).json({ ...r.item, warehouse_item_deleted: r.remaining <= 0, warehouse_item_remaining_qty: Math.max(0, r.remaining) });
     });
 
     router.post('/items/:id/custody/return', async (req, res) => {
@@ -476,63 +399,11 @@ module.exports = function (db) {
         } catch (e) { res.status(500).json({ error: e.message }); }
     });
 
-    // Return an active custody entry to a chosen destination — a real move,
-    // not just a status flip. Returning to the item's own zone/area is a
-    // no-op move (stock never left); any other zone/area or a locker
-    // relocates the (possibly partial) quantity there first. Distinct from
-    // /custody/return, which always returns to the current spot.
+    // Return an active custody entry to a chosen locker or warehouse spot — a real
+    // move, unlike /custody/return which always leaves the stock where it is.
     router.post('/items/:id/custody/return-to', async (req, res) => {
-        try {
-            const { destination_type, locker_id, zone_id, area_id, qty, return_condition, return_notes } = req.body;
-            const item = await db.execute({ sql: 'SELECT * FROM warehouse_items WHERE id = ?', args: [req.params.id] });
-            if (item.rows.length === 0) return res.status(404).json({ error: 'Item not found' });
-            const wi = item.rows[0];
-            const active = await db.execute({ sql: "SELECT * FROM covenant_history WHERE item_id=? AND entity_type='warehouse_item' AND status='active' ORDER BY id DESC LIMIT 1", args: [req.params.id] });
-            if (active.rows.length === 0) return res.status(400).json({ error: 'No active custody to return' });
-            const cov = active.rows[0];
-
-            const available = Number(wi.qty) || 0;
-            if (available < 1) return res.status(400).json({ error: 'No stock available to return' });
-            const requested = parseInt(qty);
-            const fallback = Number(cov.qty) || available;
-            const moveQty = Math.min(available, Math.max(1, isNaN(requested) ? fallback : requested));
-
-            const sameZone = destination_type === 'warehouse' && Number(zone_id) === Number(wi.zone_id)
-                && (area_id ? Number(area_id) === Number(wi.area_id) : !wi.area_id);
-            if (!sameZone) {
-                if (destination_type === 'locker') {
-                    if (!locker_id) return res.status(400).json({ error: 'Locker required' });
-                    const locker = await db.execute({ sql: 'SELECT id FROM lockers WHERE id = ?', args: [locker_id] });
-                    if (locker.rows.length === 0) return res.status(404).json({ error: 'Locker not found' });
-                    const existing = await db.execute({ sql: 'SELECT id FROM items WHERE locker_id = ? AND name = ?', args: [locker_id, wi.name] });
-                    if (existing.rows.length) await db.execute({ sql: 'UPDATE items SET qty = qty + ? WHERE id = ?', args: [moveQty, existing.rows[0].id] });
-                    else await db.execute({ sql: 'INSERT INTO items (locker_id, name, qty, description, image) VALUES (?, ?, ?, ?, ?)', args: [locker_id, wi.name, moveQty, wi.description || '', wi.image || ''] });
-                } else if (destination_type === 'warehouse') {
-                    if (!zone_id) return res.status(400).json({ error: 'Warehouse zone required' });
-                    const zone = await db.execute({ sql: 'SELECT id FROM warehouse_zones WHERE id = ?', args: [zone_id] });
-                    if (zone.rows.length === 0) return res.status(404).json({ error: 'Zone not found' });
-                    const existing = area_id
-                        ? await db.execute({ sql: 'SELECT id FROM warehouse_items WHERE zone_id = ? AND area_id = ? AND name = ?', args: [zone_id, area_id, wi.name] })
-                        : await db.execute({ sql: 'SELECT id FROM warehouse_items WHERE zone_id = ? AND area_id IS NULL AND name = ?', args: [zone_id, wi.name] });
-                    if (existing.rows.length) await db.execute({ sql: 'UPDATE warehouse_items SET qty = qty + ? WHERE id = ?', args: [moveQty, existing.rows[0].id] });
-                    else await db.execute({ sql: 'INSERT INTO warehouse_items (zone_id, area_id, name, qty, description, image, condition) VALUES (?, ?, ?, ?, ?, ?, ?)', args: [zone_id, area_id || null, wi.name, moveQty, wi.description || '', wi.image || '', wi.condition || 'new'] });
-                } else {
-                    return res.status(400).json({ error: 'destination_type must be locker or warehouse' });
-                }
-
-                const remaining = available - moveQty;
-                if (remaining <= 0) await db.execute({ sql: 'DELETE FROM warehouse_items WHERE id = ?', args: [wi.id] });
-                else await db.execute({ sql: 'UPDATE warehouse_items SET qty = ? WHERE id = ?', args: [remaining, wi.id] });
-            }
-
-            const today = new Date().toISOString().split('T')[0];
-            await db.execute({
-                sql: "UPDATE covenant_history SET status='returned', return_condition=?, return_notes=?, end_date=? WHERE id=?",
-                args: [return_condition || '', return_notes || '', today, cov.id]
-            });
-
-            res.json({ success: true });
-        } catch (e) { res.status(500).json({ error: e.message }); }
+        if (refused(res, await returnStorageCustody(db, 'warehouse_item', req.params.id, req.body))) return;
+        res.json({ success: true });
     });
 
     return router;
